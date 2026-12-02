@@ -801,12 +801,12 @@
       el('div', { class: 'row' },
         s.authenticated
           ? el('button', { class: 'btn', onclick: pickSheet, disabled: !!s.busy || !!s.pending }, s.connection ? 'Cambia foglio' : 'Scegli il foglio')
-          : el('button', { class: 'btn', onclick: signIn, disabled: !s.configured }, 'Accedi con Google'),
+          : s.configured ? el('button', { class: 'btn', onclick: signIn }, 'Accedi con Google') : null,
         s.connection ? el('button', { class: 'btn ghost', onclick: () => connection.refresh(true), disabled: !!s.busy || !s.authenticated }, 'Rileggi struttura') : null,
         s.connection ? el('button', { class: 'btn ghost', onclick: () => {
           try { connection.disconnect(); go('oggi'); } catch (error) { toast(error.message); }
         }, disabled: !!s.pending || !!s.busy }, 'Scollega') : null));
-    if (!s.configured) card.append(el('p', { class: 'small muted' }, 'Per collegare un foglio servono gli identificatori Google Cloud in config.js.'));
+    if (!s.configured) card.append(el('p', { class: 'small muted' }, 'Accesso Google da configurare. Per ora puoi usare la scheda di esempio dalla pagina iniziale.'));
     else if (!s.authenticated && window.google?.accounts?.oauth2) card.append(el('button', {
       class: 'btn ghost', onclick: () => G.popupSignIn().then(() => connection.start()).catch(error => connection.reject(error))
     }, 'Accedi con popup'));
@@ -833,14 +833,14 @@
   function viewStart() {
     const s = connection.state();
     const customLabel = s.connection ? 'Apri il collegamento' : s.authenticated ? 'Scegli il foglio' : 'Accedi con Google';
-    const action = s.connection ? () => go('dati') : s.authenticated ? pickSheet : () => {
-      if (s.configured) signIn(); else go('dati');
-    };
+    const action = s.connection ? () => go('dati') : s.authenticated ? pickSheet : signIn;
     return [el('div', { class: 'box col' }, el('h2', { class: 'sec' }, 'La tua scheda'),
-      el('p', null, 'Accedi con Google e scegli la scheda. Leggi la seduta e tocca «Registra» solo quando devi scrivere.'),
+      el('p', null, s.configured
+        ? 'Accedi con Google e scegli la scheda. Leggi la seduta e tocca «Registra» solo quando devi scrivere.'
+        : 'Accesso Google da configurare. Puoi provare l’app con la scheda di esempio.'),
       el('div', { class: 'row' },
-        el('button', { class: 'btn', onclick: action, disabled: !!s.busy }, customLabel),
-        el('button', { class: 'btn ghost', onclick: () => fetch('programmi/esempio.json').then(r => {
+        s.configured || s.connection ? el('button', { class: 'btn', onclick: action, disabled: !!s.busy }, customLabel) : null,
+        el('button', { class: s.configured ? 'btn ghost' : 'btn', onclick: () => fetch('programmi/esempio.json').then(r => {
           if (!r.ok) throw new Error('Dati di esempio non disponibili');
           return r.json();
         }).then(p => {
