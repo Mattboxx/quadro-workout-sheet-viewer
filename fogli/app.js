@@ -11,8 +11,13 @@
   const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const resumeKey = 'quadro:google:resume-blocked';
+  const draftKey = 'quadro:google:draft';
+  const renewLead = 2 * 60 * 1000;
+  const timerReturnKey = 'quadro:timer:return';
+  const timerReturnHash = '#timer-return-';
   let book, source, bookBytes, active, focused, edited, editExpected;
   let googleConnected = false;
+  let googleSessionTimer, pendingChoice, reconnecting = false;
   let rule = { mode: 'auto', color: '' };
   let changes = new Map(), remote = new Map(), appearance = new Map(), linkHistory = [], reading, saving = false;
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
@@ -45,8 +50,11 @@
     return values?.get(name);
   };
   const valueOf = cell => currentValue(active.name, cell.name) ?? cell.value;
-  const mutable = cell => !cell?.inactive && !cell?.link && !active.hidden && (source.kind !== 'google' || source.canEdit && googleConnected) &&
-    W.editable(active.cells.get(cell?.name) || cell, rule);
+  const mutable = cell => {
+    if (!cell || active.hidden || source.kind === 'google' && (!source.canEdit || !googleConnected)) return false;
+    const original = active.cells.get(cell.name);
+    return W.editable(original && original !== cell ? { ...cell,style:original.style } : cell,rule);
+  };
   const meaningful = cell => cell.value !== '' || cell.formula || cell.link || mutable(cell) || changes.get(active.name)?.has(cell.name);
   const changeCount = () => [...changes.values()].reduce((sum, group) => sum + group.size, 0);
   const homeKey = target => 'quadro:view:home:' + (target.id ? 'google:' + target.id : 'file:' + target.name);
@@ -96,7 +104,7 @@
       const isHome = sheet.name === home;
       return node('button', { type:'button', 'aria-current':isCurrent ? 'page' : null,
         'aria-description':isHome ? 'Scheda iniziale' : null, title:isHome ? 'Scheda iniziale' : null,
-        click:() => { $('menu-dialog').close(); if (!isCurrent) switchSheet(sheet.name); } },
+        click:() => dismiss($('menu-dialog'),() => { if (!isCurrent) switchSheet(sheet.name); }) },
       icon(isHome ? 'home' : 'sheet', 'tab-icon'), node('span', null, sheet.name), isCurrent ? icon('check', 'selection-icon') : null);
     }));
     $('tabs').scrollTop = 0;
@@ -108,8 +116,22 @@
     $('sheet-no-results').hidden = !!$('tabs').querySelector('button:not([hidden])');
     $('tabs').scrollTop = 0;
   }
-  function dismiss(dialog) {
-    if (dialog.getAttribute('aria-busy') !== 'true') dialog.close();
+  function dismiss(dialog, afterClose) {
+    if (!dialog.open || dialog.classList.contains('closing') || dialog.getAttribute('aria-busy') === 'true') return;
+    const style = getComputedStyle(dialog);
+    dialog.style.setProperty('--exit-opacity',style.opacity);
+    dialog.style.setProperty('--exit-transform',style.transform);
+    dialog.classList.add('closing');
+    const finish = () => {
+      dialog.close();
+      dialog.classList.remove('closing');
+      dialog.style.removeProperty('--exit-opacity');
+      dialog.style.removeProperty('--exit-transform');
+      afterClose?.();
+    };
+    const animation = dialog.getAnimations?.().find(item => item.effect?.target === dialog && /-out$/.test(item.animationName));
+    if (animation) animation.finished.then(finish,finish);
+    else finish();
   }
   function message(el, text, bad = false) {
     el.hidden = !text;
@@ -120,6 +142,43 @@
     clearTimeout(toastTimer);
     message($('status'), text, bad);
     if (text) toastTimer = setTimeout(() => message($('status'), ''), bad ? 7000 : 3600);
+  }
+  function syncEditConnection() {
+    if (!$('edit-dialog').open || source?.kind !== 'google' || !edited || saving) return;
+    for (const button of $('edit-form').querySelectorAll('[type=submit],#clear,.pick-list button')) {
+      button.disabled = !googleConnected;
+    }
+    $('edit-reconnect').hidden = googleConnected || !navigator.onLine;
+    if (!googleConnected) message($('edit-error'), 'Valore non salvato. ' +
+      (navigator.onLine ? 'Ricollega Google per continuare.' : 'Attendi il ritorno della connessione.'),true);
+    else if ($('edit-error').textContent.startsWith('Valore non salvato.')) message($('edit-error'),'');
+  }
+  function syncGoogleSession(redraw = false) {
+    clearTimeout(googleSessionTimer);
+    const googleSource = source?.kind === 'google';
+    const remaining = googleSource ? (google.expiresAt?.() || 0) - Date.now() : 0;
+    const connected = googleSource && navigator.onLine && remaining > 0;
+    const changed = googleConnected !== connected;
+    googleConnected = connected;
+    const banner = $('google-session'), label = $('google-session-label');
+    let text = '';
+    if (googleSource) {
+      if (!navigator.onLine) text = 'Sei offline';
+      else if (!connected) text = 'Google scollegato';
+      else if (remaining <= renewLead) text = 'Accesso Google in scadenza';
+    }
+    banner.hidden = !text;
+    $('google-reconnect').hidden = !navigator.onLine;
+    if (label.textContent !== text) label.textContent = text;
+    $('content').style.setProperty('--connection-space',(text ? banner.offsetHeight : 0) + 'px');
+    if (remaining > 0) {
+      googleSessionTimer = setTimeout(() => syncGoogleSession(true),remaining > renewLead ? remaining-renewLead : remaining);
+    }
+    if (changed) syncEditConnection();
+    if (redraw && changed) {
+      redrawAtScroll();
+      if (connected) refreshVisible();
+    }
   }
 
   function database() {
@@ -279,15 +338,53 @@
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
   }
+  function presentCell(original) {
+    let cell = book.present(active,original,currentValue);
+    const live = cell && appearance.get(active.name)?.get(cell.name);
+    if (live) {
+      cell = { ...cell, style:{ ...cell.style,...live.style }, formatted:live.text,
+        formula:cell.formula || live.calculated, rule:google.editorRule(live.validation,cell.rule),
+        inactive:live.style.fill ? W.disabledFill(original,live.style.fill) : cell.inactive,
+        link:live.hyperlink ? book.resolveLink(live.hyperlink,active.name,cell.link) : cell.link };
+    }
+    return cell;
+  }
   function timerButton(cell) {
     if (!cell || mutable(cell) || !timer) return null;
     const seconds = timer.durationIn(cell.formatted ?? valueOf(cell));
     if (!seconds) return null;
     const duration = timer.format(seconds);
     const url = timer.mode() === 'iphone' ? timer.shortcutURL(seconds) : null;
-    if (url) return node('a', { class:'quick-timer', href:url, 'aria-label':'Avvia timer iPhone da ' + duration },icon('timer'),duration);
+    if (url) return node('a', { class:'quick-timer', href:url, 'aria-label':'Avvia timer iPhone da ' + duration,
+      click:event => { event.currentTarget.href = timer.shortcutURL(seconds, prepareTimerReturn()); } },icon('timer'),duration);
     return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
       click:() => timer.start(seconds) }, icon('timer'), duration);
+  }
+  function prepareTimerReturn() {
+    if (!timer.canReturnToSafari() || !crypto.randomUUID) return null;
+    const address = new URL(location.pathname + location.search,location.origin);
+    address.hash = timerReturnHash + crypto.randomUUID();
+    try {
+      localStorage.setItem(timerReturnKey,JSON.stringify({
+        hash:address.hash, key:homeKey(source), name:active.name, anchor:gridAnchor(),
+        focused, history:linkHistory, at:Date.now()
+      }));
+      return address.href;
+    } catch { return null; }
+  }
+  function takeTimerReturn() {
+    if (!location.hash.startsWith(timerReturnHash)) return null;
+    const hash = location.hash.split(/[?&]/,1)[0];
+    const address = new URL(location.href);
+    address.searchParams.delete('result');
+    history.replaceState(null,'',address.pathname + address.search);
+    try {
+      const request = JSON.parse(localStorage.getItem(timerReturnKey));
+      if (request?.hash !== hash) return null;
+      localStorage.removeItem(timerReturnKey);
+      if (Date.now() - request.at <= 5 * 60 * 1000) return request;
+    } catch {}
+    return null;
   }
   function styleCell(el, cell) {
     if (!cell) return;
@@ -363,14 +460,7 @@
         const merging = spans.find(m => c >= m.left && c <= m.right);
         if (merging && (r !== merging.ys[0] || c !== merging.xs[0])) continue;
         const key = W.colName(merging?.left || c) + (merging?.top || r);
-        const original = active.cells.get(key);
-        let cell = book.present(active, original, currentValue);
-        const live = appearance.get(active.name)?.get(key);
-        if (cell && live) {
-          cell = { ...cell, style: { ...cell.style, ...live.style }, formatted:live.text, rule:google.editorRule(live.validation, cell.rule),
-            inactive: live.style.fill ? W.inactiveFill(original.style.fill,live.style.fill) : cell.inactive,
-            link: live.hyperlink ? book.resolveLink(live.hyperlink, active.name, cell.link) : cell.link };
-        }
+        const cell = presentCell(active.cells.get(key));
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
           innerCell(cell), timerButton(cell));
         if (!before && c === cols[0] && (!merging || merging.xs.length === 1)) td.classList.add('first-column');
@@ -429,7 +519,7 @@
       mounted = null; return;
     }
     const [left, top] = scroll || [viewport.scrollLeft, viewport.scrollTop];
-    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight());
+    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight() - $('google-session').offsetHeight);
     const viewWidth = Math.max(1, viewport.clientWidth - indexWidth());
     const nearY = band(rowTape, top, viewHeight, 180), nearX = band(colTape, left, viewWidth, 120);
     if (!force && mounted && mounted.y.start <= nearY.start && mounted.y.end >= nearY.end
@@ -456,7 +546,7 @@
   }
   function draw(options = {}) {
     if (!active) return;
-    googleConnected = source.kind === 'google' && google.valid() && navigator.onLine;
+    syncGoogleSession();
     const count = book.sheets.filter(sheet => !sheet.hidden).length;
     const type = source.kind === 'google' ? (googleConnected && source.canEdit ? 'Google Fogli · collegato' : 'Google Fogli · sola lettura') :
       source.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
@@ -514,7 +604,7 @@
     remote.set(sheet, next);
   }
   async function refreshVisible(force = true) {
-    if (source?.kind !== 'google' || !google.valid() || saving || !mounted) return;
+    if (source?.kind !== 'google' || !googleConnected || !google.valid() || saving || !mounted) return;
     const visibleCols = columns.slice(mounted.x.start, mounted.x.end);
     if (!visibleCols.length) return;
     const viewport = $('content');
@@ -539,6 +629,7 @@
       redrawAtScroll(); persist();
     } catch (error) {
       if (reading === start && source === target && active === sheet) {
+        syncGoogleSession(true);
         status('Aggiornamento di «' + sheet.name + '» non riuscito. Stai vedendo l’ultima copia. ' + error.message, true);
       }
     }
@@ -549,10 +640,15 @@
     if (busy) dialog.setAttribute('aria-busy','true');
     else dialog.removeAttribute('aria-busy');
     dialog.querySelectorAll('button, input, select').forEach(el => { el.disabled = busy; });
+    if (!busy) syncEditConnection();
   }
   async function saveCell(value) {
+    if (edited && source.kind === 'google') {
+      pendingChoice = value;
+      try { rememberGoogleDraft(); } catch {}
+    }
     if (edited && source.kind === 'google' && (!navigator.onLine || !google.valid())) {
-      message($('edit-error'), 'Ricollega Google per salvare questo valore.', true); return;
+      syncGoogleSession(true); syncEditConnection(); return;
     }
     if (!edited || !mutable(edited) || saving) return;
     const target = edited.name;
@@ -563,6 +659,7 @@
       try {
         const ack = await google.write(source, active.name, field, value, editExpected, rule);
         acceptRemote(active.name, [[field.name, ack]]);
+        clearGoogleDraft(active.name,field.name);
         appearance.get(active.name)?.delete(field.name);
         $('edit-dialog').close(); edited = null;
         status('Salvato in Google Fogli.');
@@ -586,6 +683,7 @@
         message($('edit-error'), error.message, true);
       } finally {
         setEditBusy(false);
+        syncGoogleSession(true);
         const selected = edited || field;
         $('clear').hidden = valueOf(selected) === '' || (selected.rule?.strict && !selected.rule.ignoreBlank);
       }
@@ -613,6 +711,7 @@
     if (!mutable(cell)) return;
     if (opening) { status('Attendi che il foglio finisca di aggiornarsi.'); return; }
     edited = cell;
+    pendingChoice = undefined;
     $('edit-address').textContent = active.name + ' · ' + cell.name;
     $('edit-title').textContent = cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
     const current = valueOf(cell), picks = options(cell);
@@ -658,6 +757,7 @@
     }
     $('edit-field').replaceChildren(input);
     toggleDialog('edit-dialog');
+    $('edit-reconnect').hidden = true;
   }
   function options(cell) {
     return cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
@@ -676,6 +776,7 @@
       if (cell.rule.strict && !choices.includes(text)) throw new Error('Scegli un valore dall’elenco.');
       return optionValue(cell, text);
     }
+    if (!cell.rule && cell.inputLabel) return text;
     if (cell.style.date || cell.rule?.type === 'date') {
       if (!datePattern.test(text)) throw new Error('Inserisci una data valida.');
       const value = book.dateValue(text);
@@ -725,7 +826,7 @@
     }
   }
   function openDialog() {
-    $('menu-dialog').close();
+    if ($('menu-dialog').open) { dismiss($('menu-dialog'),openDialog); return; }
     message($('open-error'), '');
     googleListRequest++;
     $('google-connect').hidden = !google?.supported;
@@ -797,22 +898,75 @@
   function refreshGoogle() {
     if (!google.valid()) {
       openDialog();
-      try { sessionStorage.setItem('quadro-google-refresh', 'reload'); google.authorize(); }
-      catch (error) { message($('open-error'), error.message, true); }
+      reconnectGoogle();
       return;
     }
-    startOpen(async () => {
+    return startOpen(async () => {
       const result = await google.loadFile(source);
       load(result.bytes, result.source, { name:active.name, rule },
         { anchor:gridAnchor(), focused, history:linkHistory });
-      refreshVisible();
+      await refreshVisible();
     });
   }
-  function resumeGoogle() {
-    if (source.kind !== 'google' || !google?.supported || google.valid() || !navigator.onLine || window.top !== window) return false;
+  function readGoogleDraft() {
+    try { return JSON.parse(localStorage.getItem(draftKey)); } catch { return null; }
+  }
+  function clearGoogleDraft(sheet, cell) {
+    const draft = readGoogleDraft();
+    if (draft?.key === homeKey(source) && draft.sheet === sheet && draft.cell === cell) {
+      try { localStorage.removeItem(draftKey); } catch {}
+    }
+  }
+  function rememberGoogleDraft() {
+    const input = $('edit-value');
+    const raw = pendingChoice === '' && 'value' in input ? '' : input.value;
+    localStorage.setItem(draftKey,JSON.stringify({ key:homeKey(source), sheet:active.name, cell:edited.name,
+      expected:editExpected, raw, choice:pendingChoice }));
+  }
+  function reconnectGoogle() {
+    if (source?.kind !== 'google' || !navigator.onLine || reconnecting) return;
+    const editing = edited && $('edit-dialog').open;
     try {
-      if (localStorage.getItem(resumeKey)) return false;
-      localStorage.setItem(resumeKey, '1');
+      if (editing) rememberGoogleDraft();
+      sessionStorage.setItem('quadro-google-refresh','reconnect');
+      reconnecting = true;
+      google.authorize();
+    } catch (error) {
+      reconnecting = false;
+      if (editing) message($('edit-error'), 'Ricollegamento non riuscito. Il valore resta da salvare.',true);
+      else if ($('open-dialog').open) message($('open-error'),error.message,true);
+      else status(error.message,true);
+    }
+  }
+  function restoreGoogleDraft() {
+    if (source?.kind !== 'google' || !googleConnected) return;
+    const draft = readGoogleDraft();
+    if (draft?.key !== homeKey(source)) return;
+    const tab = book.sheet(draft.sheet), target = W.address(draft.cell);
+    if (!tab || tab.hidden || !target) return;
+    switchSheet(tab.name,true);
+    focused = { ...target,sheet:tab.name };
+    draw({target});
+    const field = presentCell(tab.cells.get(target.name));
+    if (!mutable(field)) {
+      status('Bozza non inviata. La cella ' + target.name + ' non è più modificabile.',true);
+      return;
+    }
+    edit(field);
+    editExpected = draft.expected;
+    if (typeof draft.raw === 'string' && 'value' in $('edit-value')) $('edit-value').value = draft.raw;
+    const choice = draft.choice;
+    message($('edit-error'), typeof draft.raw !== 'string' && choice !== undefined ?
+      'Valore da salvare: ' + (choice === '' ? 'svuota la cella' : String(choice)) + '.' :
+      'Bozza recuperata. Tocca Salva per inviarla a Google.');
+  }
+  function resumeGoogle() {
+    if (source.kind !== 'google' || !google?.supported || (google.expiresAt() || 0)-Date.now() > renewLead ||
+        !navigator.onLine || window.top !== window) return false;
+    try {
+      const last = localStorage.getItem(resumeKey);
+      if (last === 'manual' || Date.now()-Number(last) < 15 * 60 * 1000) return false;
+      localStorage.setItem(resumeKey,String(Date.now()));
       sessionStorage.setItem('quadro-google-refresh', 'resume');
       google.authorize(true);
       return true;
@@ -881,17 +1035,18 @@
       $('copy-address-status').textContent = 'Copia l’indirizzo selezionato e aprilo in Safari o Chrome.';
     }
   });
-  $('google-refresh').addEventListener('click', () => { $('menu-dialog').close(); refreshGoogle(); });
-  $('google-disconnect').addEventListener('click', () => {
+  $('google-refresh').addEventListener('click', () => dismiss($('menu-dialog'),refreshGoogle));
+  $('google-disconnect').addEventListener('click', () => dismiss($('menu-dialog'),() => {
     google.disconnect();
     reading = null;
-    try { localStorage.setItem(resumeKey, '1'); } catch {}
-    $('menu-dialog').close();
+    try { localStorage.setItem(resumeKey, 'manual'); } catch {}
     if (!returnHome(homeName(source),localDay())) redrawAtScroll();
     status('Google scollegato. Puoi continuare a leggere l’ultima copia.');
-  });
+  }));
   $('link-back').addEventListener('click', backToLink);
   $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
+  $('google-reconnect').addEventListener('click',reconnectGoogle);
+  $('edit-reconnect').addEventListener('click',reconnectGoogle);
   $('choose').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', () => {
     const file = $('file').files[0];
@@ -922,7 +1077,7 @@
       } finally { clearTimeout(timeout); }
     });
   });
-  $('download').addEventListener('click', () => { $('menu-dialog').close(); exportCopy(); });
+  $('download').addEventListener('click', () => dismiss($('menu-dialog'),exportCopy));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dismiss(button.closest('dialog'))));
   document.querySelectorAll('dialog').forEach(dialog => {
     const outside = event => {
@@ -933,10 +1088,14 @@
     let pressedOutside = false;
     dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
     dialog.addEventListener('click', event => { if (pressedOutside && outside(event)) dismiss(dialog); pressedOutside = false; });
-    dialog.addEventListener('cancel', event => { if (dialog.getAttribute('aria-busy') === 'true') event.preventDefault(); });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(dialog); });
     dialog.addEventListener('close',checkDailyHome);
   });
   $('menu-dialog').addEventListener('close', () => $('menu').setAttribute('aria-expanded', 'false'));
+  $('edit-dialog').addEventListener('close',() => {
+    if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
+    edited = null;
+  });
   $('content').addEventListener('scroll', () => {
     if (frame) return;
     frame = requestAnimationFrame(() => { frame = 0; paint(); });
@@ -951,15 +1110,17 @@
     if (resized) reflowGrid();
     else { redrawAtScroll(); refreshVisible(false); }
   });
-  window.addEventListener('offline', () => { if (source?.kind === 'google') redrawAtScroll(); });
-  window.addEventListener('online', () => {
-    if (source?.kind === 'google') { redrawAtScroll(); refreshVisible(); }
-  });
+  const checkGoogleSession = () => syncGoogleSession(true);
+  window.addEventListener('offline',checkGoogleSession);
+  window.addEventListener('online',checkGoogleSession);
+  document.addEventListener('visibilitychange',checkGoogleSession);
+  window.addEventListener('focus',checkGoogleSession);
+  google?.onAuthChange?.(() => queueMicrotask(checkGoogleSession));
   document.addEventListener('visibilitychange',checkDailyHome);
   window.addEventListener('focus',checkDailyHome);
   window.addEventListener('pageshow',checkDailyHome);
-  $('rules').addEventListener('click', () => {
-    $('menu-dialog').close();
+  window.addEventListener('hashchange',() => { if (active) takeTimerReturn(); });
+  $('rules').addEventListener('click', () => dismiss($('menu-dialog'),() => {
     const visible = book.sheets.filter(sheet => !sheet.hidden);
     $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
       ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
@@ -979,7 +1140,7 @@
     $('color').value = rule.color && available.some(([color]) => color === rule.color) ? rule.color : 'custom';
     $('color-settings').hidden = rule.mode !== 'color';
     toggleDialog('settings-dialog');
-  });
+  }));
   $('mode').addEventListener('change', () => { $('color-settings').hidden = $('mode').value !== 'color'; });
   $('timer-mode').addEventListener('change', () => {
     const enabled = $('timer-mode').value === 'iphone';
@@ -1003,6 +1164,11 @@
     rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
     $('settings-dialog').close(); reflowGrid(); persist();
   });
+  $('edit-form').addEventListener('input', event => {
+    if (!edited || source.kind !== 'google' || event.target.id !== 'edit-value') return;
+    pendingChoice = undefined;
+    try { rememberGoogleDraft(); } catch {}
+  });
   $('edit-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!edited) return;
@@ -1018,17 +1184,26 @@
   async function start() {
     const googleReturn = ['#google','#google-interrotto'].includes(location.hash) ? location.hash : '';
     if (googleReturn) history.replaceState(null, '', location.pathname + location.search);
+    const timerReturn = takeTimerReturn();
     try {
       const saved = await lastSession();
       if (source) return;
-      if (saved?.bytes && saved.source) await load(saved.bytes, saved.source, saved);
+      if (saved?.bytes && saved.source) {
+        const view = timerReturn?.key === homeKey(saved.source) ? timerReturn : null;
+        await load(saved.bytes,saved.source,view ? { ...saved,name:view.name } : saved,view);
+      }
     } catch {}
     if (googleReturn) {
       const intent = sessionStorage.getItem('quadro-google-refresh');
       sessionStorage.removeItem('quadro-google-refresh');
-      if (googleReturn === '#google' && google.valid()) {
-        try { localStorage.removeItem(resumeKey); } catch {}
+      if (google.valid() && (googleReturn === '#google' || intent === 'resume')) {
+        if (googleReturn === '#google') {
+          try { localStorage.removeItem(resumeKey); } catch {}
+        }
         if (intent === 'resume' && source) { activateGoogleView(); return; }
+        if (intent === 'reconnect' && source?.kind === 'google') {
+          await activateGoogleView(); restoreGoogleDraft(); return;
+        }
         if ((intent === 'reload' || intent === '1') && source?.kind === 'google') { refreshGoogle(); return; }
       } else if (intent === 'resume') {
         status('Google richiede un nuovo accesso. Puoi leggere l’ultima copia e ricollegarti dal menu.');
@@ -1039,7 +1214,10 @@
         message($('open-error'), 'Google ha interrotto l’accesso. Riprova dal browser.', true);
         showGoogleHelp();
       }
-    } else if (source && !resumeGoogle()) activateGoogleView();
+    } else if (source && (timerReturn || !resumeGoogle())) {
+      await activateGoogleView();
+      if (!timerReturn) restoreGoogleDraft();
+    }
   }
   $('empty-open').disabled = false;
   start();

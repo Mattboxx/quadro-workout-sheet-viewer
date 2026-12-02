@@ -43,7 +43,7 @@
     return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
   }
   const bg = (format, theme) => hex(format?.backgroundColorStyle, format?.backgroundColor, theme);
-  function checkCell(cell, meta, name, pos, policy) {
+  function checkCell(cell, meta, name, pos, policy, label) {
     const sheet = meta.sheets?.find(tab => tab.properties.title === name);
     if (!sheet || sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
     if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || (!cell.userEnteredValue && cell.effectiveValue)) {
@@ -53,9 +53,12 @@
     const theme = meta.properties?.spreadsheetTheme;
     const original = bg(cell.userEnteredFormat, theme);
     const effective = bg(cell.effectiveFormat, theme);
-    if (W.inactiveFill(original,effective)) throw new Error('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.');
+    if (W.inactiveFill(original,effective) || pos.placeholder && W.inactiveFill('',effective || original)) {
+      throw new Error('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.');
+    }
     const fill = original || effective;
-    const gate = { formula: false, link: null, protected: false, style: { fill }, rule: cell.dataValidation };
+    const gate = { style:{fill,locked:pos.style?.locked}, rule:cell.dataValidation,
+      inputLabel:W.yellow(fill) && W.inputLabel(label) === pos.inputLabel ? pos.inputLabel : '' };
     if (!W.editable(gate, policy)) throw new Error('Questa cella non rispetta più la regola di modifica. Aggiorna il foglio.');
     return cell.dataValidation;
   }
@@ -73,15 +76,18 @@
   async function write(source, sheet, cell, value, expected, policy) {
     if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
     const range = a1(sheet, cell.name);
+    const labelled = cell.inputLabel && cell.col > 1;
+    const inspectedRange = labelled ? a1(sheet,W.colName(cell.col-1)+cell.row+':'+cell.name) : range;
     const [meta, grid] = await Promise.all([
       client.metadata(source.id),
-      client.grid(source.id, [range], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
+      client.grid(source.id, [inspectedRange], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
         + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation')
     ]);
     const fetched = grid.sheets?.find(tab => tab.properties.title === sheet);
     if (!fetched) throw new Error('Google non trova più il foglio. Aggiorna i dati.');
-    const data = fetched.data?.[0]?.rowData?.[0]?.values?.[0] || {};
-    const validation = checkCell(data, meta, sheet, cell, policy);
+    const cells = fetched.data?.[0]?.rowData?.[0]?.values || [];
+    const data = cells[labelled ? 1 : 0] || {};
+    const validation = checkCell(data,meta,sheet,cell,policy,labelled ? raw(cells[0]?.userEnteredValue) : '');
     const latest = editorRule(validation, cell.rule);
     if (value !== '' && latest?.strict) {
       const wrongChoice = latest.picks && !latest.picks.includes(String(value));
@@ -124,7 +130,7 @@
       else chunks.push({ from: row, to: row });
     }
     const ranges = chunks.map(chunk => a1(sheet, W.colName(left) + chunk.from + ':' + W.colName(right) + chunk.to));
-    const result = await client.grid(source.id, ranges, 'effectiveValue,formattedValue,hyperlink,dataValidation,effectiveFormat(' +
+    const result = await client.grid(source.id, ranges, 'userEnteredValue,effectiveValue,formattedValue,hyperlink,dataValidation,dataSourceFormula,effectiveFormat(' +
       'backgroundColor,backgroundColorStyle,textFormat(foregroundColor,foregroundColorStyle,bold,italic,fontSize),horizontalAlignment,verticalAlignment)');
     const tab = result.sheets?.find(item => item.properties.title === sheet);
     if (!tab) throw new Error('Il foglio è stato spostato. Aggiorna i dati da Google.');
@@ -150,13 +156,16 @@
         else if (['TOP','BOTTOM'].includes(format.verticalAlignment)) style.vertical = format.verticalAlignment.toLowerCase();
       }
       if (item.formattedValue != null || item.hyperlink || item.dataValidation || Object.keys(style).length) {
-        appearance.set(key, { style, text: item.formattedValue, hyperlink: item.hyperlink, validation:item.dataValidation });
+        const calculated = !!(item.userEnteredValue?.formulaValue || item.dataSourceFormula || (!item.userEnteredValue && item.effectiveValue));
+        appearance.set(key, { style, text:item.formattedValue, hyperlink:item.hyperlink, validation:item.dataValidation, calculated });
       }
     }));
     return { values, appearance };
   }
   window.QuadroGoogle = {
     supported: supports, valid: () => supports && client.valid(),
+    expiresAt: () => supports ? client.expiresAt() : 0,
+    onAuthChange: listener => client?.onAuthChange(listener),
     authorize: (silent = false) => client.signIn('fogli', silent), disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),

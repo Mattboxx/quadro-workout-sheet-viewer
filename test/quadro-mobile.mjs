@@ -36,10 +36,11 @@ async function checkDialog(tab, name, shot) {
 async function menuAction(tab, name) {
   if (name === 'Apri foglio' && await tab.locator('#empty-open').isVisible()) {
     await tab.locator('#empty-open').click();
-    return;
+  } else {
+    await showMenu(tab);
+    await tab.getByRole('dialog', { name:'Fogli', exact:true }).getByRole('button', { name, exact:true }).click();
   }
-  await showMenu(tab);
-  await tab.getByRole('dialog', { name:'Fogli', exact:true }).getByRole('button', { name, exact:true }).click();
+  if (name === 'Apri foglio') await tab.locator('#open-dialog').waitFor();
 }
 async function setHome(tab, name) {
   await menuAction(tab,'Impostazioni');
@@ -51,6 +52,10 @@ async function iPhoneTimerTest() {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
   try {
     await ctx.addInitScript({path:fixtureScript});
+    await ctx.addInitScript(() => document.addEventListener('click', event => {
+      const anchor = event.target.closest('a.quick-timer');
+      if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
+    }));
     const phone = await ctx.newPage();
     phone.setDefaultTimeout(12000);
     await phone.goto(origin);
@@ -65,20 +70,39 @@ async function iPhoneTimerTest() {
     await checkDialog(phone,'Impostazioni','timer-iphone');
     const testLink = phone.getByRole('link',{name:'Prova 5 secondi',exact:true});
     assert.equal(await testLink.getAttribute('href'),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=5');
-    assert.equal(await phone.getByRole('link',{name:'Crea comando',exact:true}).getAttribute('href'),'shortcuts://create-shortcut');
+    assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
+      'https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
     const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
-    await link.waitFor();
-    await phone.evaluate(() => document.addEventListener('click', event => {
-      const anchor = event.target.closest('a.quick-timer');
-      if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
-    }));
+    await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).click();
+    await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
+    await phone.locator('.target[data-cell=A1]').waitFor();
     await link.tap();
-    assert.equal(await phone.evaluate(() => window.timerLaunch),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=4');
+    const request = new URL(await phone.evaluate(() => window.timerLaunch));
+    assert.equal(request.host,'x-callback-url');
+    assert.equal(request.pathname,'/run-shortcut');
+    assert.equal(request.searchParams.get('name'),'Timer Quadro');
+    assert.equal(request.searchParams.get('text'),'4');
+    const callback = new URL(request.searchParams.get('x-success'));
+    assert.equal(callback.origin,new URL(origin).origin);
+    assert.match(callback.hash,/^#timer-return-[0-9a-f-]+$/);
+    callback.searchParams.set('result','4');
+    const returned = await ctx.newPage();
+    await returned.goto(callback.href);
+    await returned.locator('.target[data-cell=A1]').waitFor();
+    await returned.getByRole('button',{name:'Torna al link precedente',exact:true}).click();
+    await returned.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
+    assert.equal(new URL(returned.url()).hash,'');
+    assert.equal(new URL(returned.url()).searchParams.has('result'),false);
+    await returned.close();
     assert.equal(await phone.locator('#rest-timer').isVisible(),false);
     assert.equal(await phone.evaluate(() => new URL(window.QuadroTimer.shortcutURL(210)).searchParams.get('text')),'210');
+    await phone.getByRole('button',{name:'Torna al link precedente',exact:true}).click();
+    await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
+    await ctx.addInitScript(() => Object.defineProperty(navigator,'standalone',{value:true}));
     await phone.reload();
-    await link.waitFor();
+    await link.tap();
+    assert.equal(await phone.evaluate(() => window.timerLaunch),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=4');
     await menuAction(phone,'Impostazioni');
     await phone.getByLabel('Timer delle pause').selectOption('quadro');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
@@ -102,10 +126,10 @@ async function connectedGoogleTest() {
       const request = window.fetch.bind(window);
       let mock;
       const observed = window.googleTest = { reads:0, writes:[], clears:[], guarded:false, conflict:false, pickerError:false,
-        inactive:false, readError:false, writeError:false, newMenu:false };
+        inactive:false, readError:false, writeError:false, newMenu:false, unauthorized:false };
       const changed = new Map();
       const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-      const nativeRule = ref => ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
+      const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
         values:(observed.newMenu ? ['Completato','Nota aggiornata'] : ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
         { strict:true, condition:{ type:'NUMBER_BETWEEN', values:[{userEnteredValue:'0'},{userEnteredValue:'90'}] } };
       window.fetch = (input, config) => {
@@ -118,6 +142,7 @@ async function connectedGoogleTest() {
           { id:'filtered', name:'Foglio senza permesso', isAppAuthorized:false }
         ] }));
         if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
+        if (observed.unauthorized) return Promise.resolve(json({ error:{ message:'Invalid credentials' } },401));
         const sheet = { properties: { title: 'Allenamento A',sheetId:0,gridProperties:{rowCount:50,columnCount:18} } };
         const ranges = url.searchParams.getAll('ranges');
         if (path.endsWith('values:batchUpdate')) {
@@ -148,21 +173,24 @@ async function connectedGoogleTest() {
                 const ref = window.QuadroBook.colName(a.col+j)+(a.row+i), value = get(ref);
                 const hyperlink = { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
                   D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref];
-                return { effectiveValue:asValue(value), formattedValue:ref === 'A8' ? 'Riepilogo aggiornato' : String(value), hyperlink,
-                  dataValidation:['C3','C4','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
+                return { userEnteredValue:ref === 'B7' ? { formulaValue:'=SUM(B3:B6)' } : asValue(value),
+                  effectiveValue:asValue(value), formattedValue:ref === 'A8' ? 'Riepilogo aggiornato' : String(value), hyperlink,
+                  dataValidation:['C3','C4','E7','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
                   { effectiveFormat:{ backgroundColorStyle:{ themeColor:'ACCENT1' } } } : {}) };
               }) })) };
           }) }] }));
         }
         if (ranges.length) {
-          const name = ranges[0].split('!')[1], value = observed.conflict && name === 'C4' ? 77 : get(name);
+          const [left,right] = ranges[0].split('!')[1].split(':'), name = right || left;
+          const value = observed.conflict && name === 'C4' ? 77 : get(name);
           const cell = { userEnteredValue: observed.guarded && name === 'C3' ? { formulaValue:'=40+22.5' } :
             asValue(value),
           dataValidation:nativeRule(name),
           ...(observed.inactive && name === 'C4' ? { effectiveFormat:{ backgroundColorStyle:{
             rgbColor:{ red:238/255,green:242/255,blue:245/255 } } } } : {}),
           userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
-          return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values:[cell] }] }] }] }));
+          const values = right ? [{ userEnteredValue:asValue(get(left)) },cell] : [cell];
+          return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values }] }] }] }));
         }
         if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
           return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
@@ -256,6 +284,15 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Svuota',exact:true }).click();
     await live.getByText('Salvato in Google Fogli.').waitFor();
     assert.deepEqual(await live.evaluate(() => window.googleTest.clears), ["'Allenamento A'!F5"]);
+    await live.getByRole('button', { name:/^Modifica E7/ }).click();
+    await live.locator('#edit-value').fill('12');
+    await live.getByRole('button', { name:'Salva',exact:true }).click();
+    await live.getByText('Salvato in Google Fogli.').waitFor();
+    await live.getByRole('button', { name:/^Modifica B9/ }).click();
+    await live.locator('#edit-value').fill('012');
+    await live.getByRole('button', { name:'Salva',exact:true }).click();
+    await live.getByText('Salvato in Google Fogli.').waitFor();
+    assert.deepEqual(await live.evaluate(() => window.googleTest.writes.at(-1).data[0].values), [['012']]);
     await live.evaluate(() => { window.googleTest.pickerError = true; });
     await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
@@ -263,10 +300,31 @@ async function connectedGoogleTest() {
     await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
     await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
     await live.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    await ctx.route('https://accounts.google.com/o/oauth2/v2/auth**', route => {
+      const auth = new URL(route.request().url()), redirect = new URL('../',origin);
+      redirect.hash = new URLSearchParams({ access_token:'renewed-sample', expires_in:'3600',
+        state:auth.searchParams.get('state'), scope:'https://www.googleapis.com/auth/drive.file' });
+      return route.fulfill({ contentType:'text/html', body:'<script>location.replace(' + JSON.stringify(redirect.href) + ')</script>' });
+    });
+    await live.getByRole('button', { name:/^Modifica C5/ }).click();
+    await live.locator('#edit-value').fill('10,25');
+    await live.evaluate(() => { window.googleTest.unauthorized = true; });
+    await live.getByRole('button', { name:'Salva',exact:true }).click();
+    await live.locator('#google-session').getByText('Google scollegato',{ exact:true }).waitFor();
+    assert.equal(await live.locator('#edit-value').inputValue(), '10,25');
+    assert.equal(await live.getByRole('button', { name:'Salva',exact:true }).isDisabled(), true);
+    await live.locator('#edit-reconnect').click();
+    await live.getByText(/Bozza recuperata/).waitFor();
+    assert.equal(await live.locator('#edit-value').inputValue(), '10,25');
+    assert.equal(await live.evaluate(() => window.googleTest.writes.length), 0);
+    await live.getByRole('button', { name:'Salva',exact:true }).click();
+    await live.getByText('Salvato in Google Fogli.').waitFor();
+    assert.deepEqual(await live.evaluate(() => window.googleTest.writes[0].data), [{range:"'Allenamento A'!C5", values:[[10.25]]}]);
     await menuAction(live,'Disconnetti Google');
     await live.getByRole('heading',{ name:'Riepilogo',exact:true }).waitFor();
     assert.match(await live.locator('#file-info').textContent(),/sola lettura/);
-    return { writes:2, clears:1, internalGoogleLinks:true, readError:true, writeError:true, changedMenu:true,
+    return { writes:5, clears:1, resumedDraft:true, nativeOnlyValidation:true, labelledNote:true,
+      internalGoogleLinks:true, readError:true, writeError:true, changedMenu:true,
       officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
   } finally { await ctx.close(); }
 }
@@ -325,7 +383,8 @@ try {
     return [...button.querySelectorAll('circle')].filter(dot => dot.getAnimations().length).length;
   });
   assert.equal(animatedDots,3);
-  await checkDialog(page,'Fogli','menu-mobile');
+  const menuPanel = await checkDialog(page,'Fogli','menu-mobile');
+  assert.equal(menuPanel.animation,'menu-sheet-in');
   await page.getByRole('navigation').locator('[aria-current=page] svg.selection-icon').waitFor();
   assert.equal(await page.locator('#find-sheet').isVisible(),false);
   assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
@@ -337,6 +396,14 @@ try {
   assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
   assert.ok(await page.locator('.row-number').count());
   assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'true');
+  const closeAnimation = await page.getByRole('dialog',{name:'Fogli',exact:true}).evaluate(dialog => {
+    dialog.querySelector('[data-close]').click();
+    return [dialog.open,getComputedStyle(dialog).animationName,dialog.classList.contains('closing')];
+  });
+  assert.deepEqual(closeAnimation,[true,'sheet-out',true]);
+  await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
+  await showMenu(page);
+  await checkDialog(page,'Fogli');
   await page.mouse.click(10,10);
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
   await page.waitForFunction(() => document.getElementById('menu').getAttribute('aria-expanded') === 'false');
@@ -405,6 +472,7 @@ try {
   assert.equal(await homeButton.isVisible(),false);
   await showMenu(page);
   await page.getByRole('navigation',{name:'Fogli della cartella'}).getByRole('button',{name:'Allenamento A',exact:true}).click();
+  await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
   await page.reload();
   await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
   await page.clock.setFixedTime(new Date(2026,11,3,7));
@@ -420,6 +488,7 @@ try {
   await setHome(page,'');
   await showMenu(page);
   await page.getByRole('navigation',{name:'Fogli della cartella'}).getByRole('button',{name:'Allenamento A',exact:true}).click();
+  await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   assert.equal(await page.locator('[data-cell=B3]').innerText(), '3', 'La griglia completa conserva i valori protetti');
   await page.locator('.grid').getByText('Panca piana').waitFor();

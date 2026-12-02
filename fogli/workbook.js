@@ -259,6 +259,10 @@
     const lightest = Math.max(...rgb), darkest = Math.min(...rgb);
     return darkest >= 215 && lightest <= 249 && lightest - darkest <= 15;
   }
+  function inputLabel(value) {
+    const text = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    return /^(obiettivo|note|nota)$/.test(text) ? text : '';
+  }
 
   function open(input, config = {}) {
     const bytes = bytesOf(input);
@@ -292,6 +296,7 @@
       return { name: el.getAttribute('name'), hidden: /hidden/i.test(el.getAttribute('state') || ''), path };
     }).filter(el => el.path && entries[el.path]);
     if (!sheets.some(s => !s.hidden)) throw new Error('Il file non contiene fogli visibili.');
+    const trainingLayout = ['Personalizza','Tirata','Spinta','Calcoli'].every(name => sheets.some(item => item.name === name));
     const title = plain(first(getXml('docProps/core.xml'), 'title'));
 
     function jumpLink(target, fallback) {
@@ -440,6 +445,9 @@
         cell.rule = rule || null;
         cell.formula ||= formulaRanges.some(range => contains(range, cell));
         cell.protected = protectedRanges.some(range => contains(range, cell)) || (locked && cell.style.locked !== false);
+        const label = cell.col > 1 ? cells.get(colName(cell.col-1)+cell.row) : null;
+        if (yellow(cell.style.fill) && label && !label.formula && !label.link) cell.inputLabel = inputLabel(label.value);
+        cell.placeholder = trainingLayout && inactiveFill('',cell.style.fill);
         if (cell.value === '' && !cell.formula && !cell.link && !cell.style.fill && !rule) continue;
         if (!rows.has(cell.row)) rows.set(cell.row, []);
         rows.get(cell.row).push(cell);
@@ -541,9 +549,8 @@
           if (result?.link) link = resolveLink(result.link, active.name, link);
         }
       }
-      return style === cell.style && link === cell.link ? cell : {
-        ...cell, style, link, inactive:inactiveFill(cell.style.fill,style.fill)
-      };
+      const inactive = disabledFill(cell,style.fill);
+      return style === cell.style && link === cell.link && !inactive ? cell : { ...cell,style,link,inactive };
     }
     function rangeValues(active, range, current) {
       try { return [reference(range, active, { col:1, row:1 }, { col:1, row:1 }, current, false, true)].flat(2); }
@@ -649,11 +656,14 @@
     return { title, sheets, sheet, options, display, serialDate, dateValue, exportBook, present, rangeValues, resolveLink };
   }
 
+  function disabledFill(cell, effective) {
+    return inactiveFill(cell.style.fill,effective) || cell.placeholder && inactiveFill('',effective);
+  }
   function editable(cell, rule) {
     if (!cell || cell.formula || cell.link || cell.protected || cell.inactive) return false;
     const type = cell.rule?.condition?.type || cell.rule?.type;
     const validated = !!type && type.toLowerCase() !== 'any';
-    if (rule.mode === 'auto' || rule.mode === 'yellow') return validated || cell.style.locked === false;
+    if (rule.mode === 'auto' || rule.mode === 'yellow') return validated || cell.style.locked === false || !!cell.inputLabel;
     if (rule.mode === 'color') return !!rule.color && cell.style.fill === rule.color;
     if (rule.mode === 'validation') return validated;
     return false;
@@ -673,5 +683,5 @@
       default: return value >= a && value <= b;
     }
   }
-  window.QuadroBook = { open, address, colName, sheetUrl, asTarget, editable, yellow, dark, inactiveFill, includesRange, maxFile };
+  window.QuadroBook = { open, address, colName, sheetUrl, asTarget, editable, yellow, dark, inactiveFill, disabledFill, inputLabel, includesRange, maxFile };
 })();

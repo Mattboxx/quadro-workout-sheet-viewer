@@ -57,6 +57,20 @@ try {
       }
     }
     const route = link => link?.internal ? link.internal.sheet+'!'+link.internal.name : link?.url;
+    const editors = [
+      ['Personalizza',['C7','D7','F7','B50'],['C9','D9','F9','A34']],
+      ['Monitoraggio',['B9','B15'],[]],
+      ['Cardio',['B13'],[]]
+    ];
+    for (const [name, editable, readOnly] of editors) {
+      const tab = seen.get(name);
+      for (const [entries, expected] of [[editable,true],[readOnly,false]]) {
+        for (const ref of entries) {
+          const cell = tab && book.present(tab,tab.cells.get(ref));
+          if (!cell || W.editable(cell,{mode:'auto'}) !== expected) broken.push([name,ref,'modifica attesa: '+expected]);
+        }
+      }
+    }
     for (const [name,addr,fill,link] of ground.sample) {
       const tab = seen.get(name), cell = book.present(tab,tab.cells.get(addr));
       if (!cell) continue;

@@ -50,6 +50,8 @@
     const active = candidate => !!candidate?.value && Number.isFinite(candidate.until) && candidate.until > now();
     const stored = sessionRead(remembered, rememberedKey), inTab = sessionRead(session, TOKEN);
     let token = active(stored) ? stored : active(inTab) ? inTab : null;
+    const listeners = new Set();
+    const notifyAuth = () => listeners.forEach(listener => listener());
     if (configured && !active(stored)) try {
       if (token) remembered?.setItem(rememberedKey, JSON.stringify(token));
       else if (stored) remembered?.removeItem(rememberedKey);
@@ -76,6 +78,7 @@
         if (token) session.setItem(TOKEN, JSON.stringify(token));
         else session.removeItem(TOKEN);
       } catch {}
+      notifyAuth();
     });
 
     function accept(value, lifetime, scope) {
@@ -87,6 +90,7 @@
       token = { value, until: now() + Math.max(1, seconds - 30) * 1000 };
       try { session.setItem(TOKEN, JSON.stringify(token)); } catch {}
       try { remembered?.setItem(rememberedKey, JSON.stringify(token)); } catch {}
+      notifyAuth();
     }
 
     function completeRedirect() {
@@ -264,8 +268,11 @@
       token = null;
       try { session.removeItem(TOKEN); } catch {}
       try { remembered?.removeItem(rememberedKey); } catch {}
+      notifyAuth();
     }
-    return { configured, pickerConfigured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
+    const expiresAt = () => valid() ? token.until : 0;
+    const onAuthChange = listener => { listeners.add(listener); };
+    return { configured, pickerConfigured, valid, expiresAt, onAuthChange, callback, signIn, warmGis, popupSignIn, clearAuth,
       metadata, driveMeta, listSheets, account, grid, values, write, clear, chooseFile, exportXlsx };
   }
 

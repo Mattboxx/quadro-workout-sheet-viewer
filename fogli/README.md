@@ -11,7 +11,7 @@ Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/scheda-palestr
 5. In **⋯ → Impostazioni → Scheda iniziale** scegli la linguetta e salva con **Applica**. Nello stesso browser, Quadro ci torna al primo accesso di ogni nuova giornata e quando scolleghi Google. Durante il resto della giornata riapre l’ultima scheda usata. Da un’altra linguetta, tocca la casetta per tornarci subito.
 6. Tocca il simbolo del timer accanto a una durata indicata nel foglio, ad esempio **3:00** accanto a «Pausa 3:00». Puoi mettere il timer in pausa, riprenderlo o chiuderlo. Il conto alla rovescia continua tra una scheda e l'altra.
 
-Su iPhone, in **⋯ → Impostazioni → Timer delle pause**, puoi scegliere **Timer iPhone** e seguire la configurazione di **Timer Quadro** in Comandi Rapidi. Usa **Prova 5 secondi** e poi **Applica**. Da quel momento il tocco sulla durata passa i secondi al timer di Orologio. Quadro può inviare la durata al comando, mentre la creazione del comando avviene in iOS.
+Su iPhone, in **⋯ → Impostazioni → Timer delle pause**, scegli **Timer iPhone** e tocca **Aggiungi Timer Quadro** per importare il comando da iCloud. Se è già installato, usa direttamente **Prova 5 secondi** e poi **Applica**. Il tocco sulla durata passa i secondi al timer di Orologio. In Safari, al termine del comando iOS riapre Quadro e il sito recupera la posizione. Con Quadro avviato dall’icona Home puoi tornare all’app dal selettore di iOS.
 
 Le formule, le relative celle di espansione, i collegamenti e le celle protette sono esclusi dall'editing. I menu supportano liste testuali, intervalli espliciti e intervalli denominati semplici. I menu dinamici non risolvibili e le convalide Excel basate su formule richiedono il file originale. Il limite di importazione da file e link è 20 MB. Per i fogli collegati si applica il limite di 10 MB dell'export Drive.
 
@@ -19,7 +19,7 @@ Le formule, le relative celle di espansione, i collegamenti e le celle protette 
 
 Apri l’indirizzo di Quadro direttamente in Safari o Chrome, in una scheda normale. Dopo l’accesso, **Scegli un foglio Google** mostra i fogli già autorizzati dal tuo account. Per autorizzare un nuovo foglio usa **Scegli da Drive**. Excel sul dispositivo e i link pubblici si aprono anche senza accesso Google.
 
-Quadro riusa il token temporaneo tra riaperture nello stesso browser. Alla scadenza prova a rinnovarlo senza mostrare schermate di accesso. Se Google richiede di intervenire, la copia rimane leggibile. **Disconnetti Google** interrompe il collegamento nel browser.
+Quadro riusa il permesso temporaneo nello stesso browser e prova a rinnovarlo all’apertura quando è in scadenza. La barra **Google scollegato** offre **Ricollega Google**. Se stavi compilando una cella, il ricollegamento conserva il valore come bozza. Conferma la bozza con **Salva** o tocca di nuovo la voce della tendina. **Disconnetti Google** interrompe il collegamento nel browser.
 
 ## Avvio locale
 
