@@ -1,0 +1,211 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SchedaGoogle = api;
+})(globalThis, function () {
+  'use strict';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+  const DRIVE = 'https://www.googleapis.com/drive/v3/';
+  const STATE = 'scheda:oauth:state';
+  const TOKEN = 'scheda:oauth:token';
+  const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
+
+  function redirectUri(location) { return new URL('./', location.href).href; }
+
+  function authorizationUrl(config, uri, state, silent = false) {
+    const url = new URL(AUTH);
+    url.search = new URLSearchParams({
+      client_id: config.clientId, redirect_uri: uri, response_type: 'token',
+      scope: SCOPE, state, prompt: silent ? 'none' : 'select_account'
+    });
+    return url.href;
+  }
+
+  class GoogleError extends Error {
+    constructor(message, status = 0) { super(message); this.name = 'GoogleError'; this.status = status; }
+  }
+
+  function errorMessage(status) {
+    if (status === 401) return 'Accesso Google scaduto. Accedi di nuovo.';
+    if (status === 403 || status === 404) return 'Google non permette l’accesso a questo foglio. Verifica il profilo e riselezionalo.';
+    if (status === 429) return 'Google sta limitando le richieste. Riprova tra poco.';
+    if (status >= 500) return 'Google non è disponibile. Le modifiche restano in attesa.';
+    return status ? 'Google ha rifiutato la richiesta (' + status + ').' : 'Connessione a Google non disponibile.';
+  }
+
+  function sessionRead(storage, key) {
+    try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; }
+  }
+
+  function makeClient(config, env = globalThis) {
+    const session = env.sessionStorage;
+    const configured = /\.apps\.googleusercontent\.com$/.test(config.clientId || '')
+      && !!config.pickerKey && /^\d+$/.test(config.projectNumber || '');
+    let token = sessionRead(session, TOKEN);
+    let authMessage = '';
+    let pickerReady;
+    let gisReady;
+    const now = () => Date.now();
+    const uri = redirectUri(env.location);
+
+    function valid() { return Boolean(token?.value && token.until > now()); }
+
+    function accept(value, lifetime, scope) {
+      if (!value || !String(scope || '').split(/\s+/).includes(SCOPE)) {
+        throw new GoogleError('L’autorizzazione per il foglio non è stata concessa.');
+      }
+      token = { value, until: now() + Math.max(0, Number(lifetime || 3600) - 45) * 1000 };
+      try { session.setItem(TOKEN, JSON.stringify(token)); } catch {}
+    }
+
+    function completeRedirect() {
+      const fragment = new URLSearchParams(env.location.hash.slice(1));
+      if (!fragment.has('access_token') && !fragment.has('error')) return null;
+      const pending = sessionRead(session, STATE);
+      session.removeItem(STATE);
+      const matched = pending && fragment.get('state') === pending.state && now() - pending.at < 20 * 60 * 1000;
+      const returnTo = matched && /^[a-z0-9/%-]+$/i.test(pending.route) ? pending.route : 'dati';
+      env.history.replaceState(null, '', env.location.pathname + env.location.search + '#' + returnTo);
+      if (!matched) authMessage = 'Risposta Google non riconosciuta. Accedi di nuovo.';
+      else if (fragment.has('error')) authMessage = 'Google richiede un nuovo accesso. Tocca «Accedi con Google».';
+      else {
+        try { accept(fragment.get('access_token'), fragment.get('expires_in'), fragment.get('scope')); }
+        catch (error) { authMessage = error.message; }
+      }
+      return { route: returnTo, error: authMessage };
+    }
+    const callback = completeRedirect();
+
+    function signIn(route = 'dati', silent = false) {
+      if (!configured) throw new GoogleError('Compila config.js con i tre identificatori Google Cloud.');
+      const state = Array.from(env.crypto.getRandomValues(new Uint8Array(24)), x => x.toString(16).padStart(2, '0')).join('');
+      session.setItem(STATE, JSON.stringify({ state, route, at: now(), silent }));
+      env.location.assign(authorizationUrl(config, uri, state, silent));
+    }
+
+    function script(src) {
+      return new Promise((resolve, reject) => {
+        const node = env.document.createElement('script');
+        node.src = src;
+        node.async = true;
+        node.onload = resolve;
+        node.onerror = () => reject(new GoogleError('Google non ha caricato il componente di accesso.'));
+        env.document.head.append(node);
+      });
+    }
+
+    function warmGis() {
+      if (!configured || env.google?.accounts?.oauth2) return Promise.resolve();
+      if (!gisReady) gisReady = script('https://accounts.google.com/gsi/client').catch(error => {
+        gisReady = null;
+        throw error;
+      });
+      return gisReady;
+    }
+
+    function popupSignIn() {
+      if (!configured || !env.google?.accounts?.oauth2) return Promise.reject(new GoogleError('Usa l’accesso con reindirizzamento.'));
+      return new Promise((resolve, reject) => {
+        const client = env.google.accounts.oauth2.initTokenClient({
+          client_id: config.clientId, scope: SCOPE, include_granted_scopes: false,
+          callback: response => {
+            try {
+              if (response.error) throw new GoogleError('Accesso Google interrotto.');
+              accept(response.access_token, response.expires_in, response.scope);
+              resolve();
+            } catch (error) { reject(error); }
+          },
+          error_callback: () => reject(new GoogleError('Google ha bloccato il popup. Usa il reindirizzamento.'))
+        });
+        client.requestAccessToken({ prompt: '' });
+      });
+    }
+
+    async function request(url, body) {
+      if (!valid()) throw new GoogleError(errorMessage(401), 401);
+      let response;
+      try {
+        response = await env.fetch(url, {
+          method: body === undefined ? 'GET' : 'POST',
+          cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+          headers: { Authorization: 'Bearer ' + token.value, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+      } catch { throw new GoogleError(errorMessage(0)); }
+      if (!response.ok) {
+        if (response.status === 401) clearAuth();
+        const problem = await response.json().catch(() => null);
+        const detail = response.status === 400 && problem?.error?.message;
+        throw new GoogleError(detail ? 'Il foglio ha rifiutato uno dei valori. ' + detail : errorMessage(response.status), response.status);
+      }
+      return response.json();
+    }
+
+    function url(base, params = {}, ranges = []) {
+      const q = new URL(base);
+      for (const [key, value] of Object.entries(params)) q.searchParams.set(key, value);
+      for (const range of ranges) q.searchParams.append('ranges', range);
+      return q;
+    }
+    const book = id => SHEETS + encodeURIComponent(id);
+    function metadata(id) {
+      return request(url(book(id), {
+        fields: 'spreadsheetId,properties(title,locale,timeZone),sheets(properties(sheetId,title,gridProperties(rowCount,columnCount),hidden)'
+          + ',protectedRanges(range,warningOnly,requestingUserCanEdit))'
+      }));
+    }
+    function driveMeta(id) {
+      return request(url(DRIVE + 'files/' + encodeURIComponent(id), {
+        fields: 'id,name,modifiedTime,version,capabilities(canEdit)', supportsAllDrives: 'true'
+      }));
+    }
+    function account() {
+      return request(url(DRIVE + 'about', { fields: 'user(displayName,emailAddress)' })).then(data => data.user);
+    }
+    function grid(id, ranges, cellFields = 'userEnteredValue,effectiveValue') {
+      return request(url(book(id), {
+        fields: 'sheets(properties(title,sheetId),data(startRow,startColumn,rowData(values(' + cellFields + '))))'
+      }, ranges));
+    }
+    function values(id, ranges, option = 'UNFORMATTED_VALUE') {
+      return request(url(book(id) + '/values:batchGet', { valueRenderOption: option, dateTimeRenderOption: 'SERIAL_NUMBER' }, ranges))
+        .then(result => result.valueRanges || []);
+    }
+    function write(id, entries) {
+      return request(book(id) + '/values:batchUpdate', {
+        valueInputOption: 'USER_ENTERED',
+        data: entries.map(entry => ({ range: entry.ref, values: [[entry.value]] }))
+      });
+    }
+
+    function chooseFile() {
+      if (!configured) return Promise.reject(new GoogleError('Manca la configurazione di Google Picker.'));
+      if (!valid()) return Promise.reject(new GoogleError(errorMessage(401), 401));
+      if (!pickerReady) pickerReady = script('https://apis.google.com/js/api.js').then(() => new Promise((resolve, reject) => {
+        env.gapi.load('picker', { callback: resolve, onerror: reject, timeout: 10000, ontimeout: reject });
+      })).catch(() => { pickerReady = null; throw new GoogleError('Caricamento del selettore Google non riuscito. Riprova.'); });
+      return pickerReady.then(() => new Promise(resolve => {
+        const p = env.google.picker;
+        const view = new p.DocsView(p.ViewId.SPREADSHEETS).setMimeTypes('application/vnd.google-apps.spreadsheet');
+        new p.PickerBuilder().addView(view).setAppId(config.projectNumber).setDeveloperKey(config.pickerKey)
+          .setOAuthToken(token.value).setOrigin(env.location.origin).setTitle('Scegli una scheda Google')
+          .setCallback(data => {
+            if (data[p.Response.ACTION] === p.Action.PICKED) {
+              const doc = data[p.Response.DOCUMENTS]?.[0];
+              resolve(doc && { id: doc[p.Document.ID], name: doc[p.Document.NAME] });
+            }
+            if (data[p.Response.ACTION] === p.Action.CANCEL) resolve(null);
+          }).build().setVisible(true);
+      }));
+    }
+    function clearAuth() {
+      token = null;
+      try { session.removeItem(TOKEN); } catch {}
+    }
+    return { configured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
+      metadata, driveMeta, account, grid, values, write, chooseFile };
+  }
+
+  return { makeClient, GoogleError, authorizationUrl, redirectUri, SCOPE };
+});

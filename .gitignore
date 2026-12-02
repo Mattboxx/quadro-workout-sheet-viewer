@@ -1,0 +1,6 @@
+privato/
+*.xlsx
+CODEX_LETTORE_SCHEDE.md
+__pycache__/
+.env*
+*client_secret*.json

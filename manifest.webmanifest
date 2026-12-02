@@ -1,0 +1,16 @@
+{
+  "name": "Scheda palestra",
+  "short_name": "Scheda",
+  "description": "Scheda di allenamento che calcola i kg di ogni seduta sul telefono.",
+  "lang": "it",
+  "start_url": "./#oggi",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#19354c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "format": "gymplan/1",
+  "name": "Esempio · Upper/Lower 3 giorni",
+  "description": "Scheda di prova: tre sedute che ruotano, 12 settimane in blocchi da 4, kg guida dall'e1RM con RIR per i fondamentali e doppia progressione per gli accessori.",
+  "weeks": 12,
+  "blockWeeks": 4,
+  "unit": "kg",
+  "deload": { "weeks": ["12"], "rir": 4, "setsFactor": 0.5, "loadDrop": 0.12 },
+  "metrics": [
+    { "id": "peso", "label": "Peso medio", "unit": "kg", "min": 30, "max": 350, "role": "bodyweight", "carryWeeks": 3 },
+    { "id": "recupero", "label": "Recupero", "scale": [1, 5], "role": "recovery" },
+    { "id": "sonno", "label": "Sonno", "scale": [1, 5], "role": "sleep" },
+    { "id": "camminata", "label": "Camminata", "unit": "min", "target": 20, "cardio": true, "when": "weekComplete" }
+  ],
+  "sessions": [
+    { "id": "upper-a", "name": "Upper A", "budget": 70, "items": [
+      { "id": "panca", "name": "Panca piana", "increment": 2.5, "rest": 180, "progression": "rir", "start": 60,
+        "muscles": { "direct": ["petto"], "indirect": ["tricipiti", "deltoidi"] },
+        "weeks": { "1-4": { "sets": 3, "reps": "6-8", "rir": 3 }, "5-8": { "sets": 3, "reps": "5-7", "rir": 2 }, "9-12": { "sets": 4, "reps": "4-6", "rir": 2 } } },
+      { "id": "panca-back-off", "name": "Panca · back-off", "increment": 2.5, "rest": 150, "progression": "rir", "backoffOf": "panca",
+        "muscles": { "direct": ["petto"], "indirect": ["tricipiti"] }, "weeks": { "1-12": { "sets": 1, "reps": "8-12", "rir": 3 } } },
+      { "id": "trazioni", "name": "Trazioni", "load": "added", "increment": 2.5, "rest": 180, "progression": "rir", "start": 0,
+        "note": "Kg = zavorra alla cintura, 0 a corpo libero.", "muscles": { "direct": ["dorsali"], "indirect": ["bicipiti"] },
+        "weeks": { "1-12": { "sets": 3, "reps": "6-10", "rir": 2 } } },
+      { "id": "laterali", "name": "Alzate laterali", "increment": 2, "rest": 90, "progression": "double",
+        "variants": ["Manubri", { "name": "Cavi", "track": true }], "muscles": { "direct": ["deltoidi"] },
+        "weeks": { "1-12": { "sets": 3, "reps": "10-15", "rir": 2 } } }
+    ] },
+    { "id": "lower", "name": "Lower", "budget": 70, "items": [
+      { "id": "squat", "name": "Squat", "increment": 5, "rest": 210, "progression": "rir", "start": 80,
+        "muscles": { "direct": ["quadricipiti"], "indirect": ["glutei"] },
+        "weeks": { "1-4": { "sets": 3, "reps": "6-8", "rir": 3 }, "5-12": { "sets": 3, "reps": "5-7", "rir": 2 } } },
+      { "id": "rdl", "name": "Stacco rumeno", "increment": 5, "rest": 180, "progression": "rir", "start": 80,
+        "muscles": { "direct": ["femorali"], "indirect": ["glutei"] }, "weeks": { "1-12": { "sets": 3, "reps": "8-10", "rir": 2 } } },
+      { "id": "calf", "name": "Calf raise", "increment": 5, "rest": 90, "progression": "double",
+        "muscles": { "direct": ["polpacci"] }, "weeks": { "1-12": { "sets": 3, "reps": "10-15", "rir": 1 } } }
+    ] },
+    { "id": "upper-b", "name": "Upper B", "budget": 70, "items": [
+      { "id": "military", "name": "Military press", "increment": 2.5, "rest": 180, "progression": "rir", "start": 40,
+        "muscles": { "direct": ["deltoidi"], "indirect": ["tricipiti"] }, "weeks": { "1-12": { "sets": 3, "reps": "6-8", "rir": 2 } } },
+      { "id": "rematore", "name": "Rematore", "increment": 2.5, "rest": 150, "progression": "rir", "start": 60,
+        "muscles": { "direct": ["dorsali"], "indirect": ["bicipiti"] }, "weeks": { "1-12": { "sets": 3, "reps": "8-10", "rir": 2 } } },
+      { "id": "curl", "name": "Curl", "increment": 1, "rest": 90, "progression": "linear", "start": 12,
+        "muscles": { "direct": ["bicipiti"] }, "weeks": { "1-12": { "sets": 2, "reps": "10-12", "rir": 1 } } },
+      { "id": "bici", "name": "Bici", "type": "minutes", "cardio": true, "weeks": { "1-12": { "minutes": 10 } } }
+    ] }
+  ]
+}
