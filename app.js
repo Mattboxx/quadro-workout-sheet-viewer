@@ -846,7 +846,7 @@
         }).then(p => {
           demo = true; S = { programSrc: p, data: emptyData() }; observed = [];
           connection.notify(); commit('Scheda di esempio caricata'); go('oggi');
-        }).catch(() => toast('Scheda di esempio non disponibile offline.')) }, 'Prova l’esempio')))];
+        }).catch(() => toast('Scheda di esempio non disponibile offline.')) }, 'Prova l’esempio')), el('a', { class: 'small', href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'Informativa sulla privacy'))];
   }
 
   /* ---------------- avvio ---------------- */

@@ -4,3 +4,4 @@ CODEX_LETTORE_SCHEDE.md
 __pycache__/
 .env*
 *client_secret*.json
+test/engine.test.js
