@@ -38,7 +38,7 @@
     try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; }
   }
 
-  function makeClient(config, env = globalThis) {
+  function makeClient(config, env = globalThis, callbackUrl) {
     const session = env.sessionStorage;
     const configured = /\.apps\.googleusercontent\.com$/.test(config.clientId || '')
       && !!config.pickerKey && /^\d+$/.test(config.projectNumber || '');
@@ -47,7 +47,7 @@
     let pickerReady;
     let gisReady;
     const now = () => Date.now();
-    const uri = redirectUri(env.location);
+    const uri = callbackUrl || redirectUri(env.location);
 
     function valid() { return Boolean(token?.value && token.until > now()); }
 
@@ -122,7 +122,7 @@
       });
     }
 
-    async function request(url, body) {
+    async function request(url, body, binary = false) {
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
       let response;
       try {
@@ -139,7 +139,7 @@
         const detail = response.status === 400 && problem?.error?.message;
         throw new GoogleError(detail ? 'Il foglio ha rifiutato uno dei valori. ' + detail : errorMessage(response.status), response.status);
       }
-      return response.json();
+      return binary ? response.arrayBuffer() : response.json();
     }
 
     function url(base, params = {}, ranges = []) {
@@ -151,8 +151,9 @@
     const book = id => SHEETS + encodeURIComponent(id);
     function metadata(id) {
       return request(url(book(id), {
-        fields: 'spreadsheetId,properties(title,locale,timeZone),sheets(properties(sheetId,title,gridProperties(rowCount,columnCount),hidden)'
-          + ',protectedRanges(range,warningOnly,requestingUserCanEdit))'
+        fields: 'spreadsheetId,properties(title,locale,timeZone,spreadsheetTheme(themeColors(colorType,colorStyle)))'
+          + ',sheets(properties(sheetId,title,gridProperties(rowCount,columnCount),hidden)'
+          + ',protectedRanges(range,warningOnly,requestingUserCanEdit,unprotectedRanges))'
       }));
     }
     function driveMeta(id) {
@@ -172,11 +173,16 @@
       return request(url(book(id) + '/values:batchGet', { valueRenderOption: option, dateTimeRenderOption: 'SERIAL_NUMBER' }, ranges))
         .then(result => result.valueRanges || []);
     }
-    function write(id, entries) {
+    function write(id, entries, valueInputOption = 'USER_ENTERED') {
       return request(book(id) + '/values:batchUpdate', {
-        valueInputOption: 'USER_ENTERED',
+        valueInputOption,
         data: entries.map(entry => ({ range: entry.ref, values: [[entry.value]] }))
       });
+    }
+    function exportXlsx(id) {
+      return request(url(DRIVE + 'files/' + encodeURIComponent(id) + '/export', {
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }), undefined, true);
     }
 
     function chooseFile() {
@@ -204,7 +210,7 @@
       try { session.removeItem(TOKEN); } catch {}
     }
     return { configured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
-      metadata, driveMeta, account, grid, values, write, chooseFile };
+      metadata, driveMeta, account, grid, values, write, chooseFile, exportXlsx };
   }
 
   return { makeClient, GoogleError, authorizationUrl, redirectUri, SCOPE };

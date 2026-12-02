@@ -3,6 +3,12 @@
   'use strict';
   const E = window.Engine;
   const G = window.SchedaGoogle.makeClient(window.SchedaConfig);
+  if (G.callback?.route === 'fogli') {
+    const target = new URL('./fogli/', location.href);
+    target.hash = G.callback.error ? 'google-interrotto' : 'google';
+    location.replace(target.href);
+    return;
+  }
   const $ = id => document.getElementById(id);
   const el = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);

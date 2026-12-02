@@ -1,5 +1,5 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
-const CACHE = 'scheda-app-6';
+const CACHE = 'scheda-app-7';
 const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './config.js', './google.js', './imprint.js',
   './sync.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './programmi/esempio.json'];
 const ALLOWED = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', event => {
   const request = event.request, address = new URL(request.url);
   if (request.method !== 'GET' || address.origin !== self.location.origin) return;
   const home = new URL('./index.html', self.registration.scope).href;
-  const page = request.mode === 'navigate' && address.pathname.startsWith(new URL(self.registration.scope).pathname);
+  const page = request.mode === 'navigate' && (address.pathname === new URL(self.registration.scope).pathname || address.pathname === new URL(home).pathname);
   if (!page && !ALLOWED.has(address.href)) return;
   event.respondWith(fetch(request).then(response => {
     if (response.ok && response.type === 'basic') {

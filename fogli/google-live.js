@@ -1,0 +1,94 @@
+(function () {
+  'use strict';
+  const W = window.QuadroBook;
+  const client = window.SchedaGoogle?.makeClient(window.SchedaConfig || {}, window, new URL('../', location.href).href);
+  const a1 = (name, cell) => "'" + name.replace(/'/g, "''") + "'!" + cell;
+  const raw = value => value?.numberValue ?? value?.stringValue ?? value?.boolValue ?? '';
+  const supports = !!client?.configured;
+
+  function contains(range, pos) {
+    return pos.row > (range.startRowIndex ?? 0) && pos.row <= (range.endRowIndex ?? Infinity) &&
+      pos.col > (range.startColumnIndex ?? 0) && pos.col <= (range.endColumnIndex ?? Infinity);
+  }
+  function protectedCell(meta, pos) {
+    return (meta?.protectedRanges || []).some(protection => {
+      if (protection.warningOnly || protection.requestingUserCanEdit) return false;
+      return contains(protection.range || {}, pos) && !(protection.unprotectedRanges || []).some(range => contains(range, pos));
+    });
+  }
+  function bg(format, theme) {
+    const colorStyle = format?.backgroundColorStyle;
+    const fromTheme = colorStyle?.themeColor && theme?.themeColors?.find(color => color.colorType === colorStyle.themeColor);
+    const rgb = colorStyle?.rgbColor ?? fromTheme?.colorStyle?.rgbColor ?? format?.backgroundColor;
+    if (!rgb) return '';
+    return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  function checkCell(cell, meta, name, pos, policy) {
+    const sheet = meta.sheets?.find(tab => tab.properties.title === name);
+    if (!sheet || sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
+    if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || (!cell.userEnteredValue && cell.effectiveValue)) {
+      throw new Error('La cella appartiene a un calcolo. Aggiorna il foglio per rivedere i campi.');
+    }
+    if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error('La cella è un collegamento.');
+    const theme = meta.properties?.spreadsheetTheme;
+    const fill = bg(cell.effectiveFormat, theme) || bg(cell.userEnteredFormat, theme);
+    const gate = { formula: false, link: null, protected: false, style: { fill }, rule: cell.dataValidation };
+    if (!W.editable(gate, policy)) throw new Error('Questa cella non rispetta più la regola di modifica. Aggiorna il foglio.');
+    return cell.dataValidation;
+  }
+  async function loadFile(target) {
+    const [xlsx, meta] = await Promise.all([client.exportXlsx(target.id), client.driveMeta(target.id)]);
+    return { bytes: new Uint8Array(xlsx), source: { kind: 'google', id: target.id, name: meta.name || target.name,
+      canEdit: meta.capabilities?.canEdit === true, url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
+  }
+  async function write(source, sheet, cell, value, expected, policy) {
+    if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
+    const range = a1(sheet, cell.name);
+    const [meta, grid] = await Promise.all([
+      client.metadata(source.id),
+      client.grid(source.id, [range], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
+        + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation')
+    ]);
+    const fetched = grid.sheets?.find(tab => tab.properties.title === sheet);
+    if (!fetched) throw new Error('Google non trova più il foglio. Aggiorna i dati.');
+    const data = fetched.data?.[0]?.rowData?.[0]?.values?.[0] || {};
+    const validation = checkCell(data, meta, sheet, cell, policy);
+    if (value !== '' && validation?.strict && validation.condition?.type === 'ONE_OF_LIST' &&
+      !validation.condition.values?.some(option => option.userEnteredValue === String(value))) {
+      throw new Error('Il menu è cambiato in Google Fogli. Aggiorna il foglio e scegli di nuovo.');
+    }
+    const current = raw(data.userEnteredValue);
+    if (!Object.is(current, expected)) {
+      if (Object.is(current, value)) return current;
+      const error = new Error('La cella è cambiata in Google Fogli. Il valore attuale è ' + (current === '' ? 'vuoto' : String(current)) + '. Chiudi e riapri il campo per decidere cosa scrivere.');
+      error.current = current;
+      throw error;
+    }
+    if (Object.is(current, value)) return current;
+    await client.write(source.id, [{ ref: range, value }], 'RAW');
+    return value;
+  }
+  async function read(source, sheet, rows, left, right) {
+    if (!rows.length) return new Map();
+    const chunks = [];
+    for (const row of rows) {
+      const last = chunks.at(-1);
+      if (last && row === last.to + 1) last.to = row;
+      else chunks.push({ from: row, to: row });
+    }
+    const ranges = chunks.map(chunk => a1(sheet, W.colName(left) + chunk.from + ':' + W.colName(right) + chunk.to));
+    const result = await client.values(source.id, ranges);
+    const values = new Map();
+    chunks.forEach((chunk, index) => {
+      for (let row = chunk.from; row <= chunk.to; row++) for (let col = left; col <= right; col++) {
+        values.set(W.colName(col) + row, result[index]?.values?.[row - chunk.from]?.[col - left] ?? '');
+      }
+    });
+    return values;
+  }
+  window.QuadroGoogle = {
+    supported: supports, valid: () => supports && client.valid(),
+    authorize: () => client.signIn('fogli'), choose: () => client.chooseFile(),
+    loadFile, checkCell, read, write
+  };
+})();
