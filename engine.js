@@ -215,7 +215,7 @@
       e1rm: null, estimate: null, negative: false, decline: false, stall: false, action: '', nextBase: null, filledSets: 0 };
     if (plan.sets === 0) { r.status = 'FUORI PROGRAMMA'; r.action = 'NON PIANIFICATO'; return r; }
     if (ctx.skipped) { r.status = 'SALTATA'; r.action = 'SALTATA · seduta'; return r; }
-    if (!log) return r;
+    if (!log) { r.action = 'DA COMPILARE'; return r; }
     const sets = plan.sets;
     const reps = (log.reps || []).slice(0, Math.max(1, sets)).map(num);
     const filled = reps.filter(x => x != null);
@@ -236,7 +236,7 @@
       else if (load == null || rirIn == null) r.status = 'MANCANO DATI';
       else r.status = (Math.min.apply(null, filled) < plan.repMin || rirIn < target || tech === 'Da migliorare') ? 'LIMITE FISICO' : 'CAUSA INCERTA';
     } else if (st === '' || st === 'Completato') {
-      if (!any) { r.status = 'DA COMPILARE'; return r; }
+      if (!any) { r.status = 'DA COMPILARE'; r.action = 'DA COMPILARE'; return r; }
       r.status = (filled.length !== sets || (load == null && item.load !== 'none') || rirIn == null) ? 'MANCANO DATI' : 'OK';
     } else { r.status = 'DATI NON VALIDI'; r.action = r.status; return r; }
     if (r.status !== 'OK' && r.status !== 'LIMITE FISICO') { r.action = r.status; return r; }

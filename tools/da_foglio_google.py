@@ -138,6 +138,11 @@ def main(src, outdir):
         if 'back-off' in name and 'Trazioni' in name:
             item['load'] = 'added'
         item.update(extra)
+        # partenza predefinita quando la cella dei kg in Personalizza è vuota (es. =SE(C98="";0;…))
+        kf = CF.cell(r, col('K')).value
+        m = re.search(r'IF\(\s*Personalizza!\$?C\$?\d+\s*=\s*""\s*[;,]\s*(-?\d+(?:[.,]\d+)?)\s*[;,]', str(getattr(kf, 'text', kf) or ''), re.I)
+        if m and 'start' not in item:
+            item['start'] = num(m.group(1).replace(',', '.'))
         k = num(cv(r, 'K'))
         tr = extra.get('track') or f'{sid}/{iid}'
         if k is not None and tr not in starts:

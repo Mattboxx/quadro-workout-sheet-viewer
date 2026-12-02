@@ -1,5 +1,5 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
-const CACHE = 'scheda-app-5';
+const CACHE = 'scheda-app-6';
 const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './config.js', './google.js', './imprint.js',
   './sync.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './programmi/esempio.json'];
 const ALLOWED = new Set(FILES.map(path => new URL(path, self.registration.scope).href));

@@ -377,6 +377,9 @@
           const track = vName ? (item.track || sid + '/' + item.id) + '#' + slug(vName) : item.track || sid + '/' + item.id;
           const resolveTrack = (kind, c, target) => insert(stat(kind, track), calcRef(row, c, 'Personalizza', target));
           resolveTrack('starts', 'K', 'C'); resolveTrack('increments', 'J', 'D'); resolveTrack('e1rm', 'K', 'F');
+          // Valore di partenza quando la cella dei kg è vuota (es. «=SE(Personalizza!C98="";0;…)» per gli esercizi a corpo libero).
+          const fallback = /IF\(\s*Personalizza!\$?C\$?\d+\s*=\s*""\s*[;,]\s*(-?\d+(?:[.,]\d+)?)\s*[;,]/i.exec(f('Calcoli', at('K', row)) || '');
+          if (fallback && !vName && item.start == null) item.start = Number(fallback[1].replace(',', '.'));
         }
       }
     }
