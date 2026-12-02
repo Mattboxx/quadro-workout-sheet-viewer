@@ -81,7 +81,7 @@
     } catch { status('Il browser non può conservare la copia. Scaricala prima di chiudere.', true); }
   }
   function load(bytes, meta, saved) {
-    const next = W.open(bytes, { sourceId:meta.id, sourceUrl:meta.url, gids:meta.gids });
+    const next = W.open(bytes, { sourceId:meta.id, gids:meta.gids });
     const known = next.sheets.find(s => !s.hidden && s.name === saved?.name) || next.sheets.find(s => !s.hidden);
     const nextSheet = next.sheet(known.name);
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
@@ -170,6 +170,10 @@
     const text = cell.formatted ?? book.display(cell, value);
     if (cell.link) {
       if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || 'Apri collegamento');
+      if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
+        click:() => status(source.kind === 'link' ?
+          'Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.' :
+          'Destinazione non disponibile. Aggiorna il foglio e riprova.', true) }, text || 'Apri collegamento');
       return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || 'Apri collegamento');
     }
     if (mutable(cell)) return node('button', {
@@ -254,9 +258,9 @@
         let cell = book.present(active, original, currentValue);
         const live = appearance.get(active.name)?.get(key);
         if (cell && live) {
-          cell = { ...cell, style: { ...cell.style, ...live.style }, formatted:live.text,
+          cell = { ...cell, style: { ...cell.style, ...live.style }, formatted:live.text, rule:google.editorRule(live.validation, cell.rule),
             inactive: live.style.fill ? W.inactiveFill(original.style.fill,live.style.fill) : cell.inactive,
-            link: live.hyperlink ? book.resolveLink(live.hyperlink, active.name) || cell.link : cell.link };
+            link: live.hyperlink ? book.resolveLink(live.hyperlink, active.name, cell.link) : cell.link };
         }
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
           innerCell(cell));
@@ -295,7 +299,7 @@
     return { start: indexAt(tape, Math.max(0, start - margin)), end: indexAt(tape, start + span + margin) + 1 };
   }
   function rowHeight(row) {
-    const points = Number(active.rowNodes.get(row)?.getAttribute('ht'));
+    const points = Number(active.rowNodes.get(row)?.getAttribute('ht')) || 0;
     return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3))) +
       active.charts.filter(chart => chart.row === row).length * 220;
   }
@@ -404,7 +408,9 @@
       appearance.set(sheet.name, styles);
       redrawAtScroll(); persist();
     } catch (error) {
-      if (reading === start && source === target) { readSignature = ''; status(error.message, true); }
+      if (reading === start && source === target && active === sheet) {
+        status('Aggiornamento di «' + sheet.name + '» non riuscito. Stai vedendo l’ultima copia. ' + error.message, true);
+      }
     }
   }
   async function saveCell(value) {
@@ -429,12 +435,23 @@
           appearance.get(active.name)?.delete(field.name);
           redrawAtScroll(); persist();
         }
+        if (error.validation) {
+          const previous = $('edit-value').value;
+          const tab = appearance.get(active.name) || new Map();
+          tab.set(field.name, { ...tab.get(field.name), style:tab.get(field.name)?.style || {}, validation:error.validation });
+          appearance.set(active.name, tab);
+          edit({ ...field, rule:google.editorRule(error.validation, field.rule) });
+          if ($('edit-value') instanceof HTMLInputElement && !$('edit-value').readOnly && previous !== undefined) {
+            $('edit-value').value = previous;
+          }
+        }
         message($('edit-error'), error.message, true);
       } finally {
         saving = false;
         $('edit-dialog').removeAttribute('aria-busy');
         $('edit-dialog').querySelectorAll('button, input, select').forEach(el => { el.disabled = false; });
-        $('clear').disabled = field.rule?.strict && !field.rule.ignoreBlank;
+        const selected = edited || field;
+        $('clear').disabled = valueOf(selected) === '' || (selected.rule?.strict && !selected.rule.ignoreBlank);
       }
       if (!edited) refreshVisible();
       return;
@@ -455,7 +472,7 @@
     edited = cell;
     $('edit-address').textContent = active.name + ' · ' + cell.name;
     $('edit-title').textContent = cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
-    const current = valueOf(cell), picks = book.options(active, cell, changes);
+    const current = valueOf(cell), picks = options(cell);
     editExpected = current;
     $('edit-label').textContent = locationHint(cell);
     const hint = $('edit-hint');
@@ -468,17 +485,17 @@
     if (picks.length && picks.length <= 8) {
       input = node('div', { id: 'edit-value', class: 'pick-list', 'aria-label': 'Valori disponibili' }, picks.map(pick =>
         node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(current) === pick, click: () => saveCell(optionValue(cell, pick)) }, pick)));
-      message(hint, 'Tocca una voce per salvarla.');
+      message(hint, cell.rule.message || 'Tocca una voce per salvarla.');
       $('edit-label').hidden = true;
       $('edit-form').querySelector('[type=submit]').hidden = true;
     } else if (picks.length) {
       input = node('select', { id: 'edit-value', required: true }, node('option', { value: '' }, 'Scegli'),
         picks.map(pick => node('option', { value: pick }, pick)));
       input.value = String(current);
-      message(hint, '');
+      message(hint, cell.rule.message || '');
     } else {
       const isDate = cell.rule?.type === 'date' || cell.style.date;
-      const number = typeof cell.value === 'number' || ['whole', 'decimal'].includes(cell.rule?.type);
+      const number = typeof current === 'number' || ['whole', 'decimal'].includes(cell.rule?.type);
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: !isDate && number ? 'decimal' : null,
         autocomplete: 'off', enterkeyhint: 'done' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
@@ -490,13 +507,16 @@
         input.readOnly = true;
         $('edit-form').querySelector('[type=submit]').hidden = true;
       }
-      message(hint, notice);
+      message(hint, cell.rule?.message || notice);
     }
     $('edit-field').replaceChildren(input);
     toggleDialog('edit-dialog');
   }
+  function options(cell) {
+    return cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
+  }
   function optionValue(cell, raw) {
-    return typeof cell.value === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
+    return typeof valueOf(cell) === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
   }
   function parseValue(cell, raw) {
     const text = raw.trim();
@@ -505,7 +525,7 @@
       return '';
     }
     if (cell.rule?.type === 'list') {
-      const choices = book.options(active, cell, changes);
+      const choices = options(cell);
       if (cell.rule.strict && !choices.includes(text)) throw new Error('Scegli un valore dall’elenco.');
       return optionValue(cell, text);
     }
@@ -521,8 +541,8 @@
       return /^(vero|true)$/i.test(text);
     }
     const numeric = /^[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][-+]?\d+)?$/.test(text);
-    const requiresNumber = ['whole','decimal'].includes(cell.rule?.type) || typeof cell.value === 'number';
-    const autocast = cell.value === '' && numeric && !/^0\d/.test(text);
+    const requiresNumber = ['whole','decimal'].includes(cell.rule?.type) || typeof valueOf(cell) === 'number';
+    const autocast = valueOf(cell) === '' && cell.rule?.type !== 'textLength' && numeric && !/^0\d/.test(text);
     if (requiresNumber || autocast) {
       const value = Number(text.replace(',', '.'));
       if (!numeric || !Number.isFinite(value)) throw new Error('Inserisci un numero valido.');
@@ -609,6 +629,7 @@
   async function openGoogleFile(target) {
     const result = await google.loadFile(target);
     load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
+    refreshVisible();
   }
   function chooseFromDrive() {
     startOpen(async () => {
@@ -636,6 +657,7 @@
     startOpen(async () => {
       const result = await google.loadFile(source);
       load(result.bytes, result.source, { name: active.name, rule });
+      refreshVisible();
     });
   }
   function resumeGoogle() {
@@ -649,7 +671,7 @@
     } catch { return false; }
   }
   function activateGoogleView() {
-    if (source.kind === 'google' && google.valid() && !source.gids) return refreshGoogle();
+    if (source.kind === 'google' && google.valid() && (!source.gids || !source.bounds)) return refreshGoogle();
     return refreshVisible();
   }
   async function exportCopy() {

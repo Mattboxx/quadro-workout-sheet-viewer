@@ -154,15 +154,30 @@
   function sheetUrl(value) {
     let url;
     try { url = new URL(q(value)); } catch {}
-    const match = url && /^\/spreadsheets\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)(?:\/|$)/.exec(url.pathname);
-    if (!url || url.protocol !== 'https:' || url.host !== 'docs.google.com' || url.username || url.password || !match || match[1] === 'e') {
+    const id = googleSheetId(url);
+    if (!id) {
       throw new Error('Incolla un link di condivisione Google Fogli da docs.google.com.');
     }
-    const base = 'https://docs.google.com/spreadsheets/d/' + match[1];
+    const base = 'https://docs.google.com/spreadsheets/d/' + id;
     const key = url.searchParams.get('resourcekey');
     const fragment = /^#(?:gid=\d+)(?:&range=[A-Za-z0-9%:$]+)?$/.test(url.hash) ? url.hash : '';
-    return { id: match[1], url: base + '/edit' + (key ? '?resourcekey=' + encodeURIComponent(key) : '') + fragment,
+    return { id, url: base + '/edit' + (key ? '?resourcekey=' + encodeURIComponent(key) : '') + fragment,
       export: base + '/export?format=xlsx' + (key ? '&resourcekey=' + encodeURIComponent(key) : '') };
+  }
+  function googleSheetId(url) {
+    if (url?.protocol !== 'https:' || url.host !== 'docs.google.com' || url.username || url.password) return null;
+    const id = /^\/spreadsheets\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)(?:\/|$)/.exec(url.pathname)?.[1];
+    return id && id !== 'e' ? id : null;
+  }
+  function googleLinkParams(target, sourceId) {
+    if (target.startsWith('#')) return new URLSearchParams(target.slice(1));
+    try {
+      const url = new URL(target);
+      if (sourceId && googleSheetId(url) === sourceId) {
+        return new URLSearchParams([...url.searchParams, ...new URLSearchParams(url.hash.slice(1))].reverse());
+      }
+    } catch {}
+    return null;
   }
   function asTarget(value, fallback) {
     const text = q(value).replace(/^#/, '');
@@ -183,9 +198,9 @@
     } catch {}
     return null;
   }
-  function formulaLink(formula, sheet) {
+  function formulaLink(formula, sheet, resolve) {
     const match = /^\s*=?\s*(?:_xlfn\.)?HYPERLINK\(\s*"((?:[^"]|"")*)"\s*[,;)]/i.exec(formula || '');
-    return match && safeLink(match[1].replace(/""/g, '"'), sheet);
+    return match && resolve(match[1].replace(/""/g, '"'), sheet);
   }
   function parseList(list) {
     return list.slice(1, -1).split(',').map(s => s.replace(/""/g, '"'));
@@ -270,6 +285,7 @@
     const entriesBySheet = new Map();
     const knownGids = new Map(Object.entries(config.gids || {}));
     const inferredGids = new Map();
+    let inspectedLinkSheets = false;
     const sheets = all(first(bookDoc, 'sheets'), 'sheet').map(el => {
       const part = parts.get(relationId(el));
       const path = part?.kind === 'worksheet' && !part.external ? normalPath(bookPath, part.target) : '';
@@ -280,30 +296,28 @@
 
     function jumpLink(target, fallback) {
       const addressText = q(target);
-      let params;
-      if (addressText.startsWith('#gid=')) params = new URLSearchParams(addressText.slice(1));
-      else if (config.sourceId) {
-        try {
-          const url = new URL(addressText);
-          if (url.protocol === 'https:' && url.host === 'docs.google.com' && url.pathname.split('/')[3] === config.sourceId) {
-            params = new URLSearchParams(url.hash.slice(1));
-          }
-        } catch {}
-      }
-      if (params?.has('gid')) {
+      const params = googleLinkParams(addressText, config.sourceId);
+      if (params?.has('gid') || params?.has('range')) {
         const gid = params.get('gid');
         const possible = inferredGids.get(gid);
-        const name = knownGids.get(gid) || (possible?.size === 1 ? [...possible][0] : null);
-        const pos = address((params.get('range') || 'A1').split(':')[0]);
-        if (name && pos) return { internal: { ...pos, sheet: name } };
-        if (config.sourceUrl && /^\d+$/.test(gid) && pos) {
-          const url = new URL(config.sourceUrl);
-          url.hash = new URLSearchParams({ gid, range: pos.name }).toString();
-          return { url: url.href };
-        }
-        return null;
+        const name = gid == null ? fallback : knownGids.get(gid) || (possible?.size === 1 ? [...possible][0] : null);
+        const range = params.get('range') || 'A1';
+        const pos = asTarget(range, name);
+        if (pos?.sheet && sheets.some(item => item.name === pos.sheet)) return { internal: pos };
+        return { missing: true };
       }
       return safeLink(addressText, fallback);
+    }
+
+    function resolveLink(target, fallback, saved) {
+      let next = jumpLink(target, fallback);
+      if (next?.missing && saved?.internal) return saved;
+      if (next?.missing && !knownGids.size && !inspectedLinkSheets) {
+        inspectedLinkSheets = true;
+        for (const item of sheets) sheet(item.name);
+        next = jumpLink(target, fallback);
+      }
+      return next || saved;
     }
 
     function parseCharts(doc, path, links) {
@@ -388,7 +402,7 @@
           const expression = child(el, 'f');
           const formula = !!expression;
           const text = plain(expression);
-          const link = formulaLink(text, item.name) || (typeof value === 'string' && /^(https?:\/\/|mailto:|tel:)/i.test(value) ? jumpLink(value, item.name) : null);
+          const link = formulaLink(text, item.name, jumpLink) || (typeof value === 'string' && /^(https?:\/\/|mailto:|tel:)/i.test(value) ? jumpLink(value, item.name) : null);
           if (value === '' && !style.fill && !formula && !link) continue;
           const cell = { ...pos, value, style, formula, link, type, linkFormula: /\bHYPERLINK\s*\(/i.test(text) ? text : null };
           cells.set(pos.name, cell);
@@ -522,9 +536,9 @@
           }
           if (Object.keys(overlay).length) style = { ...style, ...overlay };
         }
-        if (!link && cell.linkFormula) {
+        if ((!link || link.missing) && cell.linkFormula) {
           const result = formulaResult(cell.linkFormula, active, cell, cell, current);
-          if (result?.link) link = jumpLink(result.link, active.name);
+          if (result?.link) link = resolveLink(result.link, active.name, link);
         }
       }
       return style === cell.style && link === cell.link ? cell : {
@@ -632,7 +646,7 @@
       replacements[bookPath] = encoder.encode(new XMLSerializer().serializeToString(calcBook));
       return fflate.zipSync(replacements, { level: 4 });
     }
-    return { title, sheets, sheet, options, display, serialDate, dateValue, exportBook, present, rangeValues, resolveLink:jumpLink };
+    return { title, sheets, sheet, options, display, serialDate, dateValue, exportBook, present, rangeValues, resolveLink };
   }
 
   function editable(cell, rule) {
@@ -645,6 +659,7 @@
     return false;
   }
   function includesRange(rule, value) {
+    if (!rule.operator) return true;
     const a = Number(rule.first), b = Number(rule.second);
     if (rule.first === '' || !Number.isFinite(a) || (['between','notBetween'].includes(rule.operator) && (rule.second === '' || !Number.isFinite(b)))) return true;
     switch (rule.operator) {

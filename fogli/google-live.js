@@ -5,6 +5,26 @@
   const a1 = (name, cell) => "'" + name.replace(/'/g, "''") + "'!" + cell;
   const raw = value => value?.numberValue ?? value?.stringValue ?? value?.boolValue ?? '';
   const supports = !!client?.configured;
+  const operators = {
+    BETWEEN:'between', NOT_BETWEEN:'notBetween', EQ:'equal', NOT_EQ:'notEqual',
+    LESS:'lessThan', LESS_THAN_EQ:'lessThanOrEqual', GREATER:'greaterThan', GREATER_THAN_EQ:'greaterThanOrEqual',
+    BEFORE:'lessThan', ON_OR_BEFORE:'lessThanOrEqual', AFTER:'greaterThan', ON_OR_AFTER:'greaterThanOrEqual'
+  };
+
+  function editorRule(validation, original) {
+    if (!validation?.condition) return original;
+    const { type, values = [] } = validation.condition;
+    const args = values.map(option => option.userEnteredValue ?? '');
+    const common = { strict:!!validation.strict, ignoreBlank:original?.ignoreBlank ?? true, message:validation.inputMessage || '' };
+    if (type === 'ONE_OF_LIST') return { ...common, type:'list', picks:args };
+    if (type === 'ONE_OF_RANGE') return { ...common, type:'list', first:args[0]?.replace(/^=/,'') || '' };
+    const [category, operation] = type.split(/_(.*)/);
+    if (category === 'NUMBER' || category === 'DATE') return {
+      ...common, type:category === 'DATE' ? 'date' : original?.type === 'whole' ? 'whole' : 'decimal',
+      operator:operators[operation], first:args[0] ?? '', second:args[1] ?? ''
+    };
+    return original ? { ...original, ...common } : { ...common, type:'custom' };
+  }
 
   function contains(range, pos) {
     return pos.row > (range.startRowIndex ?? 0) && pos.row <= (range.endRowIndex ?? Infinity) &&
@@ -43,10 +63,11 @@
     const [xlsx, meta, grid] = await Promise.all([
       client.exportXlsx(target.id), client.driveMeta(target.id), client.metadata(target.id)
     ]);
-    const gids = Object.fromEntries((grid.sheets || []).filter(tab => tab.properties?.sheetId != null)
-      .map(tab => [String(tab.properties.sheetId), tab.properties.title]));
+    const tabs = (grid.sheets || []).map(tab => tab.properties).filter(tab => tab?.sheetId != null);
+    const gids = Object.fromEntries(tabs.map(tab => [String(tab.sheetId), tab.title]));
+    const bounds = Object.fromEntries(tabs.map(tab => [tab.title, tab.gridProperties]));
     return { bytes: new Uint8Array(xlsx), source: { kind: 'google', id: target.id, name: meta.name || target.name,
-      canEdit: meta.capabilities?.canEdit === true, gids, theme: grid.properties?.spreadsheetTheme,
+      canEdit: meta.capabilities?.canEdit === true, gids, bounds, theme: grid.properties?.spreadsheetTheme,
       url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
   }
   async function write(source, sheet, cell, value, expected, policy) {
@@ -61,9 +82,17 @@
     if (!fetched) throw new Error('Google non trova più il foglio. Aggiorna i dati.');
     const data = fetched.data?.[0]?.rowData?.[0]?.values?.[0] || {};
     const validation = checkCell(data, meta, sheet, cell, policy);
-    if (value !== '' && validation?.strict && validation.condition?.type === 'ONE_OF_LIST' &&
-      !validation.condition.values?.some(option => option.userEnteredValue === String(value))) {
-      throw new Error('Il menu è cambiato in Google Fogli. Aggiorna il foglio e scegli di nuovo.');
+    const latest = editorRule(validation, cell.rule);
+    if (value !== '' && latest?.strict) {
+      const wrongChoice = latest.picks && !latest.picks.includes(String(value));
+      const numeric = ['whole','decimal','date'].includes(latest.type);
+      if (wrongChoice || numeric && (typeof value !== 'number' || latest.operator && !W.includesRange(latest, value))) {
+        const text = wrongChoice ? 'Il menu è cambiato. Scegli una delle opzioni aggiornate.' :
+          'Il valore non rispetta i limiti impostati in Google Fogli.';
+        const error = new Error(latest.message ? text + ' ' + latest.message : text);
+        error.validation = validation;
+        throw error;
+      }
     }
     const current = raw(data.userEnteredValue);
     if (!Object.is(current, expected)) {
@@ -73,11 +102,21 @@
       throw error;
     }
     if (Object.is(current, value)) return current;
-    await client.write(source.id, [{ ref: range, value }], 'RAW');
+    try {
+      if (value === '') await client.clear(source.id, range);
+      else await client.write(source.id, [{ ref: range, value }], 'RAW');
+    } catch (error) {
+      if (error.status !== 400) throw error;
+      const message = validation?.inputMessage;
+      throw new Error(sheet + ' · ' + cell.name + '. ' + error.message + (message ? ' ' + message : ''));
+    }
     return value;
   }
   async function read(source, sheet, rows, left, right) {
-    if (!rows.length) return { values: new Map(), appearance: new Map() };
+    const bounds = source.bounds?.[sheet];
+    rows = rows.filter(row => row <= (bounds?.rowCount ?? Infinity));
+    right = Math.min(right, bounds?.columnCount ?? right);
+    if (!rows.length || right < left) return { values: new Map(), appearance: new Map() };
     const chunks = [];
     for (const row of rows) {
       const last = chunks.at(-1);
@@ -85,7 +124,7 @@
       else chunks.push({ from: row, to: row });
     }
     const ranges = chunks.map(chunk => a1(sheet, W.colName(left) + chunk.from + ':' + W.colName(right) + chunk.to));
-    const result = await client.grid(source.id, ranges, 'effectiveValue,formattedValue,hyperlink,effectiveFormat(' +
+    const result = await client.grid(source.id, ranges, 'effectiveValue,formattedValue,hyperlink,dataValidation,effectiveFormat(' +
       'backgroundColor,backgroundColorStyle,textFormat(foregroundColor,foregroundColorStyle,bold,italic,fontSize),horizontalAlignment,verticalAlignment)');
     const tab = result.sheets?.find(item => item.properties.title === sheet);
     if (!tab) throw new Error('Il foglio è stato spostato. Aggiorna i dati da Google.');
@@ -110,8 +149,8 @@
         if (format.verticalAlignment === 'MIDDLE') style.vertical = 'middle';
         else if (['TOP','BOTTOM'].includes(format.verticalAlignment)) style.vertical = format.verticalAlignment.toLowerCase();
       }
-      if (item.formattedValue != null || item.hyperlink || Object.keys(style).length) {
-        appearance.set(key, { style, text: item.formattedValue, hyperlink: item.hyperlink });
+      if (item.formattedValue != null || item.hyperlink || item.dataValidation || Object.keys(style).length) {
+        appearance.set(key, { style, text: item.formattedValue, hyperlink: item.hyperlink, validation:item.dataValidation });
       }
     }));
     return { values, appearance };
@@ -121,6 +160,6 @@
     authorize: (silent = false) => client.signIn('fogli', silent), disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
-    loadFile, checkCell, read, write
+    loadFile, checkCell, editorRule, read, write
   };
 })();

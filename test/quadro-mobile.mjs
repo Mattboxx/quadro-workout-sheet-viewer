@@ -38,9 +38,13 @@ async function connectedGoogleTest() {
       sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
       const request = window.fetch.bind(window);
       let mock;
-      const observed = window.googleTest = { reads: 0, writes: [], guarded: false, conflict: false, pickerError: false, inactive: false };
+      const observed = window.googleTest = { reads:0, writes:[], clears:[], guarded:false, conflict:false, pickerError:false,
+        inactive:false, readError:false, writeError:false, newMenu:false };
       const changed = new Map();
-      const json = body => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+      const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      const nativeRule = ref => ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
+        values:(observed.newMenu ? ['Completato','Nota aggiornata'] : ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
+        { strict:true, condition:{ type:'NUMBER_BETWEEN', values:[{userEnteredValue:'0'},{userEnteredValue:'90'}] } };
       window.fetch = (input, config) => {
         const url = new URL(input, location.href);
         const path = url.pathname;
@@ -51,14 +55,21 @@ async function connectedGoogleTest() {
           { id:'filtered', name:'Foglio senza permesso', isAppAuthorized:false }
         ] }));
         if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
-        const sheet = { properties: { title: 'Allenamento A' } };
+        const sheet = { properties: { title: 'Allenamento A',sheetId:0,gridProperties:{rowCount:50,columnCount:18} } };
         const ranges = url.searchParams.getAll('ranges');
         if (path.endsWith('values:batchUpdate')) {
+          if (observed.writeError) return Promise.resolve(json({error:{message:'Number failed validation'}},400));
           const body = JSON.parse(config.body);
           observed.writes.push(body);
           for (const e of body.data) changed.set(e.range.split('!')[1], e.values[0][0]);
           changed.set('B7',10);
           return Promise.resolve(json({ totalUpdatedCells:1 }));
+        }
+        if (path.endsWith('values:batchClear')) {
+          const { ranges } = JSON.parse(config.body);
+          observed.clears.push(...ranges);
+          for (const range of ranges) changed.set(range.split('!')[1],'');
+          return Promise.resolve(json({ clearedRanges:ranges }));
         }
         mock ??= window.QuadroBook.open(window.QuadroDemo()).sheet('Allenamento A');
         const get = name => changed.has(name) ? changed.get(name) : mock.cells.get(name)?.value ?? '';
@@ -66,12 +77,16 @@ async function connectedGoogleTest() {
           typeof value === 'number' ? { numberValue:value } : { stringValue:value };
         if (ranges.length && url.searchParams.get('fields')?.includes('formattedValue')) {
           observed.reads++;
+          if (observed.readError) return Promise.resolve(json({ error:{ message:'Unable to parse range' } },400));
           return Promise.resolve(json({ sheets:[{ ...sheet, data:ranges.map(range => {
             const [a,b] = range.split('!')[1].split(':').map(window.QuadroBook.address);
             return { startRow:a.row-1, startColumn:a.col-1, rowData:Array.from({ length:b.row-a.row+1 }, (_,i) =>
               ({ values:Array.from({ length:b.col-a.col+1 }, (_,j) => {
                 const ref = window.QuadroBook.colName(a.col+j)+(a.row+i), value = get(ref);
-                return { effectiveValue:asValue(value), formattedValue:String(value), ...(ref === 'B7' ?
+                const hyperlink = { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
+                  D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref];
+                return { effectiveValue:asValue(value), formattedValue:ref === 'A8' ? 'Riepilogo aggiornato' : String(value), hyperlink,
+                  dataValidation:['C3','C4','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
                   { effectiveFormat:{ backgroundColorStyle:{ rgbColor:{ red:.5,green:.75,blue:.25 } } } } : {}) };
               }) })) };
           }) }] }));
@@ -80,16 +95,18 @@ async function connectedGoogleTest() {
           const name = ranges[0].split('!')[1], value = observed.conflict && name === 'C4' ? 77 : get(name);
           const cell = { userEnteredValue: observed.guarded && name === 'C3' ? { formulaValue:'=40+22.5' } :
             asValue(value),
-          dataValidation:{ condition:{ type:'NUMBER_BETWEEN' } },
+          dataValidation:nativeRule(name),
           ...(observed.inactive && name === 'C4' ? { effectiveFormat:{ backgroundColorStyle:{
             rgbColor:{ red:238/255,green:242/255,blue:245/255 } } } } : {}),
           userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
           return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values:[cell] }] }] }] }));
         }
-        return Promise.resolve(json({ properties:{}, sheets:[sheet] }));
+        return Promise.resolve(json({ properties:{}, sheets:[sheet,
+          { properties:{title:'Riepilogo',sheetId:5,gridProperties:{rowCount:20,columnCount:10}} }] }));
       };
     });
     const live = await ctx.newPage();
+    live.on('pageerror', error => console.error(error));
     live.setDefaultTimeout(12000);
     await live.goto(origin);
     await menuAction(live, 'Apri foglio');
@@ -98,6 +115,22 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Copia autorizzata', exact:true }).click();
     try { await live.waitForFunction(() => document.getElementById('file-name').textContent === 'Copia Google collegata'); }
     catch (error) { throw new Error('Collegamento simulato: ' + await live.locator('#status').textContent(), { cause:error }); }
+    await live.waitForFunction(() => window.googleTest.reads > 0);
+    await live.getByRole('button', { name:'Riepilogo aggiornato',exact:true }).click();
+    await live.getByRole('heading', { name:'Riepilogo',exact:true }).waitFor();
+    const destination = await live.evaluate(() => ({
+      target:document.querySelector('.target')?.dataset.cell,
+      rows:[...document.querySelectorAll('tr[data-row]')].map(tr => tr.dataset.row),
+      tab:document.querySelector('#sheet-name').textContent
+    }));
+    assert.equal(destination.target, 'A12', JSON.stringify(destination));
+    await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
+    await live.locator('[data-cell=D8] button.is-link').click();
+    await live.getByRole('heading', { name:'Allenamento B',exact:true }).waitFor();
+    await live.evaluate(() => { window.googleTest.readError = true; });
+    await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
+    await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
+    await live.evaluate(() => { window.googleTest.readError = false; });
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
     await live.locator('#edit-value').fill('64,5');
     await live.getByRole('button', { name:'Salva', exact:true }).click();
@@ -126,13 +159,33 @@ async function connectedGoogleTest() {
     await live.getByText(/Il foglio ha disattivato questa cella/).waitFor();
     assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
     await live.getByRole('button', { name:'Chiudi' }).click();
+    await live.evaluate(() => { window.googleTest.guarded = false; window.googleTest.writeError = true; });
+    await live.getByRole('button', { name:/^Modifica C3/ }).click();
+    await live.locator('#edit-value').fill('66,5');
+    await live.getByRole('button', { name:'Salva', exact:true }).click();
+    await live.getByText(/Allenamento A · C3.*ha respinto il salvataggio.*Number failed validation/).waitFor();
+    assert.equal(await live.locator('#edit-value').inputValue(), '66,5');
+    await live.getByRole('button', { name:'Chiudi' }).click();
+    await live.evaluate(() => { window.googleTest.writeError = false; });
+    await live.getByRole('button', { name:/^Modifica F5/ }).click();
+    await live.evaluate(() => { window.googleTest.newMenu = true; });
+    await live.getByRole('button', { name:'Parziale',exact:true }).click();
+    await live.getByText(/Il menu è cambiato/).waitFor();
+    await live.getByRole('button', { name:'Nota aggiornata',exact:true }).click();
+    await live.getByText('Salvato in Google Fogli.').waitFor();
+    assert.equal(await live.locator('[data-cell=F5]').innerText(), 'Nota aggiornata');
+    await live.getByRole('button', { name:/^Modifica F5/ }).click();
+    await live.getByRole('button', { name:'Svuota',exact:true }).click();
+    await live.getByText('Salvato in Google Fogli.').waitFor();
+    assert.deepEqual(await live.evaluate(() => window.googleTest.clears), ["'Allenamento A'!F5"]);
     await live.evaluate(() => { window.googleTest.pickerError = true; });
     await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
     await live.getByRole('button', { name:'Scegli da Drive', exact:true }).click();
     await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
     await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
-    return { writes:1, officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
+    return { writes:2, clears:1, internalGoogleLinks:true, readError:true, writeError:true, changedMenu:true,
+      officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
   } finally { await ctx.close(); }
 }
 async function callbackTest() {

@@ -31,7 +31,7 @@
     if (status === 401) return 'Accesso Google scaduto. Accedi di nuovo.';
     if (status === 403 || status === 404) return 'Google non permette l’accesso a questo foglio. Verifica il profilo e riselezionalo.';
     if (status === 429) return 'Google sta limitando le richieste. Riprova tra poco.';
-    if (status >= 500) return 'Google non è disponibile. Le modifiche restano in attesa.';
+    if (status >= 500) return 'Google non è disponibile. Riprova tra poco.';
     return status ? 'Google ha rifiutato la richiesta (' + status + ').' : 'Connessione a Google non disponibile.';
   }
 
@@ -158,7 +158,7 @@
       });
     }
 
-    async function request(url, body, binary = false) {
+    async function request(url, body, binary = false, writing = false) {
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
       const bearer = token.value;
       let response;
@@ -174,7 +174,8 @@
         if (response.status === 401 && token?.value === bearer) clearAuth();
         const problem = await response.json().catch(() => null);
         const detail = response.status === 400 && problem?.error?.message;
-        throw new GoogleError(detail ? 'Il foglio ha rifiutato uno dei valori. ' + detail : errorMessage(response.status), response.status);
+        const message = writing ? 'Google Fogli ha respinto il salvataggio.' : 'Google Fogli non ha potuto leggere i dati richiesti.';
+        throw new GoogleError(detail ? message + ' ' + detail : errorMessage(response.status), response.status);
       }
       return binary ? response.arrayBuffer() : response.json();
     }
@@ -222,7 +223,10 @@
       return request(book(id) + '/values:batchUpdate', {
         valueInputOption,
         data: entries.map(entry => ({ range: entry.ref, values: [[entry.value]] }))
-      });
+      }, false, true);
+    }
+    function clear(id, range) {
+      return request(book(id) + '/values:batchClear', { ranges: [range] }, false, true);
     }
     function exportXlsx(id) {
       return request(url(DRIVE + 'files/' + encodeURIComponent(id) + '/export', {
@@ -262,7 +266,7 @@
       try { remembered?.removeItem(rememberedKey); } catch {}
     }
     return { configured, pickerConfigured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
-      metadata, driveMeta, listSheets, account, grid, values, write, chooseFile, exportXlsx };
+      metadata, driveMeta, listSheets, account, grid, values, write, clear, chooseFile, exportXlsx };
   }
 
   return { makeClient, GoogleError, authorizationUrl, redirectUri, SCOPE };

@@ -25,6 +25,7 @@ try {
     const W = window.QuadroBook, gids = Object.fromEntries(ground.tabs.map(tab => [String(tab.sheetId),tab.title]));
     const source = { kind:'local', name:'Copia di collaudo', id:ground.id, gids };
     const book = W.open(raw, { gids, sourceId:source.id });
+    const publicBook = W.open(raw, { sourceId:source.id });
     const meta = new Map(ground.tabs.map(x => [x.title,x]));
     const seen = new Map(book.sheets.map(tab => [tab.name,book.sheet(tab.name)]));
     const broken = [], deltas = [], inactive = [];
@@ -67,6 +68,10 @@ try {
         totals.comparedLink++;
         const expected = route(book.resolveLink(link,name)), observed = route(cell.link);
         if (expected !== observed) deltas.push([name,addr,'link',expected,observed]);
+        const exported = publicBook.sheet(name);
+        const publicLink = publicBook.present(exported, exported.cells.get(addr))?.link;
+        const fromPublic = route(publicBook.resolveLink(link,name,publicLink));
+        if (expected !== fromPublic) deltas.push([name,addr,'link senza accesso',expected,fromPublic]);
       }
     }
     await new Promise((resolve,reject) => {
