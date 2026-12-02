@@ -14,6 +14,7 @@ const ground = JSON.parse((await readFile(process.env.QUADRO_NATIVE,'utf8')).rep
 const output = process.env.QUADRO_SHOTS;
 if (output) await mkdir(output,{ recursive:true });
 const tabs = ground.tabs.filter(tab => !tab.hidden);
+const hideCoordinates = process.env.QUADRO_HIDE_COORDINATES === '1';
 const runtime = [];
 page.on('pageerror', err => runtime.push(err.message));
 
@@ -92,6 +93,11 @@ try {
   assert.ok(audit.totals.disabledInputs>0);
   await page.reload();
   await page.getByRole('heading', { name:tabs[0].title,exact:true }).waitFor();
+  if (hideCoordinates) {
+    await page.getByRole('button',{ name:'Menu foglio',exact:true }).click();
+    await page.getByRole('switch',{ name:'Coordinate della griglia',exact:true }).click();
+    await page.getByRole('button',{ name:'Chiudi',exact:true }).click();
+  }
   const layouts = [];
   for (const [width,height] of [[320,740],[390,844],[430,932],[844,390]]) {
     await page.setViewportSize({ width,height });
@@ -110,13 +116,14 @@ try {
         }
         return { occupied:bounds.width===innerWidth && bounds.height===innerHeight,
           widthFilled:grid.querySelector('table').getBoundingClientRect().width>=bounds.width-1,
-          pageOverflow:document.documentElement.scrollWidth>innerWidth+1,
+          pageOverflow:document.documentElement.scrollWidth>innerWidth+1, coordinates:!!grid.querySelector('.coordinates,.row-number'),
           rows:grid.querySelectorAll('tr[data-row]').length, titles,
           charts:[...grid.querySelectorAll('.sheet-chart')].map(el => el.getBoundingClientRect().right<=bounds.right+1) };
       });
       assert.equal(layout.occupied,true);
       assert.equal(layout.widthFilled,true,sheet.title+' a '+width+' px');
       assert.equal(layout.pageOverflow,false);
+      assert.equal(layout.coordinates,!hideCoordinates,sheet.title);
       assert.ok(layout.rows>0 && layout.rows<100);
       layouts.push({ sheet:sheet.title,width,...layout });
       if (output && width===390) await page.screenshot({ path:join(output,String(index+1).padStart(2,'0')+'.png') });
@@ -125,7 +132,7 @@ try {
   assert.deepEqual(runtime,[]);
   const unwrapped = layouts.flatMap(x => x.titles.filter(t => !t.wrap).map(t => [x.sheet,x.width,t.ref]));
   const charts = layouts.flatMap(x => x.charts);
-  console.log(JSON.stringify({ tabs:tabs.length, technical:ground.tabs.length-tabs.length, views:layouts.length, ...audit,
+  console.log(JSON.stringify({ tabs:tabs.length, technical:ground.tabs.length-tabs.length, views:layouts.length, coordinates:!hideCoordinates, ...audit,
     unwrapped, chartPreviews:charts.length, chartOverflows:charts.filter(v => !v).length }));
   assert.deepEqual(unwrapped,[]);
   assert.ok(charts.length>0 && charts.every(Boolean));

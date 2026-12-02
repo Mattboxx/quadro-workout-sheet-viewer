@@ -29,7 +29,7 @@
         const n = i + 3;
         return [['A'+n,label,1],['B'+n,sets,3],['C'+n,kg,2],['D'+n,reps,2],['E'+n,rir,2],['F'+n,status,2]];
       }),
-      [['A7', 'Totale serie', 1], ['B7', entries.reduce((a,x) => a + x[1], 0), 2, 'SUM(B3:B6)']],
+      [['A7', 'Totale serie', 1], ['B7', entries.reduce((a,x) => a + x[1], 0), 2, 'SUM(B3:B6)'], ['D7','Pausa 0:04',3]],
       [['A8', 'Apri il riepilogo', 5], ['D8', dest, 5]]
     ];
     return '<worksheet xmlns="' + ns + '"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="5" width="13" customWidth="1"/><col min="6" max="6" width="21" customWidth="1"/></cols>' +

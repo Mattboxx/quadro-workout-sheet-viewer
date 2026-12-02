@@ -2,13 +2,17 @@
   'use strict';
   const W = window.QuadroBook;
   const google = window.QuadroGoogle;
+  const timer = window.QuadroTimer;
   const $ = id => document.getElementById(id);
-  const indexWidth = 35;
-  const headerHeight = 29;
+  const coordinatesKey = 'quadro:view:coordinates';
+  let showCoordinates = true;
+  try { showCoordinates = localStorage.getItem(coordinatesKey) !== 'hidden'; } catch {}
+  const indexWidth = () => showCoordinates ? 35 : 0;
+  const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const resumeKey = 'quadro:google:resume-blocked';
-  const modeNames = { auto: 'Campi modificabili', color: 'Colore scelto', validation: 'Con convalida', read: 'Sola lettura' };
   let book, source, bookBytes, active, focused, edited, editExpected;
+  let googleConnected = false;
   let rule = { mode: 'auto', color: '' };
   let changes = new Map(), remote = new Map(), appearance = new Map(), linkHistory = [], reading, saving = false;
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
@@ -41,15 +45,68 @@
     return values?.get(name);
   };
   const valueOf = cell => currentValue(active.name, cell.name) ?? cell.value;
-  const mutable = cell => !cell?.inactive && !cell?.link && !active.hidden && (source.kind !== 'google' || source.canEdit) &&
+  const mutable = cell => !cell?.inactive && !cell?.link && !active.hidden && (source.kind !== 'google' || source.canEdit && googleConnected) &&
     W.editable(active.cells.get(cell?.name) || cell, rule);
   const meaningful = cell => cell.value !== '' || cell.formula || cell.link || mutable(cell) || changes.get(active.name)?.has(cell.name);
   const changeCount = () => [...changes.values()].reduce((sum, group) => sum + group.size, 0);
+  const homeKey = target => 'quadro:view:home:' + (target.id ? 'google:' + target.id : 'file:' + target.name);
+  function localDay() {
+    const now = new Date();
+    return [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+  }
+  function homePreference(target) {
+    try { return JSON.parse(localStorage.getItem(homeKey(target))); } catch { return null; }
+  }
+  const homeName = target => homePreference(target)?.name;
+  function rememberSheet(target, name) {
+    try {
+      const preference = homePreference(target);
+      if (preference?.name && preference.last !== name) {
+        localStorage.setItem(homeKey(target),JSON.stringify({ ...preference,last:name }));
+      }
+    } catch {}
+  }
+  function markHomeDay(target, name, day) {
+    try {
+      const preference = homePreference(target);
+      if (preference?.name === name) localStorage.setItem(homeKey(target),JSON.stringify({ ...preference,day }));
+    } catch {}
+  }
   function toggleDialog(id) {
     const dialog = $(id);
     if (dialog.open) return;
+    if (id === 'menu-dialog') renderSheetList();
     dialog.showModal();
-    if (id === 'menu-dialog') $('menu').setAttribute('aria-expanded', 'true');
+    if (id === 'menu-dialog') {
+      $('menu').setAttribute('aria-expanded', 'true');
+      const list = $('tabs'), current = list.querySelector('[aria-current]');
+      if (current && current.offsetTop + current.offsetHeight > list.clientHeight) {
+        list.scrollTop = current.offsetTop - Math.floor(list.clientHeight / 3);
+      }
+    }
+  }
+  function renderSheetList() {
+    const visible = book.sheets.filter(sheet => !sheet.hidden);
+    const home = homeName(source);
+    $('sheet-search').hidden = visible.length < 8;
+    $('find-sheet').value = '';
+    $('sheet-no-results').hidden = true;
+    $('tabs').replaceChildren(...visible.map(sheet => {
+      const isCurrent = sheet.name === active.name;
+      const isHome = sheet.name === home;
+      return node('button', { type:'button', 'aria-current':isCurrent ? 'page' : null,
+        'aria-description':isHome ? 'Scheda iniziale' : null, title:isHome ? 'Scheda iniziale' : null,
+        click:() => { $('menu-dialog').close(); if (!isCurrent) switchSheet(sheet.name); } },
+      icon(isHome ? 'home' : 'sheet', 'tab-icon'), node('span', null, sheet.name), isCurrent ? icon('check', 'selection-icon') : null);
+    }));
+    $('tabs').scrollTop = 0;
+  }
+  const searchKey = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  function filterSheetList() {
+    const query = searchKey($('find-sheet').value);
+    for (const button of $('tabs').children) button.hidden = !searchKey(button.textContent).includes(query);
+    $('sheet-no-results').hidden = !!$('tabs').querySelector('button:not([hidden])');
+    $('tabs').scrollTop = 0;
   }
   function dismiss(dialog) {
     if (dialog.getAttribute('aria-busy') !== 'true') dialog.close();
@@ -85,6 +142,7 @@
   async function persist() {
     if (!source) return false;
     const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, appearance, changedCopy };
+    if (!active.hidden) rememberSheet(source,active.name);
     try {
       const db = await database();
       await new Promise((resolve,reject) => {
@@ -99,9 +157,13 @@
       return false;
     }
   }
-  function load(bytes, meta, saved) {
+  function load(bytes, meta, saved, view) {
     const next = W.open(bytes, { sourceId:meta.id, gids:meta.gids });
-    const known = next.sheets.find(s => !s.hidden && s.name === saved?.name) || next.sheets.find(s => !s.hidden);
+    const visible = next.sheets.filter(sheet => !sheet.hidden);
+    const today = localDay(), home = view ? null : homePreference(meta);
+    const dailyHome = home?.day !== today && !document.hidden && visible.find(sheet => sheet.name === home?.name);
+    const known = dailyHome || visible.find(sheet => sheet.name === home?.last) || visible.find(sheet => sheet.name === saved?.name) ||
+      visible.find(sheet => sheet.name === home?.name) || visible[0];
     const nextSheet = next.sheet(known.name);
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
     changes = saved?.changes instanceof Map ? saved.changes : new Map();
@@ -109,17 +171,19 @@
     appearance = saved?.appearance instanceof Map ? saved.appearance : new Map();
     changedCopy = !!saved?.changedCopy;
     rule = saved?.rule && saved.rule.mode !== 'yellow' ? saved.rule : { mode: 'auto', color: '' };
-    focused = null; linkHistory = []; reading = null; readSignature = '';
+    const sameTab = view && known.name === saved?.name;
+    focused = sameTab ? view.focused : null;
+    linkHistory = sameTab ? view.history.filter(entry => next.sheets.some(tab => tab.name === entry.name)) : [];
+    reading = null; readSignature = '';
     measured = new Map();
     const name = meta.kind === 'link' ? (book.title || 'Google Fogli') : meta.name;
     $('file-name').textContent = name;
-    const count = book.sheets.filter(s => !s.hidden).length;
-    const type = meta.kind === 'google' ? (meta.canEdit ? 'Google Fogli · collegato' : 'Google Fogli · sola lettura') :
-      meta.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
-    $('file-info').textContent = type + ' · ' + count + (count === 1 ? ' foglio' : ' fogli');
     status(meta.kind === 'link' ? 'Copia da Google Fogli. Puoi aprire l’originale dal menu Apri foglio.' :
       meta.kind === 'google' && !google?.valid() ? 'Ultima lettura disponibile. Ricollega Google per aggiornare i dati.' : '');
-    draw(); persist();
+    draw({ anchor:sameTab ? view.anchor : null });
+    const stored = persist();
+    if (dailyHome) markHomeDay(meta,dailyHome.name,today);
+    return stored;
   }
   function switchSheet(name, fromLink = false) {
     const target = book.sheet(name);
@@ -132,20 +196,34 @@
   }
   function go(target) {
     if (!target) return false;
-    const scroller = $('content');
-    const previous = { name: active.name, focused, measured, scroll: [scroller.scrollLeft, scroller.scrollTop] };
+    const previous = { name:active.name, focused, anchor:gridAnchor() };
     if (target.sheet && target.sheet !== active.name && !switchSheet(target.sheet, true)) return false;
     linkHistory.push(previous);
     focused = target;
-    draw({ target }); refreshVisible();
+    draw({ target }); persist(); refreshVisible();
     return true;
   }
   function backToLink() {
     const from = linkHistory.pop();
     if (!from || !switchSheet(from.name, true)) return;
-    focused = from.focused; measured = from.measured;
-    draw({ scroll: from.scroll });
+    focused = from.focused;
+    draw({ anchor:from.anchor }); persist(); refreshVisible();
+  }
+  function returnHome(name, day) {
+    const target = source;
+    if (!book.sheets.some(tab => !tab.hidden && tab.name === name)) return false;
+    linkHistory = [];
+    switchSheet(name,true);
+    draw();
+    persist();
+    markHomeDay(target,name,day);
     refreshVisible();
+    return true;
+  }
+  function checkDailyHome() {
+    if (!active || document.hidden || saving || opening || document.querySelector('dialog[open]')) return;
+    const preference = homePreference(source), today = localDay();
+    if (preference?.name && preference.day !== today) returnHome(preference.name,today);
   }
   function availableRows() {
     let bottom = Math.max(focused?.row || 0, ...active.charts.map(chart => chart.row));
@@ -201,6 +279,14 @@
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
   }
+  function timerButton(cell) {
+    if (!cell || mutable(cell) || !timer) return null;
+    const seconds = timer.durationIn(cell.formatted ?? valueOf(cell));
+    if (!seconds) return null;
+    const duration = timer.format(seconds);
+    return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
+      click:() => timer.start(seconds) }, icon('timer'), duration);
+  }
   function styleCell(el, cell) {
     if (!cell) return;
     if (cell.style.fill) el.style.setProperty('--fill', cell.style.fill);
@@ -242,13 +328,15 @@
     const sizes = cols.map((_, i) => colTape[x.start + i + 1] - colTape[x.start + i]);
     const columnStyle = width => node('col', { style: 'width:' + width + 'px' });
     const ghostColumn = className => node(className, { class: 'column-spacer', 'aria-hidden': 'true' });
-    const slots = 1 + sizes.length + Number(!!before) + Number(!!after);
+    const slots = Number(showCoordinates) + sizes.length + Number(!!before) + Number(!!after);
     const table = node('table', { 'aria-label': active.name });
     const pane = $('content').clientWidth;
-    table.style.width = Math.max(indexWidth + colTape.at(-1), pane) + 'px';
-    const widths = node('colgroup', null, columnStyle(indexWidth), before ? columnStyle(before) : null,
+    const gutter = indexWidth();
+    table.style.width = Math.max(gutter + colTape.at(-1), pane) + 'px';
+    const widths = node('colgroup', null, showCoordinates ? columnStyle(gutter) : null, before ? columnStyle(before) : null,
       sizes.map(columnStyle), after ? columnStyle(after) : null);
-    table.append(widths, node('thead', null, node('tr', { class: 'coordinates' }, node('th', { class: 'row-number', scope: 'col' }, '#'),
+    table.append(widths);
+    if (showCoordinates) table.append(node('thead', null, node('tr', { class: 'coordinates' }, node('th', { class: 'row-number', scope: 'col' }, '#'),
       before ? ghostColumn('th') : null, cols.map((c, i) =>
         node('th', { scope: 'col', class: i === 0 && !before ? 'first-column' : null }, W.colName(c))), after ? ghostColumn('th') : null)));
     const spacer = (id, height) => node('tr', { class: 'spacer', 'aria-hidden': 'true' },
@@ -261,12 +349,12 @@
     const fragment = document.createDocumentFragment();
     for (const r of pageRows) {
       for (const chart of active.charts.filter(chart => chart.row === r)) {
-        const width = pane - indexWidth - 14;
+        const width = Math.max(1,pane - gutter - 14);
         const element = window.QuadroCharts.show(book, active, chart, currentValue, width);
         element.style.width = width + 'px';
         fragment.append(node('tr', { 'data-chart-for':r }, node('td', { class:'chart-cell', colspan:slots }, element)));
       }
-      const row = node('tr', { 'data-row': r }, node('th', { scope: 'row', class: 'row-number' }, String(r)),
+      const row = node('tr', { 'data-row': r }, showCoordinates ? node('th', { scope:'row', class:'row-number' }, String(r)) : null,
         before ? ghostColumn('td') : null);
       const spans = merges.filter(m => r >= m.top && r <= m.bottom);
       for (const c of cols) {
@@ -282,11 +370,11 @@
             link: live.hyperlink ? book.resolveLink(live.hyperlink, active.name, cell.link) : cell.link };
         }
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
-          innerCell(cell));
+          innerCell(cell), timerButton(cell));
         if (!before && c === cols[0] && (!merging || merging.xs.length === 1)) td.classList.add('first-column');
         if (merging && merging.xs.length > 1) {
           td.classList.add('merged');
-          td.style.setProperty('--merged-width', Math.max(1,pane-indexWidth-2) + 'px');
+          td.style.setProperty('--merged-width', Math.max(1,pane-gutter-2) + 'px');
         }
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
         styleCell(td, cell);
@@ -317,6 +405,16 @@
   function band(tape, start, span, margin) {
     return { start: indexAt(tape, Math.max(0, start - margin)), end: indexAt(tape, start + span + margin) + 1 };
   }
+  function gridAnchor() {
+    if (!mounted) return null;
+    const viewport = $('content');
+    const i = indexAt(colTape, viewport.scrollLeft), j = indexAt(rowTape, viewport.scrollTop);
+    return { col:columns[i], row:rows[j], dx:viewport.scrollLeft-colTape[i], dy:viewport.scrollTop-rowTape[j] };
+  }
+  function offsetAt(tape, index, delta) {
+    if (index < 0) return 0;
+    return tape[index] + Math.max(0, Math.min(delta, tape[index+1]-tape[index]-1));
+  }
   function rowHeight(row) {
     const points = Number(active.rowNodes.get(row)?.getAttribute('ht')) || 0;
     return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3))) +
@@ -329,8 +427,8 @@
       mounted = null; return;
     }
     const [left, top] = scroll || [viewport.scrollLeft, viewport.scrollTop];
-    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight);
-    const viewWidth = Math.max(1, viewport.clientWidth - indexWidth);
+    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight());
+    const viewWidth = Math.max(1, viewport.clientWidth - indexWidth());
     const nearY = band(rowTape, top, viewHeight, 180), nearX = band(colTape, left, viewWidth, 120);
     if (!force && mounted && mounted.y.start <= nearY.start && mounted.y.end >= nearY.end
       && mounted.x.start <= nearX.start && mounted.x.end >= nearX.end) return;
@@ -356,23 +454,26 @@
   }
   function draw(options = {}) {
     if (!active) return;
+    googleConnected = source.kind === 'google' && google.valid() && navigator.onLine;
+    const count = book.sheets.filter(sheet => !sheet.hidden).length;
+    const type = source.kind === 'google' ? (googleConnected && source.canEdit ? 'Google Fogli · collegato' : 'Google Fogli · sola lettura') :
+      source.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
+    $('file-info').textContent = type + ' · ' + count + (count === 1 ? ' foglio' : ' fogli');
     $('menu').hidden = false;
     $('sheet-name').textContent = active.name;
-    $('rule-name').textContent = modeNames[rule.mode];
+    $('grid-coordinates').setAttribute('aria-checked', String(showCoordinates));
+    $('content').classList.toggle('no-coordinates', !showCoordinates);
     $('link-back').hidden = !linkHistory.length;
     $('google-refresh').hidden = source.kind !== 'google';
     $('google-refresh-label').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
     $('google-disconnect').hidden = source.kind !== 'google' || !google?.valid();
-    $('tabs').replaceChildren(...book.sheets.filter(s => !s.hidden).map(s =>
-      node('button', { type: 'button', 'aria-current': s.name === active.name ? 'page' : null,
-        click: () => { $('menu-dialog').close(); if (s.name !== active.name) switchSheet(s.name); } },
-      node('span', null, s.name), s.name === active.name ? icon('check', 'selection-icon') : null)));
     rows = availableRows();
     columns = visibleCols(lastRelevantCol());
     const width = $('content').clientWidth, small = width <= 610;
     const leading = Math.min(4, columns.length);
     const firstLimit = Math.min(136, Math.floor(width * .34));
-    const leadLimit = Math.min(108, Math.max(50, Math.floor((width - indexWidth - firstLimit) / Math.max(1, leading - 1))));
+    const usableWidth = width - indexWidth();
+    const leadLimit = Math.min(108, Math.max(50, Math.floor((usableWidth - firstLimit) / Math.max(1, leading - 1))));
     rowTape = makeTape(rows, rowHeight);
     const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
@@ -381,11 +482,12 @@
       return position < leading ? max : Math.max(53, Math.min(max, Math.round(native * .88)));
     });
     const used = natural.reduce((total, size) => total + size, 0);
-    const stretch = used > 0 ? Math.max(1, (width - indexWidth) / used) : 1;
+    const stretch = used > 0 ? Math.max(1, usableWidth / used) : 1;
     colTape = makeTape(natural, size => size * stretch);
-    const target = options.target;
-    const scroll = target ? [
-      colTape[Math.max(0, columns.indexOf(target.col))], rowTape[Math.max(0, rows.indexOf(target.row))]
+    const position = options.target || options.anchor;
+    const scroll = position ? [
+      offsetAt(colTape, columns.indexOf(position.col), position.dx ?? 0),
+      offsetAt(rowTape, rows.indexOf(position.row), position.dy ?? 0)
     ] : options.scroll || [0, 0];
     paint(scroll, true);
     $('download').disabled = !book;
@@ -396,27 +498,32 @@
     const viewport = $('content');
     draw({ scroll: [viewport.scrollLeft, viewport.scrollTop] });
   }
+  function reflowGrid() {
+    const anchor = gridAnchor();
+    measured = new Map();
+    draw({ anchor });
+    refreshVisible(false);
+  }
   function acceptRemote(sheet, values) {
     const next = new Map(remote.get(sheet));
     for (const [name, value] of values) next.set(name, value);
     remote.set(sheet, next);
   }
   async function refreshVisible(force = true) {
-    if (source?.kind !== 'google' || !google.valid() || saving) return;
-    const columns = [...document.querySelectorAll('.coordinates th[scope="col"]:not(.row-number)')]
-      .map(el => W.address(el.textContent + '1')?.col).filter(Boolean);
-    if (!columns.length) return;
+    if (source?.kind !== 'google' || !google.valid() || saving || !mounted) return;
+    const visibleCols = columns.slice(mounted.x.start, mounted.x.end);
+    if (!visibleCols.length) return;
     const viewport = $('content');
     const y = band(rowTape, viewport.scrollTop, viewport.clientHeight, 50);
     const visible = rows.slice(y.start, y.end).filter(row => row <= active.maxRow);
     if (!visible.length) return;
-    const signature = [source.id, active.name, columns[0], columns.at(-1), ...visible].join('\u0000');
+    const signature = [source.id, active.name, visibleCols[0], visibleCols.at(-1), ...visible].join('\u0000');
     if (!force && signature === readSignature) return;
     readSignature = signature;
     const start = Symbol(), target = source, sheet = active;
     reading = start;
     try {
-      const { values, appearance: updated } = await google.read(target, sheet.name, visible, columns[0], columns.at(-1));
+      const { values, appearance: updated } = await google.read(target, sheet.name, visible, visibleCols[0], visibleCols.at(-1));
       if (reading !== start || source !== target || active !== sheet) return;
       acceptRemote(sheet.name, [...values].filter(([name]) => sheet.cells.has(name)));
       const styles = new Map(appearance.get(sheet.name));
@@ -440,6 +547,9 @@
     dialog.querySelectorAll('button, input, select').forEach(el => { el.disabled = busy; });
   }
   async function saveCell(value) {
+    if (edited && source.kind === 'google' && (!navigator.onLine || !google.valid())) {
+      message($('edit-error'), 'Ricollega Google per salvare questo valore.', true); return;
+    }
     if (!edited || !mutable(edited) || saving) return;
     const target = edited.name;
     if (source.kind === 'google') {
@@ -493,7 +603,11 @@
     if (stored) status(changedCopy ? changeCount() + (changeCount() === 1 ? ' modifica nella copia.' : ' modifiche nella copia.') + ' I risultati delle formule si aggiornano ricalcolando il file in Excel.' : '');
   }
   function edit(cell) {
+    if (source.kind === 'google' && (!navigator.onLine || !google.valid())) {
+      status('Ricollega Google per modificare le celle.', true); redrawAtScroll(); return;
+    }
     if (!mutable(cell)) return;
+    if (opening) { status('Attendi che il foglio finisca di aggiornarsi.'); return; }
     edited = cell;
     $('edit-address').textContent = active.name + ' · ' + cell.name;
     $('edit-title').textContent = cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
@@ -685,7 +799,8 @@
     }
     startOpen(async () => {
       const result = await google.loadFile(source);
-      load(result.bytes, result.source, { name: active.name, rule });
+      load(result.bytes, result.source, { name:active.name, rule },
+        { anchor:gridAnchor(), focused, history:linkHistory });
       refreshVisible();
     });
   }
@@ -721,7 +836,31 @@
     finally { $('download').disabled = false; }
   }
 
-  $('menu').addEventListener('click', () => toggleDialog('menu-dialog'));
+  $('menu').addEventListener('click', async () => {
+    const button = $('menu');
+    if (button.classList.contains('opening') || $('menu-dialog').open) return;
+    button.classList.add('opening');
+    try {
+      await Promise.allSettled([...button.querySelectorAll('circle')].flatMap(dot => dot.getAnimations?.() || []).map(animation => animation.finished));
+    } finally {
+      button.classList.remove('opening');
+      toggleDialog('menu-dialog');
+    }
+  });
+  $('grid-coordinates').addEventListener('click', () => {
+    showCoordinates = !showCoordinates;
+    try { localStorage.setItem(coordinatesKey, showCoordinates ? 'shown' : 'hidden'); } catch {}
+    reflowGrid();
+  });
+  $('find-sheet').addEventListener('input', filterSheetList);
+  $('find-sheet').addEventListener('search', filterSheetList);
+  $('find-sheet').addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+    const matches = $('tabs').querySelectorAll('button:not([hidden])');
+    if (!matches.length) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); matches[0].focus(); }
+    else if (matches.length === 1) { event.preventDefault(); matches[0].click(); }
+  });
   $('empty-open').addEventListener('click', openDialog);
   $('open').addEventListener('click', openDialog);
   $('google-connect').addEventListener('click', connectGoogle);
@@ -741,9 +880,10 @@
   $('google-refresh').addEventListener('click', () => { $('menu-dialog').close(); refreshGoogle(); });
   $('google-disconnect').addEventListener('click', () => {
     google.disconnect();
+    reading = null;
     try { localStorage.setItem(resumeKey, '1'); } catch {}
     $('menu-dialog').close();
-    redrawAtScroll();
+    if (!returnHome(homeName(source),localDay())) redrawAtScroll();
     status('Google scollegato. Puoi continuare a leggere l’ultima copia.');
   });
   $('link-back').addEventListener('click', backToLink);
@@ -789,6 +929,7 @@
     dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
     dialog.addEventListener('click', event => { if (pressedOutside && outside(event)) dismiss(dialog); pressedOutside = false; });
     dialog.addEventListener('cancel', event => { if (dialog.getAttribute('aria-busy') === 'true') event.preventDefault(); });
+    dialog.addEventListener('close',checkDailyHome);
   });
   $('menu-dialog').addEventListener('close', () => $('menu').setAttribute('aria-expanded', 'false'));
   $('content').addEventListener('scroll', () => {
@@ -799,11 +940,25 @@
   }, { passive: true });
   let layoutWidth = window.innerWidth;
   window.addEventListener('resize', () => {
-    if (layoutWidth !== window.innerWidth) { layoutWidth = window.innerWidth; measured = new Map(); }
-    if (active) redrawAtScroll();
+    const resized = layoutWidth !== window.innerWidth;
+    layoutWidth = window.innerWidth;
+    if (!active) return;
+    if (resized) reflowGrid();
+    else { redrawAtScroll(); refreshVisible(false); }
   });
+  window.addEventListener('offline', () => { if (source?.kind === 'google') redrawAtScroll(); });
+  window.addEventListener('online', () => {
+    if (source?.kind === 'google') { redrawAtScroll(); refreshVisible(); }
+  });
+  document.addEventListener('visibilitychange',checkDailyHome);
+  window.addEventListener('focus',checkDailyHome);
+  window.addEventListener('pageshow',checkDailyHome);
   $('rules').addEventListener('click', () => {
     $('menu-dialog').close();
+    const visible = book.sheets.filter(sheet => !sheet.hidden);
+    $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
+      ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
+    $('home-sheet').value = visible.some(sheet => sheet.name === homeName(source)) ? homeName(source) : '';
     $('mode').value = rule.mode;
     const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
     $('color').replaceChildren(...available.map(([color,count]) => node('option', { value: color }, color.toUpperCase() + ' · ' + count + ' celle')),
@@ -817,8 +972,16 @@
   $('color').addEventListener('change', () => { if ($('color').value !== 'custom') $('custom-color').value = $('color').value; });
   $('custom-color').addEventListener('input', () => { $('color').value = 'custom'; });
   $('settings-form').addEventListener('submit', event => {
-    event.preventDefault(); rule = { mode: $('mode').value, color: $('custom-color').value.toLowerCase() };
-    $('settings-dialog').close(); measured = new Map(); redrawAtScroll(); persist();
+    event.preventDefault();
+    const name = $('home-sheet').value;
+    if (name !== (homeName(source) || '')) {
+      try {
+        if (name) localStorage.setItem(homeKey(source),JSON.stringify({name,day:localDay(),last:active.name}));
+        else localStorage.removeItem(homeKey(source));
+      } catch { status('Il browser non ha conservato la scheda iniziale.', true); }
+    }
+    rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
+    $('settings-dialog').close(); reflowGrid(); persist();
   });
   $('edit-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -838,7 +1001,7 @@
     try {
       const saved = await lastSession();
       if (source) return;
-      if (saved?.bytes && saved.source) load(saved.bytes, saved.source, saved);
+      if (saved?.bytes && saved.source) await load(saved.bytes, saved.source, saved);
     } catch {}
     if (googleReturn) {
       const intent = sessionStorage.getItem('quadro-google-refresh');
@@ -858,6 +1021,7 @@
       }
     } else if (source && !resumeGoogle()) activateGoogleView();
   }
+  $('empty-open').disabled = false;
   start();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 })();

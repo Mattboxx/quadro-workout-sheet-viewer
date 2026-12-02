@@ -16,6 +16,7 @@ page.on('pageerror', err => errors.push(err.message));
 page.setDefaultTimeout(12000);
 const ready = performance.now();
 const showMenu = tab => tab.getByRole('button', { name:'Menu foglio', exact:true }).click();
+const coordinates = tab => tab.getByRole('switch', { name:'Coordinate della griglia',exact:true });
 const dialogShots = process.env.QUADRO_DIALOG_SHOTS;
 if (dialogShots) await mkdir(dialogShots, { recursive:true });
 async function checkDialog(tab, name, shot) {
@@ -38,6 +39,12 @@ async function menuAction(tab, name) {
   }
   await showMenu(tab);
   await tab.getByRole('dialog', { name:'Fogli', exact:true }).getByRole('button', { name, exact:true }).click();
+}
+async function setHome(tab, name) {
+  await menuAction(tab,'Impostazioni');
+  await tab.getByLabel('Scheda iniziale',{exact:true}).selectOption(name);
+  await tab.getByRole('button',{name:'Applica',exact:true}).click();
+  await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
 }
 
 async function connectedGoogleTest() {
@@ -144,6 +151,16 @@ async function connectedGoogleTest() {
       tab:document.querySelector('#sheet-name').textContent
     }));
     assert.equal(destination.target, 'A12', JSON.stringify(destination));
+    await setHome(live,'Riepilogo');
+    await showMenu(live);
+    await coordinates(live).click();
+    assert.equal(await coordinates(live).getAttribute('aria-checked'),'false');
+    await live.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    assert.equal(await live.locator('.coordinates,.row-number').count(),0);
+    const oldTarget = await live.locator('[data-cell=A12].target').elementHandle();
+    await menuAction(live,'Aggiorna da Google');
+    await live.waitForFunction(el => !el.isConnected,oldTarget);
+    await live.locator('[data-cell=A12].target').waitFor();
     await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
     await live.locator('[data-cell=D8] button.is-link').click();
     await live.getByRole('heading', { name:'Allenamento B',exact:true }).waitFor();
@@ -159,6 +176,7 @@ async function connectedGoogleTest() {
     assert.equal(await live.locator('[data-cell=B7]').evaluate(el => el.style.getPropertyValue('--fill')), '#80bf40');
     const sent = await live.evaluate(() => window.googleTest.writes);
     assert.deepEqual(sent, [{ valueInputOption:'RAW', data:[{ range:"'Allenamento A'!C3", values:[[64.5]] }] }]);
+    assert.equal(await live.locator('.coordinates,.row-number').count(),0,'Le letture e i salvataggi devono funzionare senza intestazioni');
     await live.evaluate(() => { window.googleTest.guarded = true; });
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
     await live.locator('#edit-value').fill('65');
@@ -204,6 +222,10 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Scegli da Drive', exact:true }).click();
     await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
     await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
+    await live.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    await menuAction(live,'Disconnetti Google');
+    await live.getByRole('heading',{ name:'Riepilogo',exact:true }).waitFor();
+    assert.match(await live.locator('#file-info').textContent(),/sola lettura/);
     return { writes:2, clears:1, internalGoogleLinks:true, readError:true, writeError:true, changedMenu:true,
       officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
   } finally { await ctx.close(); }
@@ -253,9 +275,22 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Apri foglio', exact:true }).isVisible(), false);
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   if (process.env.QUADRO_SCREEN) await page.screenshot({ path: process.env.QUADRO_SCREEN, fullPage: true });
-  await showMenu(page);
+  const animatedDots = await page.locator('#menu').evaluate(button => {
+    button.click();
+    return [...button.querySelectorAll('circle')].filter(dot => dot.getAnimations().length).length;
+  });
+  assert.equal(animatedDots,3);
   await checkDialog(page,'Fogli','menu-mobile');
-  await page.getByRole('navigation').locator('[aria-current=page] svg').waitFor();
+  await page.getByRole('navigation').locator('[aria-current=page] svg.selection-icon').waitFor();
+  assert.equal(await page.locator('#find-sheet').isVisible(),false);
+  assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
+  await coordinates(page).click();
+  assert.equal(await coordinates(page).getAttribute('aria-checked'),'false');
+  assert.equal(await page.locator('.coordinates,.row-number').count(),0);
+  assert.equal((await page.locator('[data-cell=A3]').boundingBox()).x,0);
+  await coordinates(page).click();
+  assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
+  assert.ok(await page.locator('.row-number').count());
   assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'true');
   await page.mouse.click(10,10);
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
@@ -270,6 +305,17 @@ try {
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
   await page.emulateMedia({ reducedMotion:'no-preference' });
   await page.setViewportSize({ width:390,height:844 });
+  const durations = await page.evaluate(() => [
+    'Pausa 3:00','Recupero: 2 min 30 s','Cyclette a fine seduta: 12 min','Cyclette fatta · 11 min','Pausa 3:00–5:00','Pausa 0:00'
+  ].map(window.QuadroTimer.durationIn));
+  assert.deepEqual(durations,[180,150,720,0,0,0]);
+  await page.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).click();
+  await page.getByRole('button',{name:'Metti in pausa il timer',exact:true}).click();
+  await page.getByText('In pausa',{exact:true}).waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'Riprendi timer',exact:true}).click();
+  await page.getByText('Tempo scaduto',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Chiudi timer',exact:true}).click();
   assert.equal(await page.locator('[data-cell=B7] button').count(), 0, 'Una formula gialla resta protetta');
   assert.equal(await page.locator('[data-cell=B3] button').count(), 0, 'Una cella grigia resta protetta');
   const clickAt = performance.now();
@@ -304,14 +350,31 @@ try {
 
   await page.getByRole('button', { name: 'Apri il riepilogo' }).click();
   await page.getByRole('heading', { name: 'Riepilogo', exact: true }).waitFor();
+  await page.clock.setFixedTime(new Date(2026,11,2,12));
+  await setHome(page,'Riepilogo');
   await page.getByRole('button', { name: 'Torna al link precedente',exact: true }).click();
   await page.getByRole('heading', { name: 'Allenamento A',exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
+  await page.clock.setFixedTime(new Date(2026,11,3,7));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.getByRole('heading',{ name:'Riepilogo',exact:true }).waitFor();
+  await showMenu(page);
+  await page.getByRole('navigation',{name:'Fogli della cartella'}).getByRole('button',{name:'Allenamento A',exact:true}).click();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
+  await page.clock.setFixedTime(new Date(2026,11,4,7));
+  await page.reload();
+  await page.getByRole('heading',{ name:'Riepilogo',exact:true }).waitFor();
+  await setHome(page,'');
+  await showMenu(page);
+  await page.getByRole('navigation',{name:'Fogli della cartella'}).getByRole('button',{name:'Allenamento A',exact:true}).click();
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   assert.equal(await page.locator('[data-cell=B3]').innerText(), '3', 'La griglia completa conserva i valori protetti');
   await page.locator('.grid').getByText('Panca piana').waitFor();
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
-  await menuAction(page, 'Campi modificabili');
-  await checkDialog(page,'Celle modificabili','impostazioni-mobile');
+  await menuAction(page, 'Impostazioni');
+  await checkDialog(page,'Impostazioni','impostazioni-mobile');
   await page.locator('#mode').selectOption('read');
   await page.getByRole('button', { name: 'Applica' }).click();
   assert.equal(await page.getByRole('button', { name: /^Modifica / }).count(), 0);
@@ -328,7 +391,18 @@ try {
     await page.setViewportSize({ width:320,height:680 });
     await showMenu(page);
     await checkDialog(page,'Fogli','menu-scheda-320');
-    await page.getByRole('navigation', { name: 'Fogli della cartella' }).getByRole('button', { name: 'Spinta', exact: true }).click();
+    const search = page.getByRole('searchbox',{ name:'Cerca scheda',exact:true });
+    await search.fill('senza risultati');
+    await page.getByText('Nessuna scheda corrisponde alla ricerca.',{ exact:true }).waitFor();
+    await search.fill('  SPÀLLE ');
+    assert.deepEqual(await page.locator('#tabs button:not([hidden])').allTextContents(),['Spalle (fac.)']);
+    await search.press('Enter');
+    await page.getByRole('heading', { name:'Spalle (fac.)',exact:true }).waitFor();
+    await showMenu(page);
+    assert.equal(await search.inputValue(),'');
+    await search.fill('spinta');
+    await search.press('ArrowDown');
+    await page.keyboard.press('Enter');
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
     await page.setViewportSize({ width:1280,height:800 });
     await showMenu(page);
@@ -346,6 +420,11 @@ try {
     await page.locator('[data-cell=A1741].target').waitFor();
     const scrollAfterJump = await page.locator('#content').evaluate(el => el.scrollTop);
     assert.ok(scrollAfterJump > 30000);
+    await showMenu(page);
+    await coordinates(page).click();
+    await page.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    await page.locator('[data-cell=A1741].target').waitFor();
+    assert.equal(await page.locator('.coordinates,.row-number').count(),0);
     await page.getByRole('button', { name:'Torna al link precedente', exact:true }).click();
     assert.ok(await page.locator('#content').evaluate(el => el.scrollTop) < 400);
     await page.locator('#content').evaluate(el => { el.scrollTop = 950; });
@@ -356,6 +435,7 @@ try {
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     await page.reload();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
+    assert.equal(await page.locator('.coordinates,.row-number').count(),0,'La preferenza deve restare dopo la riapertura');
     await page.locator('#content').evaluate(el => { el.scrollTop = 950; });
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     const saveReal = page.waitForEvent('download');
