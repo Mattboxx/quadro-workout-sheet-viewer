@@ -8,11 +8,11 @@
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const modeNames = { yellow: 'Celle gialle', color: 'Colore scelto', validation: 'Con convalida', read: 'Sola lettura' };
   let book, source, bookBytes, active, focused, edited, editExpected;
-  let view = 'grid', rule = { mode: 'yellow', color: '' };
+  let rule = { mode: 'yellow', color: '' };
   let changes = new Map(), remote = new Map(), linkHistory = [], reading, saving = false;
   let changedCopy = false, opening = false, dbPromise;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
-  let context = new Map(), frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
+  let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
 
   function node(tag, attrs, ...content) {
     const el = document.createElement(tag);
@@ -66,7 +66,7 @@
   }
   async function persist() {
     if (!source || source.kind === 'demo') return;
-    const item = { source, bytes: bookBytes, name: active.name, rule, view, changes, remote, changedCopy };
+    const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, changedCopy };
     try {
       const db = await database();
       await new Promise((resolve,reject) => {
@@ -98,9 +98,8 @@
     remote = saved?.remote instanceof Map ? saved.remote : new Map();
     changedCopy = !!saved?.changedCopy;
     rule = saved?.rule || { mode: 'yellow', color: '' };
-    view = saved?.view === 'fields' ? 'fields' : 'grid'; focused = null; linkHistory = []; reading = null; readSignature = '';
+    focused = null; linkHistory = []; reading = null; readSignature = '';
     measured = new Map();
-    $('search').value = '';
     const name = meta.kind === 'link' ? (book.title || 'Google Fogli') : meta.name;
     $('file-name').textContent = name;
     const count = book.sheets.filter(s => !s.hidden).length;
@@ -117,44 +116,36 @@
       status('Il collegamento punta a un foglio non disponibile.', true); return false;
     }
     active = target; focused = null; measured = new Map();
-    $('search').value = '';
     if (!fromLink) { draw(); persist(); refreshVisible(); }
     return true;
   }
-  function go(target, fromLink = false) {
+  function go(target) {
     if (!target) return false;
-    if (fromLink) {
-      const scroller = $('content');
-      linkHistory.push({ name: active.name, view, focused, measured, search: $('search').value,
-        scroll: [scroller.scrollLeft, scroller.scrollTop] });
-    }
-    if (target.sheet && target.sheet !== active.name && !switchSheet(target.sheet, fromLink)) {
-      if (fromLink) linkHistory.pop();
-      return false;
-    }
-    if (view !== 'grid') measured = new Map();
-    view = 'grid'; $('search').value = ''; focused = target;
+    const scroller = $('content');
+    const previous = { name: active.name, focused, measured, scroll: [scroller.scrollLeft, scroller.scrollTop] };
+    if (target.sheet && target.sheet !== active.name && !switchSheet(target.sheet, true)) return false;
+    linkHistory.push(previous);
+    focused = target;
     draw({ target }); refreshVisible();
     return true;
   }
   function backToLink() {
     const from = linkHistory.pop();
     if (!from || !switchSheet(from.name, true)) return;
-    view = from.view; focused = from.focused; measured = from.measured;
-    $('search').value = from.search;
+    focused = from.focused; measured = from.measured;
     draw({ scroll: from.scroll });
     refreshVisible();
   }
   function availableRows() {
-    const query = $('search').value.trim().toLocaleLowerCase('it-IT');
-    const keys = [...active.rows.entries()].filter(([r, cells]) => {
-      if (active.rowNodes.get(r)?.getAttribute('hidden') === '1') return false;
-      if (view === 'fields' && !cells.some(c => c.link || mutable(c))) return false;
-      if (query) return cells.some(c => book.display(c, valueOf(c)).toLocaleLowerCase('it-IT').includes(query));
-      return cells.some(meaningful);
-    }).map(([r]) => r);
-    if (focused && !keys.includes(focused.row) && !query) keys.push(focused.row);
-    return keys.sort((a,b) => a - b);
+    let bottom = focused?.row || 0;
+    for (const [row, cells] of active.rows) {
+      if (row > bottom && cells.some(meaningful)) bottom = row;
+    }
+    const keys = [];
+    for (let row = 1; row <= bottom; row++) {
+      if (row === focused?.row || active.rowNodes.get(row)?.getAttribute('hidden') !== '1') keys.push(row);
+    }
+    return keys;
   }
   function visibleCols(last) {
     const visible = [];
@@ -184,7 +175,7 @@
     const value = valueOf(cell);
     const text = book.display(cell, value);
     if (cell.link) {
-      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal, true) }, text || 'Apri collegamento');
+      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || 'Apri collegamento');
       return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || 'Apri collegamento');
     }
     if (mutable(cell)) return node('button', {
@@ -208,7 +199,6 @@
     el.classList.toggle('edited', changes.get(active.name)?.has(cell.name) === true);
   }
   function drawGrid(y, x) {
-    const compact = view === 'fields';
     const pageRows = rows.slice(y.start, y.end);
     const cols = columns.slice(x.start, x.end);
     const before = colTape[x.start], after = colTape.at(-1) - colTape[x.end];
@@ -240,15 +230,11 @@
         if (merging && (r !== merging.ys[0] || c !== merging.xs[0])) continue;
         const key = W.colName(merging?.left || c) + (merging?.top || r);
         const cell = active.cells.get(key);
-        const action = cell && (cell.link || mutable(cell));
-        const label = compact && context.get(r) === key;
-        const show = !compact || action || label;
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
-          show ? innerCell(cell) : node('span', { class: 'cell-content' }, '\u00a0'));
-        if (compact && !action) td.classList.add(label ? 'context' : 'quiet');
+          innerCell(cell));
         if (!before && c === cols[0] && (!merging || merging.xs.length === 1)) td.classList.add('first-column');
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
-        if (!compact || action) styleCell(td, cell);
+        styleCell(td, cell);
         row.append(td);
       }
       if (after) row.append(ghostColumn('td'));
@@ -316,23 +302,11 @@
     $('google-refresh').hidden = source.kind !== 'google';
     $('google-refresh').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
     $('rules').style.setProperty('--swatch', rule.mode === 'color' && rule.color ? rule.color : '');
-    $('grid-view').setAttribute('aria-pressed', view === 'grid');
-    $('fields-view').setAttribute('aria-pressed', view === 'fields');
     $('tabs').replaceChildren(...book.sheets.filter(s => !s.hidden).map(s =>
       node('button', { type: 'button', 'aria-current': s.name === active.name ? 'page' : null,
         click: () => { $('menu-dialog').close(); switchSheet(s.name); } }, s.name)));
     rows = availableRows();
-    context = new Map();
-    const needed = new Set();
-    if (view === 'fields') for (const row of rows) {
-      const cells = active.rows.get(row) || [];
-      const items = cells.filter(cell => cell.link || mutable(cell));
-      for (const cell of items) needed.add(cell.col);
-      const firstAction = Math.min(...items.map(cell => cell.col));
-      const label = cells.find(cell => cell.col < firstAction && typeof valueOf(cell) === 'string' && valueOf(cell).trim() && !cell.link);
-      if (label) { context.set(row, label.name); needed.add(label.col); }
-    }
-    columns = visibleCols(lastRelevantCol()).filter(c => view === 'grid' || needed.has(c));
+    columns = visibleCols(lastRelevantCol());
     const width = $('content').clientWidth, small = width <= 610;
     const leading = Math.min(4, columns.length);
     const firstLimit = Math.min(136, Math.floor(width * .34));
@@ -347,7 +321,7 @@
     const target = options.target;
     const scroll = target ? [
       colTape[Math.max(0, columns.indexOf(target.col))], rowTape[Math.max(0, rows.indexOf(target.row))]
-    ] : options.row ? [0, rowTape[Math.max(0, rows.findIndex(row => row >= options.row))]] : options.scroll || [0, 0];
+    ] : options.scroll || [0, 0];
     paint(scroll, true);
     $('download').disabled = !book;
     $('download').title = changeCount() ? changeCount() + ' modifiche nella copia' : 'Scarica la cartella di lavoro';
@@ -557,7 +531,7 @@
       if (!target) { status(''); return; }
       status('Leggo il foglio da Google…');
       const result = await google.loadFile(target);
-      load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule, view } : null);
+      load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
     });
   }
   function refreshGoogle() {
@@ -569,7 +543,7 @@
     }
     startOpen(async () => {
       const result = await google.loadFile(source);
-      load(result.bytes, result.source, { name: active.name, rule, view });
+      load(result.bytes, result.source, { name: active.name, rule });
     });
   }
   async function exportCopy() {
@@ -629,19 +603,6 @@
   $('download').addEventListener('click', () => { $('menu-dialog').close(); exportCopy(); });
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
   $('edit-dialog').addEventListener('cancel', event => { if (saving) event.preventDefault(); });
-  function chooseView(next) {
-    $('menu-dialog').close();
-    if (view === next) return;
-    const row = rows[indexAt(rowTape, $('content').scrollTop)];
-    view = next; focused = null; measured = new Map();
-    draw({ row }); persist(); refreshVisible();
-  }
-  $('grid-view').addEventListener('click', () => chooseView('grid'));
-  $('fields-view').addEventListener('click', () => chooseView('fields'));
-  $('search-form').addEventListener('submit', event => {
-    event.preventDefault(); $('menu-dialog').close(); focused = null;
-    draw(); refreshVisible();
-  });
   $('content').addEventListener('scroll', () => {
     if (frame) return;
     frame = requestAnimationFrame(() => { frame = 0; paint(); });
@@ -652,15 +613,6 @@
   window.addEventListener('resize', () => {
     if (layoutWidth !== window.innerWidth) { layoutWidth = window.innerWidth; measured = new Map(); }
     if (active) redrawAtScroll();
-  });
-  $('jump').addEventListener('click', () => {
-    $('menu-dialog').close(); message($('jump-error'), ''); toggleDialog('jump-dialog');
-  });
-  $('jump-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const target = W.asTarget($('address').value, active.name);
-    if (!target || !go(target)) { message($('jump-error'), 'Inserisci un riferimento valido, ad esempio B120.', true); return; }
-    $('jump-dialog').close();
   });
   $('rules').addEventListener('click', () => {
     $('menu-dialog').close();

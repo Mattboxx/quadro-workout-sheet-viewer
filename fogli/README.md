@@ -5,7 +5,7 @@ Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/scheda-palestr
 ## Utilizzo
 
 1. Tocca **⋯ → Apri foglio** e scegli un file .xlsx o .xlsm oppure incolla un link Google Fogli consultabile da chiunque lo abbia. Usa **Collega Google Fogli** per leggere e scrivere sul foglio autorizzato.
-2. Scorri la griglia a schermo intero come un foglio unico. Usa **⋯** per cambiare scheda, cercare o passare a **Solo campi**. **Vai a…** apre una cella dal suo riferimento. Dopo un link interno il pulsante **Indietro** riporta alla posizione precedente.
+2. Scorri la griglia completa a schermo intero. Usa **⋯** per cambiare scheda. Tocca un link interno per raggiungere la cella di destinazione e usa **Indietro** per tornare alla posizione precedente.
 3. Tocca un campo per scrivere il valore o scegliere dal menu. Per impostazione iniziale sono modificabili le celle con sfondo giallo. Dal pulsante **Celle gialle** puoi usare un colore specifico, le convalide o la modalità di sola lettura.
 4. Su Excel o sui file aperti da link, tocca **⋯ → Scarica copia**. La copia chiede a Excel di ricalcolare all'apertura. Su un foglio Google collegato, usa **Salva** e attendi **Salvato in Google Fogli**. I risultati visibili vengono riletti. **Aggiorna da Google** ricarica anche struttura e convalide.
 

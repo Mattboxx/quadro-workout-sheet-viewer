@@ -19,7 +19,7 @@ async function menuAction(tab, name) {
 }
 
 async function connectedGoogleTest() {
-  const ctx = await browser.newContext({ viewport: { width:390, height:844 }, isMobile: true });
+  const ctx = await browser.newContext({ viewport: { width:390, height:844 }, isMobile: true, serviceWorkers:'block' });
   try {
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
       'window.gapi={load:(_,opts)=>opts.callback()}; window.google={picker:{DocsView:class{setMimeTypes(){return this}},PickerBuilder:class{' +
@@ -27,6 +27,7 @@ async function connectedGoogleTest() {
       'setCallback(callback){this.callback=callback;return this}build(){return this}setVisible(){this.callback({action:"picked",docs:[{id:"fake-book",name:"Copia"}]})}},' +
       'ViewId:{SPREADSHEETS:1},Response:{ACTION:"action",DOCUMENTS:"docs"},Action:{PICKED:"picked",CANCEL:"cancel"},Document:{ID:"id",NAME:"name"}}};' }));
     await ctx.addInitScript(() => {
+      if (navigator.serviceWorker) navigator.serviceWorker.register = async () => ({});
       sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
       const request = window.fetch.bind(window);
       let mock;
@@ -73,7 +74,8 @@ async function connectedGoogleTest() {
     await live.goto(origin);
     await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
-    await live.waitForFunction(() => document.getElementById('file-name').textContent === 'Copia Google collegata');
+    try { await live.waitForFunction(() => document.getElementById('file-name').textContent === 'Copia Google collegata'); }
+    catch (error) { throw new Error('Collegamento simulato: ' + await live.locator('#status').textContent(), { cause:error }); }
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
     await live.locator('#edit-value').fill('64,5');
     await live.getByRole('button', { name:'Salva', exact:true }).click();
@@ -158,8 +160,7 @@ try {
   await page.getByRole('button', { name: 'Torna al link precedente',exact: true }).click();
   await page.getByRole('heading', { name: 'Allenamento A',exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
-  await menuAction(page, 'Solo campi');
-  assert.equal(await page.locator('[data-cell=B3]').count(), 0, 'La griglia semplificata nasconde le colonne senza azioni');
+  assert.equal(await page.locator('[data-cell=B3]').innerText(), '3', 'La griglia completa conserva i valori protetti');
   await page.locator('.grid').getByText('Panca piana').waitFor();
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
   await menuAction(page, 'Celle gialle');
@@ -184,25 +185,21 @@ try {
     await page.waitForFunction(() => Number(document.querySelector('tr[data-row]')?.dataset.row) > 500);
     assert.ok(before > 30000);
     assert.ok(await page.locator('tr[data-row]').count() < 90);
-    await menuAction(page, 'Vai a…');
-    await page.locator('#address').fill('A1600');
-    await page.getByRole('button', { name: 'Vai', exact: true }).click();
-    await page.locator('tr[data-row="1600"] .target').waitFor();
+    await page.locator('#content').evaluate(el => { el.scrollTop = 0; });
+    await page.getByRole('button', { name:'SETT. 24', exact:true }).click();
+    await page.locator('[data-cell=A1741].target').waitFor();
     const scrollAfterJump = await page.locator('#content').evaluate(el => el.scrollTop);
     assert.ok(scrollAfterJump > 30000);
-    await menuAction(page, 'Vai a…');
-    await page.locator('#address').fill('D34');
-    await page.getByRole('button', { name: 'Vai', exact: true }).click();
-    assert.equal(await page.locator('[data-cell=D34]').evaluate(el => el.classList.contains('target')), true);
+    await page.getByRole('button', { name:'Torna al link precedente', exact:true }).click();
+    assert.ok(await page.locator('#content').evaluate(el => el.scrollTop) < 400);
+    await page.locator('#content').evaluate(el => { el.scrollTop = 950; });
     const input = page.locator('[data-cell=D34] button');
     await input.click();
     await page.getByRole('button', { name: 'In Spinta', exact: true }).click();
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     await page.reload();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
-    await menuAction(page, 'Vai a…');
-    await page.locator('#address').fill('D34');
-    await page.getByRole('button', { name: 'Vai', exact: true }).click();
+    await page.locator('#content').evaluate(el => { el.scrollTop = 950; });
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     const saveReal = page.waitForEvent('download');
     await menuAction(page, 'Scarica copia');

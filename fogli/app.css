@@ -42,8 +42,6 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .hit.select::after { content: ""; width: .48em; height: .48em; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); position: absolute; right: .5rem; top: calc(50% - .38em); }
 .empty-value { color: #5e613e; }
 .is-editable { background: var(--fillable, var(--input)); }
-.cell.context { background: #f2f5f2; font-weight: 630; }
-.cell.quiet { background: #fcfdfc; }
 .spacer > td, .column-spacer { border: 0; }
 .empty { padding: 1rem; color: var(--muted); }
 .floating { position: fixed; z-index: 6; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); display: flex; gap: .32rem; }

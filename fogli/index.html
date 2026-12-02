@@ -36,15 +36,8 @@
       <button id="open" class="button primary" type="button">Apri foglio</button>
       <button id="download" class="button secondary" type="button" disabled>Scarica copia</button>
       <button id="google-refresh" class="button secondary" type="button" hidden>Aggiorna da Google</button>
-      <button id="grid-view" class="button secondary" type="button" aria-pressed="true">Foglio intero</button>
-      <button id="fields-view" class="button secondary" type="button" aria-pressed="false">Solo campi</button>
       <button id="rules" class="button secondary" type="button"><span class="swatch"></span><span id="rule-name">Celle gialle</span></button>
-      <button id="jump" class="button secondary" type="button">Vai a…</button>
     </div>
-    <form id="search-form" class="inline">
-      <input id="search" type="search" placeholder="Cerca nel foglio" aria-label="Cerca nel foglio" autocomplete="off">
-      <button class="button secondary" type="submit">Cerca</button>
-    </form>
   </dialog>
   <dialog id="open-dialog" aria-labelledby="open-title">
     <div class="dialog-head"><h2 id="open-title">Apri il tuo foglio</h2><button class="close" type="button" data-close aria-label="Chiudi">×</button></div>
@@ -88,14 +81,6 @@
       <p id="edit-hint" class="muted help" hidden></p>
       <p id="edit-error" class="error" role="alert" hidden></p>
       <div class="inline edit-actions"><button class="button secondary" id="clear" type="button">Svuota</button><button class="button primary" type="submit">Salva</button></div>
-    </form>
-  </dialog>
-  <dialog id="jump-dialog" aria-labelledby="jump-title">
-    <div class="dialog-head"><h2 id="jump-title">Vai a una cella</h2><button class="close" type="button" data-close aria-label="Chiudi">×</button></div>
-    <form id="jump-form">
-      <label for="address">Riferimento</label>
-      <div class="inline"><input id="address" type="text" placeholder="Per esempio B120" autocomplete="off" required><button class="button primary" type="submit">Vai</button></div>
-      <p id="jump-error" class="error" role="alert" hidden></p>
     </form>
   </dialog>
 </body>
