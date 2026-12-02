@@ -6,10 +6,11 @@
   const indexWidth = 35;
   const headerHeight = 29;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  const modeNames = { yellow: 'Celle gialle', color: 'Colore scelto', validation: 'Con convalida', read: 'Sola lettura' };
+  const resumeKey = 'quadro:google:resume-blocked';
+  const modeNames = { auto: 'Campi modificabili', color: 'Colore scelto', validation: 'Con convalida', read: 'Sola lettura' };
   let book, source, bookBytes, active, focused, edited, editExpected;
-  let rule = { mode: 'yellow', color: '' };
-  let changes = new Map(), remote = new Map(), linkHistory = [], reading, saving = false;
+  let rule = { mode: 'auto', color: '' };
+  let changes = new Map(), remote = new Map(), appearance = new Map(), linkHistory = [], reading, saving = false;
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
@@ -25,11 +26,13 @@
     }
     el.append(...content.flat().filter(x => x != null)); return el;
   }
-  const valueOf = cell => {
-    const values = source.kind === 'google' ? remote.get(active.name) : changes.get(active.name);
-    return values?.has(cell.name) ? values.get(cell.name) : cell.value;
+  const currentValue = (sheet, name) => {
+    const values = source.kind === 'google' ? remote.get(sheet) : changes.get(sheet);
+    return values?.get(name);
   };
-  const mutable = cell => !active.hidden && (source.kind !== 'google' || source.canEdit) && W.editable(cell, rule);
+  const valueOf = cell => currentValue(active.name, cell.name) ?? cell.value;
+  const mutable = cell => !cell?.inactive && !cell?.link && !active.hidden && (source.kind !== 'google' || source.canEdit) &&
+    W.editable(active.cells.get(cell?.name) || cell, rule);
   const meaningful = cell => cell.value !== '' || cell.formula || cell.link || mutable(cell) || changes.get(active.name)?.has(cell.name);
   const changeCount = () => [...changes.values()].reduce((sum, group) => sum + group.size, 0);
   function toggleDialog(id) {
@@ -65,8 +68,8 @@
     });
   }
   async function persist() {
-    if (!source || source.kind === 'demo') return;
-    const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, changedCopy };
+    if (!source) return;
+    const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, appearance, changedCopy };
     try {
       const db = await database();
       await new Promise((resolve,reject) => {
@@ -77,34 +80,23 @@
       });
     } catch { status('Il browser non può conservare la copia. Scaricala prima di chiudere.', true); }
   }
-  async function forgetSession() {
-    try {
-      const db = await database();
-      await new Promise((resolve,reject) => {
-        const tx = db.transaction('session', 'readwrite');
-        tx.objectStore('session').delete('current');
-        tx.oncomplete = resolve;
-        tx.onerror = tx.onabort = () => reject(tx.error);
-      });
-    } catch {}
-  }
-
   function load(bytes, meta, saved) {
-    const next = W.open(bytes);
+    const next = W.open(bytes, { sourceId:meta.id, sourceUrl:meta.url, gids:meta.gids });
     const known = next.sheets.find(s => !s.hidden && s.name === saved?.name) || next.sheets.find(s => !s.hidden);
     const nextSheet = next.sheet(known.name);
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
     changes = saved?.changes instanceof Map ? saved.changes : new Map();
     remote = saved?.remote instanceof Map ? saved.remote : new Map();
+    appearance = saved?.appearance instanceof Map ? saved.appearance : new Map();
     changedCopy = !!saved?.changedCopy;
-    rule = saved?.rule || { mode: 'yellow', color: '' };
+    rule = saved?.rule && saved.rule.mode !== 'yellow' ? saved.rule : { mode: 'auto', color: '' };
     focused = null; linkHistory = []; reading = null; readSignature = '';
     measured = new Map();
     const name = meta.kind === 'link' ? (book.title || 'Google Fogli') : meta.name;
     $('file-name').textContent = name;
     const count = book.sheets.filter(s => !s.hidden).length;
     const type = meta.kind === 'google' ? (meta.canEdit ? 'Google Fogli · collegato' : 'Google Fogli · sola lettura') :
-      meta.kind === 'demo' ? 'Esempio' : meta.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
+      meta.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
     $('file-info').textContent = type + ' · ' + count + (count === 1 ? ' foglio' : ' fogli');
     status(meta.kind === 'link' ? 'Copia da Google Fogli. Puoi aprire l’originale dal menu Apri foglio.' :
       meta.kind === 'google' && !google?.valid() ? 'Ultima lettura disponibile. Ricollega Google per aggiornare i dati.' : '');
@@ -137,12 +129,14 @@
     refreshVisible();
   }
   function availableRows() {
-    let bottom = focused?.row || 0;
+    let bottom = Math.max(focused?.row || 0, ...active.charts.map(chart => chart.row));
     for (const [row, cells] of active.rows) {
       if (row > bottom && cells.some(meaningful)) bottom = row;
     }
     const keys = [];
     for (let row = 1; row <= bottom; row++) {
+      if (row !== focused?.row && active.charts.some(chart => row > chart.row && row < chart.end) &&
+        !(active.rows.get(row) || []).some(meaningful)) continue;
       if (row === focused?.row || active.rowNodes.get(row)?.getAttribute('hidden') !== '1') keys.push(row);
     }
     return keys;
@@ -173,7 +167,7 @@
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
     const value = valueOf(cell);
-    const text = book.display(cell, value);
+    const text = cell.formatted ?? book.display(cell, value);
     if (cell.link) {
       if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || 'Apri collegamento');
       return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || 'Apri collegamento');
@@ -182,7 +176,7 @@
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''),
       'aria-label': 'Modifica ' + cell.name + (text ? ', ' + text : ''), click: () => edit(cell)
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
-    return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : null }, text || '\u00a0');
+    return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
   }
   function styleCell(el, cell) {
     if (!cell) return;
@@ -190,13 +184,33 @@
     if (cell.style.color) el.style.setProperty('--cell-color', cell.style.color);
     else if (W.dark(cell.style.fill)) el.style.setProperty('--cell-color', '#fff');
     if (cell.style.bold) el.style.fontWeight = '700';
+    if (cell.style.italic) el.style.fontStyle = 'italic';
+    if (cell.style.points) el.style.setProperty('--cell-font', Math.min(24, Math.max(13, cell.style.points * 4/3)) + 'px');
+    if (cell.style.horizontal) el.style.setProperty('--cell-align', cell.style.horizontal);
+    if (cell.style.vertical) el.style.verticalAlign = cell.style.vertical;
     const canEdit = mutable(cell);
     el.classList.toggle('is-editable', canEdit);
-    if (canEdit && cell.style.fill) el.style.setProperty('--fillable', cell.style.fill);
     el.classList.toggle('is-formula', cell.formula && !cell.link);
-    el.classList.toggle('formula-yellow', cell.formula && !cell.link && W.yellow(cell.style.fill));
     el.classList.toggle('is-number', typeof valueOf(cell) === 'number');
     el.classList.toggle('edited', changes.get(active.name)?.has(cell.name) === true);
+  }
+  function titleSpans(pageRows) {
+    const first = columns[0];
+    if (!first || columns.length<2) return [];
+    return pageRows.flatMap(row => {
+      const cell = active.cells.get(W.colName(first)+row);
+      if (!cell?.style.bold || cell.style.points<13 || typeof cell.value !== 'string' || !cell.value.trim() || cell.link || cell.formula) return [];
+      const existing = active.merges.filter(area => area.top<=row && area.bottom>=row);
+      if (existing.some(area => area.left<=first && area.right>=first)) return [];
+      let end = first;
+      for (const col of columns.slice(1,4)) {
+        const next = active.cells.get(W.colName(col)+row);
+        if (next && (meaningful(next) || next.style.fill && next.style.fill!==cell.style.fill)) break;
+        if (existing.some(area => area.left<=col && area.right>=col)) break;
+        end = col;
+      }
+      return end>first ? [{ left:first,right:end,top:row,bottom:row }] : [];
+    });
   }
   function drawGrid(y, x) {
     const pageRows = rows.slice(y.start, y.end);
@@ -207,7 +221,8 @@
     const ghostColumn = className => node(className, { class: 'column-spacer', 'aria-hidden': 'true' });
     const slots = 1 + sizes.length + Number(!!before) + Number(!!after);
     const table = node('table', { 'aria-label': active.name });
-    table.style.width = indexWidth + colTape.at(-1) + 'px';
+    const pane = $('content').clientWidth;
+    table.style.width = Math.max(indexWidth + colTape.at(-1), pane) + 'px';
     const widths = node('colgroup', null, columnStyle(indexWidth), before ? columnStyle(before) : null,
       sizes.map(columnStyle), after ? columnStyle(after) : null);
     table.append(widths, node('thead', null, node('tr', { class: 'coordinates' }, node('th', { class: 'row-number', scope: 'col' }, '#'),
@@ -216,12 +231,18 @@
     const spacer = (id, height) => node('tr', { class: 'spacer', 'aria-hidden': 'true' },
       node('td', { id, colspan: slots, style: 'height:' + height + 'px' }));
     const body = node('tbody', null, spacer('spacer-before', rowTape[y.start]));
-    const merges = active.merges.filter(area => area.bottom >= pageRows[0] && area.top <= pageRows.at(-1) &&
+    const merges = active.merges.concat(titleSpans(pageRows)).filter(area => area.bottom >= pageRows[0] && area.top <= pageRows.at(-1) &&
       area.right >= cols[0] && area.left <= cols.at(-1)).map(area => ({
       ...area, ys: pageRows.filter(r => r >= area.top && r <= area.bottom), xs: cols.filter(c => c >= area.left && c <= area.right)
     })).filter(merge => merge.ys.length && merge.xs.length);
     const fragment = document.createDocumentFragment();
     for (const r of pageRows) {
+      for (const chart of active.charts.filter(chart => chart.row === r)) {
+        const width = pane - indexWidth - 14;
+        const element = window.QuadroCharts.show(book, active, chart, currentValue, width);
+        element.style.width = width + 'px';
+        fragment.append(node('tr', { 'data-chart-for':r }, node('td', { class:'chart-cell', colspan:slots }, element)));
+      }
       const row = node('tr', { 'data-row': r }, node('th', { scope: 'row', class: 'row-number' }, String(r)),
         before ? ghostColumn('td') : null);
       const spans = merges.filter(m => r >= m.top && r <= m.bottom);
@@ -229,10 +250,21 @@
         const merging = spans.find(m => c >= m.left && c <= m.right);
         if (merging && (r !== merging.ys[0] || c !== merging.xs[0])) continue;
         const key = W.colName(merging?.left || c) + (merging?.top || r);
-        const cell = active.cells.get(key);
+        const original = active.cells.get(key);
+        let cell = book.present(active, original, currentValue);
+        const live = appearance.get(active.name)?.get(key);
+        if (cell && live) {
+          cell = { ...cell, style: { ...cell.style, ...live.style }, formatted:live.text,
+            inactive: live.style.fill ? W.inactiveFill(original.style.fill,live.style.fill) : cell.inactive,
+            link: live.hyperlink ? book.resolveLink(live.hyperlink, active.name) || cell.link : cell.link };
+        }
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
           innerCell(cell));
         if (!before && c === cols[0] && (!merging || merging.xs.length === 1)) td.classList.add('first-column');
+        if (merging && merging.xs.length > 1) {
+          td.classList.add('merged');
+          td.style.setProperty('--merged-width', Math.max(1,pane-indexWidth-2) + 'px');
+        }
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
         styleCell(td, cell);
         row.append(td);
@@ -264,7 +296,8 @@
   }
   function rowHeight(row) {
     const points = Number(active.rowNodes.get(row)?.getAttribute('ht'));
-    return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3)));
+    return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3))) +
+      active.charts.filter(chart => chart.row === row).length * 220;
   }
   function paint(scroll, force) {
     const viewport = $('content');
@@ -283,10 +316,14 @@
     const currentRow = indexAt(rowTape, top), anchor = rowTape[currentRow];
     viewport.replaceChildren(drawGrid(y, x));
     let changed = false;
-    viewport.querySelectorAll('tr[data-row]').forEach(tr => {
-      const row = Number(tr.dataset.row), height = tr.getBoundingClientRect().height;
-      if (height > 0 && Math.abs(rowHeight(row) - height) > .5) { measured.set(row, height); changed = true; }
+    const sizes = new Map();
+    viewport.querySelectorAll('tr[data-row], tr[data-chart-for]').forEach(tr => {
+      const row = Number(tr.dataset.row || tr.dataset.chartFor);
+      sizes.set(row, (sizes.get(row) || 0) + tr.getBoundingClientRect().height);
     });
+    for (const [row,height] of sizes) {
+      if (height > 0 && Math.abs(rowHeight(row) - height) > .5) { measured.set(row, height); changed = true; }
+    }
     if (changed) {
       rowTape = makeTape(rows, rowHeight);
       $('spacer-before').style.height = rowTape[y.start] + 'px';
@@ -296,11 +333,13 @@
   }
   function draw(options = {}) {
     if (!active) return;
+    $('menu').hidden = false;
     $('sheet-name').textContent = active.name;
     $('rule-name').textContent = modeNames[rule.mode];
     $('link-back').hidden = !linkHistory.length;
     $('google-refresh').hidden = source.kind !== 'google';
     $('google-refresh').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
+    $('google-disconnect').hidden = source.kind !== 'google' || !google?.valid();
     $('rules').style.setProperty('--swatch', rule.mode === 'color' && rule.color ? rule.color : '');
     $('tabs').replaceChildren(...book.sheets.filter(s => !s.hidden).map(s =>
       node('button', { type: 'button', 'aria-current': s.name === active.name ? 'page' : null,
@@ -312,12 +351,15 @@
     const firstLimit = Math.min(136, Math.floor(width * .34));
     const leadLimit = Math.min(108, Math.max(50, Math.floor((width - indexWidth - firstLimit) / Math.max(1, leading - 1))));
     rowTape = makeTape(rows, rowHeight);
-    colTape = makeTape(columns, (col, position) => {
+    const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
       if (!small) return native;
       const max = position === 0 ? firstLimit : position < leading ? leadLimit : 108;
-      return Math.max(Math.min(53, max), Math.min(max, Math.round(native * .88)));
+      return position < leading ? max : Math.max(53, Math.min(max, Math.round(native * .88)));
     });
+    const used = natural.reduce((total, size) => total + size, 0);
+    const stretch = used > 0 ? Math.max(1, (width - indexWidth) / used) : 1;
+    colTape = makeTape(natural, size => size * stretch);
     const target = options.target;
     const scroll = target ? [
       colTape[Math.max(0, columns.indexOf(target.col))], rowTape[Math.max(0, rows.indexOf(target.row))]
@@ -351,9 +393,15 @@
     const start = Symbol(), target = source, sheet = active;
     reading = start;
     try {
-      const values = await google.read(target, sheet.name, visible, columns[0], columns.at(-1));
+      const { values, appearance: updated } = await google.read(target, sheet.name, visible, columns[0], columns.at(-1));
       if (reading !== start || source !== target || active !== sheet) return;
       acceptRemote(sheet.name, [...values].filter(([name]) => sheet.cells.has(name)));
+      const styles = new Map(appearance.get(sheet.name));
+      for (const [name] of values) {
+        if (sheet.cells.has(name) && updated.has(name)) styles.set(name, updated.get(name));
+        else styles.delete(name);
+      }
+      appearance.set(sheet.name, styles);
       redrawAtScroll(); persist();
     } catch (error) {
       if (reading === start && source === target) { readSignature = ''; status(error.message, true); }
@@ -371,12 +419,14 @@
       try {
         const ack = await google.write(source, active.name, field, value, editExpected, rule);
         acceptRemote(active.name, [[field.name, ack]]);
+        appearance.get(active.name)?.delete(field.name);
         $('edit-dialog').close(); edited = null;
         status('Salvato in Google Fogli.');
         redrawAtScroll(); persist();
       } catch (error) {
         if (error.current !== undefined) {
           acceptRemote(active.name, [[field.name, error.current]]);
+          appearance.get(active.name)?.delete(field.name);
           redrawAtScroll(); persist();
         }
         message($('edit-error'), error.message, true);
@@ -490,7 +540,7 @@
   async function startOpen(task) {
     if (opening || !mayReplace()) return;
     opening = true; $('open-dialog').setAttribute('aria-busy', 'true');
-    const buttons = document.querySelectorAll('#url-form button, #choose, #example, #google-connect, #google-refresh, #google-picker, #google-list button');
+    const buttons = document.querySelectorAll('#url-form button, #choose, #google-connect, #google-refresh, #google-picker, #google-list button');
     buttons.forEach(el => { el.disabled = true; });
     message($('open-error'), 'Apertura in corso…');
     try {
@@ -515,9 +565,10 @@
     $('google-connect').querySelector('strong').textContent = google?.valid() ? 'Scegli un foglio Google' : 'Collega Google Fogli';
     $('google-help').hidden = !google?.supported;
     $('google-sheets').hidden = true;
-    document.getElementById('open-original')?.remove();
-    if (source?.url) $('example').after(node('a', {
-      id: 'open-original', class: 'button secondary', href: source.url, target: '_blank', rel: 'noopener noreferrer'
+    const original = $('source-original');
+    original.replaceChildren();
+    if (source?.url) original.append(node('a', {
+      class: 'button secondary', href: source.url, target: '_blank', rel: 'noopener noreferrer'
     }, 'Apri originale'));
     toggleDialog('open-dialog');
   }
@@ -578,7 +629,7 @@
   function refreshGoogle() {
     if (!google.valid()) {
       openDialog();
-      try { sessionStorage.setItem('quadro-google-refresh', '1'); google.authorize(); }
+      try { sessionStorage.setItem('quadro-google-refresh', 'reload'); google.authorize(); }
       catch (error) { message($('open-error'), error.message, true); }
       return;
     }
@@ -586,6 +637,20 @@
       const result = await google.loadFile(source);
       load(result.bytes, result.source, { name: active.name, rule });
     });
+  }
+  function resumeGoogle() {
+    if (source.kind !== 'google' || !google?.supported || google.valid() || !navigator.onLine || window.top !== window) return false;
+    try {
+      if (localStorage.getItem(resumeKey)) return false;
+      localStorage.setItem(resumeKey, '1');
+      sessionStorage.setItem('quadro-google-refresh', 'resume');
+      google.authorize(true);
+      return true;
+    } catch { return false; }
+  }
+  function activateGoogleView() {
+    if (source.kind === 'google' && google.valid() && !source.gids) return refreshGoogle();
+    return refreshVisible();
   }
   async function exportCopy() {
     if (!book) return;
@@ -606,6 +671,7 @@
   }
 
   $('menu').addEventListener('click', () => toggleDialog('menu-dialog'));
+  $('empty-open').addEventListener('click', openDialog);
   $('open').addEventListener('click', openDialog);
   $('google-connect').addEventListener('click', connectGoogle);
   $('google-picker').addEventListener('click', chooseFromDrive);
@@ -622,6 +688,13 @@
     }
   });
   $('google-refresh').addEventListener('click', () => { $('menu-dialog').close(); refreshGoogle(); });
+  $('google-disconnect').addEventListener('click', () => {
+    google.disconnect();
+    try { localStorage.setItem(resumeKey, '1'); } catch {}
+    $('menu-dialog').close();
+    redrawAtScroll();
+    status('Google scollegato. Puoi continuare a leggere l’ultima copia.');
+  });
   $('link-back').addEventListener('click', backToLink);
   $('choose').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', () => {
@@ -646,14 +719,13 @@
         }
         if (!response.ok) throw new Error('Google non ha restituito il file. Riprova o carica il file Excel.');
         if (Number(response.headers.get('content-length')) > W.maxFile) throw new Error('Il file supera il limite di 20 MB.');
-        load(new Uint8Array(await response.arrayBuffer()), { kind: 'link', url: link.url });
+        load(new Uint8Array(await response.arrayBuffer()), { kind: 'link', url: link.url, id: link.id });
       } catch (error) {
         if (!response) throw new Error(navigator.onLine ? 'Google non ha concesso il download. Controlla il link e la condivisione, oppure carica il file Excel.' : 'Sei offline. Carica un file Excel dal dispositivo.');
         throw error;
       } finally { clearTimeout(timeout); }
     });
   });
-  $('example').addEventListener('click', () => startOpen(async () => { load(window.QuadroDemo(), { kind: 'demo', name: 'Scheda di esempio' }); await forgetSession(); }));
   $('download').addEventListener('click', () => { $('menu-dialog').close(); exportCopy(); });
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
   $('edit-dialog').addEventListener('cancel', event => { if (saving) event.preventDefault(); });
@@ -706,17 +778,23 @@
       if (source) return;
       if (saved?.bytes && saved.source) load(saved.bytes, saved.source, saved);
     } catch {}
-    if (!source) load(window.QuadroDemo(), { kind: 'demo', name: 'Scheda di esempio' });
     if (googleReturn) {
-      const reload = sessionStorage.getItem('quadro-google-refresh') === '1';
+      const intent = sessionStorage.getItem('quadro-google-refresh');
       sessionStorage.removeItem('quadro-google-refresh');
-      if (googleReturn === '#google' && reload && source.kind === 'google') { refreshGoogle(); return; }
+      if (googleReturn === '#google' && google.valid()) {
+        try { localStorage.removeItem(resumeKey); } catch {}
+        if (intent === 'resume' && source) { activateGoogleView(); return; }
+        if ((intent === 'reload' || intent === '1') && source?.kind === 'google') { refreshGoogle(); return; }
+      } else if (intent === 'resume') {
+        status('Google richiede un nuovo accesso. Puoi leggere l’ultima copia e ricollegarti dal menu.');
+        return;
+      }
       openDialog();
       if (googleReturn !== '#google' || !google?.valid()) {
         message($('open-error'), 'Google ha interrotto l’accesso. Riprova dal browser.', true);
         showGoogleHelp();
       }
-    } else refreshVisible();
+    } else if (source && !resumeGoogle()) activateGoogleView();
   }
   start();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});

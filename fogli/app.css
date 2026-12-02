@@ -30,20 +30,30 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .cell { background: var(--fill, #fff); color: var(--cell-color, var(--ink)); }
 .cell.edited { box-shadow: inset 0 -2px #609c73; }
 .cell.target { outline: 2px solid #358e70; outline-offset: -2px; scroll-margin-top: var(--head); }
-.cell-content { padding: .38rem .48rem; min-height: 34px; overflow-wrap: anywhere; white-space: pre-wrap; display: block; }
-.is-number .cell-content { text-align: right; font-variant-numeric: tabular-nums; }
+.cell-content { padding: .38rem .36rem; min-height: 34px; overflow-wrap: break-word; hyphens: auto; white-space: pre-wrap; display: block; font-size: var(--cell-font, inherit); line-height: 1.32; text-align: var(--cell-align, start); }
+.merged .cell-content { position: sticky; left: var(--index); width: var(--merged-width); max-width: 100%; }
+.is-number .cell-content { text-align: var(--cell-align, right); font-variant-numeric: tabular-nums; hyphens: none; }
 .is-formula .cell-content::after { content: "ƒ"; margin-left: .28rem; opacity: .62; font-size: .72rem; font-style: italic; }
-.cell.formula-yellow { background: #f0f3ef; }
-.cell .hit { border: 0; background: transparent; color: inherit; width: 100%; min-height: 44px; text-align: inherit; position: relative; }
-.cell.is-number .hit { text-align: right; }
+.cell .hit { border: 0; background: transparent; color: inherit; width: 100%; min-height: 44px; position: relative; }
+.cell.merged .hit { position: sticky; width: var(--merged-width); }
 .cell .hit:hover { background: #19332210; }
 .cell .hit.is-link { color: var(--cell-color, var(--link)); text-decoration: underline; text-underline-offset: .15em; }
 .hit.select { padding-right: 1.4rem; }
 .hit.select::after { content: ""; width: .48em; height: .48em; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); position: absolute; right: .5rem; top: calc(50% - .38em); }
 .empty-value { color: #5e613e; }
-.is-editable { background: var(--fillable, var(--input)); }
+.is-editable .hit:focus-visible { outline-offset: -2px; }
+.chart-cell { background: #fff; padding: 5px 0 7px; }
+.sheet-chart { position: sticky; left: var(--index); margin: 0; padding: .58rem .55rem; background: #f8faf8; border: 1px solid #dfe7df; border-radius: 6px; color: var(--ink); }
+.sheet-chart figcaption { font-size: .96rem; font-weight: 720; line-height: 1.26; margin-bottom: .28rem; }
+.sheet-chart svg { width: 100%; display: block; overflow: visible; }
+.sheet-chart svg text { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.chart-grid { stroke: #dce5df; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .35rem .7rem; font-size: .77rem; color: var(--muted); }
+.chart-legend span { display: inline-flex; gap: .35rem; align-items: center; }
+.chart-legend i { width: .62rem; height: .62rem; border-radius: 50%; }
 .spacer > td, .column-spacer { border: 0; }
 .empty { padding: 1rem; color: var(--muted); }
+.empty-start { min-height: 100%; display: grid; place-items: center; }
 .floating { position: fixed; z-index: 6; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); display: flex; gap: .32rem; }
 .floating-button { border: 1px solid #bdc9c0; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; background: #fff; color: #24352b; box-shadow: 0 2px 6px #152b1d22; padding: 0; }
 .floating-button span { font-size: 1.55rem; line-height: 1; }
@@ -82,7 +92,7 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .google-help summary { color: var(--link); font-size: .88rem; cursor: pointer; }
 .google-help p { margin: .38rem 0; }
 .google-help input { width: 100%; margin-top: .35rem; padding: .48rem; font-size: 1rem; }
-#example { margin-top: .6rem; }
+#source-original:not(:empty) { margin-top: .6rem; }
 .privacy-link { display: inline-block; margin-left: .4rem; }
 #color-settings, .pick-list { display: grid; gap: .38rem; }
 .edit-actions { justify-content: space-between; margin-top: .3rem; }

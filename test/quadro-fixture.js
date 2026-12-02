@@ -1,3 +1,4 @@
+// Synthetic workbook for browser regression tests.
 (function () {
   'use strict';
   const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';

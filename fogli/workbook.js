@@ -7,7 +7,10 @@
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const parser = new DOMParser();
+  const Expressions = window.QuadroExpressions;
   const italian = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 8 });
+  const numberStyles = new Map();
+  const commonNumber = { 1:'0', 2:'0.00', 3:'#,##0', 4:'#,##0.00', 9:'0%', 10:'0.00%' };
   const dateFormat = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
   const indexed = ['000000','ffffff','ff0000','00ff00','0000ff','ffff00','ff00ff','00ffff','000000','ffffff','ff0000','00ff00','0000ff','ffff00','ff00ff','00ffff',
     '800000','008000','000080','808000','800080','008080','c0c0c0','808080','9999ff','993366','ffffcc','ccffff','660066','ff8080','0066cc','ccccff',
@@ -101,22 +104,51 @@
       const pattern = child(el, 'patternFill');
       return pattern?.getAttribute('patternType') === 'solid' ? colorAt(child(pattern, 'fgColor'), theme, palette) : '';
     });
-    const fonts = all(first(doc, 'fonts'), 'font').map(el => ({
-      color: colorAt(child(el, 'color'), theme, palette), bold: !!child(el, 'b') && child(el, 'b').getAttribute('val') !== '0'
-    }));
+    const fontStyle = el => ({
+      color: colorAt(child(el, 'color'), theme, palette),
+      bold: !!child(el, 'b') && child(el, 'b').getAttribute('val') !== '0',
+      italic: !!child(el, 'i') && child(el, 'i').getAttribute('val') !== '0',
+      points: Number(child(el, 'sz')?.getAttribute('val')) || null
+    });
+    const fonts = all(first(doc, 'fonts'), 'font').map(fontStyle);
     const custom = new Map(all(doc, 'numFmt').map(el => [Number(el.getAttribute('numFmtId')), el.getAttribute('formatCode')]));
     const bases = all(first(doc, 'cellStyleXfs'), 'xf');
-    return all(first(doc, 'cellXfs'), 'xf').map(el => {
+    const styles = all(first(doc, 'cellXfs'), 'xf').map(el => {
       const fmtId = Number(el.getAttribute('numFmtId')), fmt = custom.get(fmtId) || '';
       const strip = fmt.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, '').toLowerCase();
+      const standard = (strip || commonNumber[fmtId] || '').split(';')[0];
+      const decimal = standard.match(/\.([0#?]+)/)?.[1];
+      const numeric = /^[#,0]+(?:\.[0#?]+)?%?$/.test(standard);
       const font = fonts[Number(el.getAttribute('fontId'))] || {};
       const locked = child(el, 'protection')?.getAttribute('locked') ??
         child(bases[Number(el.getAttribute('xfId'))], 'protection')?.getAttribute('locked');
+      const alignment = child(el, 'alignment') || child(bases[Number(el.getAttribute('xfId'))], 'alignment');
+      const horizontal = alignment?.getAttribute('horizontal'), vertical = alignment?.getAttribute('vertical');
       return { fill: fills[Number(el.getAttribute('fillId'))] || '', ...font, locked: locked !== '0' && locked !== 'false',
+        horizontal: ['left','center','right','justify'].includes(horizontal) ? horizontal : '',
+        vertical: vertical === 'center' ? 'middle' : ['top','bottom'].includes(vertical) ? vertical : '',
         date: [14,15,16,17,22,27,30,36,50,57].includes(fmtId) || /[yd]/.test(strip),
         time: [18,19,20,21,45,46,47].includes(fmtId) || /h|s/.test(strip),
-        percent: fmtId === 9 || fmtId === 10 || strip.includes('%') };
+        percent: fmtId === 9 || fmtId === 10 || strip.includes('%'),
+        numeric: numeric ? { minimumFractionDigits:Math.min(10, (decimal?.match(/0/g) || []).length),
+          maximumFractionDigits:Math.min(10, decimal?.length || 0), useGrouping:standard.includes(',') } : null };
     });
+    const conditional = all(first(doc, 'dxfs'), 'dxf').map(el => {
+      const pattern = first(child(el, 'fill'), 'patternFill');
+      const fill = colorAt(child(pattern, 'fgColor') || child(pattern, 'bgColor'), theme, palette);
+      const font = child(el, 'font');
+      const appearance = {};
+      if (fill) appearance.fill = fill;
+      if (font) {
+        const props = fontStyle(font);
+        if (props.color) appearance.color = props.color;
+        if (child(font, 'b')) appearance.bold = props.bold;
+        if (child(font, 'i')) appearance.italic = props.italic;
+        if (props.points) appearance.points = props.points;
+      }
+      return appearance;
+    });
+    return { styles, conditional };
   }
 
   function sheetUrl(value) {
@@ -129,7 +161,7 @@
     const base = 'https://docs.google.com/spreadsheets/d/' + match[1];
     const key = url.searchParams.get('resourcekey');
     const fragment = /^#(?:gid=\d+)(?:&range=[A-Za-z0-9%:$]+)?$/.test(url.hash) ? url.hash : '';
-    return { url: base + '/edit' + (key ? '?resourcekey=' + encodeURIComponent(key) : '') + fragment,
+    return { id: match[1], url: base + '/edit' + (key ? '?resourcekey=' + encodeURIComponent(key) : '') + fragment,
       export: base + '/export?format=xlsx' + (key ? '&resourcekey=' + encodeURIComponent(key) : '') };
   }
   function asTarget(value, fallback) {
@@ -170,6 +202,29 @@
       operator: el.getAttribute('operator') || 'between', first: ruleValue(el, 'formula1'), second: ruleValue(el, 'formula2')
     })).filter(rule => rule.ranges.length);
   }
+  function conditionalRules(doc, styles) {
+    const byRow = new Map(), large = [];
+    for (const group of all(doc, 'conditionalFormatting')) {
+      const ranges = rects(group.getAttribute('sqref') || plain(child(group, 'sqref')));
+      if (!ranges.length) continue;
+      const anchor = { row: ranges[0].top, col: ranges[0].left };
+      for (const element of Array.from(group.children).filter(el => el.localName === 'cfRule')) {
+        const index = element.getAttribute('dxfId'), style = index == null ? null : styles[Number(index)];
+        if (!style || !Object.keys(style).length) continue;
+        const rule = { ranges, anchor, style, formulas: all(element, 'formula').map(plain),
+          priority: Number(element.getAttribute('priority')) || Infinity, type: element.getAttribute('type'),
+          operator: element.getAttribute('operator'), stop: truth(element.getAttribute('stopIfTrue')) };
+        if (!rule.formulas.length) continue;
+        if (ranges.reduce((a, r) => a + r.bottom - r.top + 1, 0) > 1600) { large.push(rule); continue; }
+        const rows = new Set(ranges.flatMap(r => Array.from({ length:r.bottom-r.top+1 }, (_,i) => r.top+i)));
+        for (const row of rows) {
+          if (!byRow.has(row)) byRow.set(row, []);
+          byRow.get(row).push(rule);
+        }
+      }
+    }
+    return { byRow, large };
+  }
   function dark(fill) {
     if (!fill) return false;
     const [r, g, b] = fill.slice(1).match(/../g).map(n => parseInt(n, 16) / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
@@ -183,8 +238,14 @@
     const hue = 60 * (g - b) / (max - min);
     return hue >= 36 && hue <= 68;
   }
+  function inactiveFill(base, effective) {
+    if (base === effective || !/^#[a-f0-9]{6}$/i.test(effective || '')) return false;
+    const rgb = effective.slice(1).match(/../g).map(value => parseInt(value,16));
+    const lightest = Math.max(...rgb), darkest = Math.min(...rgb);
+    return darkest >= 215 && lightest <= 249 && lightest - darkest <= 15;
+  }
 
-  function open(input) {
+  function open(input, config = {}) {
     const bytes = bytesOf(input);
     if (bytes.length > maxFile) throw new Error('Il file supera il limite di 20 MB.');
     if (bytes[0] !== 80 || bytes[1] !== 75) throw new Error('Il file non è in formato .xlsx o .xlsm.');
@@ -201,12 +262,14 @@
     if (!bookDoc) throw new Error('Cartella Excel non riconosciuta.');
     const parts = relations(getXml(relFile(bookPath)));
     const byKind = kind => normalPath(bookPath, [...parts.values()].find(x => x.kind === kind && !x.external)?.target);
-    const styles = readStyles(getXml(byKind('styles')), getXml(byKind('theme')));
+    const { styles, conditional } = readStyles(getXml(byKind('styles')), getXml(byKind('theme')));
     const strings = all(getXml(byKind('sharedStrings')), 'si').map(rich);
     const bookPr = first(bookDoc, 'workbookPr');
     const epoch = truth(bookPr?.getAttribute('date1904')) ? Date.UTC(1904,0,1) : Date.UTC(1899,11,30);
     const named = new Map(all(bookDoc, 'definedName').map(el => [el.getAttribute('name').toLowerCase(), plain(el)]));
     const entriesBySheet = new Map();
+    const knownGids = new Map(Object.entries(config.gids || {}));
+    const inferredGids = new Map();
     const sheets = all(first(bookDoc, 'sheets'), 'sheet').map(el => {
       const part = parts.get(relationId(el));
       const path = part?.kind === 'worksheet' && !part.external ? normalPath(bookPath, part.target) : '';
@@ -215,12 +278,93 @@
     if (!sheets.some(s => !s.hidden)) throw new Error('Il file non contiene fogli visibili.');
     const title = plain(first(getXml('docProps/core.xml'), 'title'));
 
+    function jumpLink(target, fallback) {
+      const addressText = q(target);
+      let params;
+      if (addressText.startsWith('#gid=')) params = new URLSearchParams(addressText.slice(1));
+      else if (config.sourceId) {
+        try {
+          const url = new URL(addressText);
+          if (url.protocol === 'https:' && url.host === 'docs.google.com' && url.pathname.split('/')[3] === config.sourceId) {
+            params = new URLSearchParams(url.hash.slice(1));
+          }
+        } catch {}
+      }
+      if (params?.has('gid')) {
+        const gid = params.get('gid');
+        const possible = inferredGids.get(gid);
+        const name = knownGids.get(gid) || (possible?.size === 1 ? [...possible][0] : null);
+        const pos = address((params.get('range') || 'A1').split(':')[0]);
+        if (name && pos) return { internal: { ...pos, sheet: name } };
+        if (config.sourceUrl && /^\d+$/.test(gid) && pos) {
+          const url = new URL(config.sourceUrl);
+          url.hash = new URLSearchParams({ gid, range: pos.name }).toString();
+          return { url: url.href };
+        }
+        return null;
+      }
+      return safeLink(addressText, fallback);
+    }
+
+    function parseCharts(doc, path, links) {
+      const defaultHeight = Number(first(doc, 'sheetFormatPr')?.getAttribute('defaultRowHeight')) || 15;
+      const readCache = (part, kind) => {
+        const ref = first(part, kind + 'Ref');
+        const cached = first(part, kind + 'Cache') || first(part, kind + 'Lit');
+        const values = [];
+        for (const point of all(cached, 'pt')) {
+          const i = Number(point.getAttribute('idx'));
+          const value = plain(child(point,'v'));
+          if (i >= 0 && i < 1000 && value !== '') {
+            values[i] = kind === 'num' ? Number(value) : value;
+          }
+        }
+        return { range: plain(child(ref,'f')), values };
+      };
+      const charts = [];
+      for (const drawing of all(doc, 'drawing')) {
+        const link = links.get(relationId(drawing));
+        if (!link || link.external) continue;
+        const drawPath = normalPath(path, link.target), graphic = getXml(drawPath);
+        const drawRels = relations(getXml(relFile(drawPath)));
+        for (const element of all(graphic,'chart')) {
+          const relation = drawRels.get(relationId(element));
+          if (!relation || relation.external) continue;
+          let anchor = element;
+          while (anchor?.parentElement && !/CellAnchor$/.test(anchor.localName)) anchor = anchor.parentElement;
+          const from = child(anchor, 'from'), to = child(anchor, 'to');
+          const row = Number(plain(child(from, 'row'))) + 1;
+          const height = Number(child(anchor, 'ext')?.getAttribute('cy')) / 9525;
+          const end = to ? Number(plain(child(to, 'row'))) + 1 :
+            row + (height > 0 ? Math.ceil(height / (defaultHeight * 4/3)) : 0);
+          const chart = first(getXml(normalPath(drawPath, relation.target)), 'chart');
+          if (!chart) continue;
+          const heading = all(child(chart, 'title'), 't').map(plain).join('') || 'Grafico';
+          const plot = child(chart, 'plotArea');
+          const series = Array.from(plot?.children || []).filter(part => ['lineChart','barChart'].includes(part.localName))
+            .flatMap(part => all(part,'ser').map(line => {
+              const label = child(line, 'tx'), categories = child(line, 'cat');
+              const color = baseColor(first(child(line,'spPr'), 'srgbClr')?.getAttribute('val'));
+              return { type: part.localName === 'barChart' ? 'bar' : 'line', color,
+                label: plain(child(label,'v')) || plain(first(first(label,'strCache'),'v')),
+                labelRange: plain(first(child(label,'strRef'),'f')),
+                categories: readCache(categories, first(categories, 'strRef') || first(categories, 'strLit') ? 'str' : 'num'),
+                data: readCache(child(line,'val'), 'num') };
+            }));
+          charts.push({ row, end: Math.max(row, end), heading, series });
+        }
+      }
+      return charts;
+    }
+
     function inspect(item) {
       const doc = getXml(item.path);
       if (!doc) throw new Error('Foglio illeggibile.');
       const links = relations(getXml(relFile(item.path)));
+      const charts = parseCharts(doc, item.path, links);
       const cells = new Map(), rows = new Map(), rowNodes = new Map();
       const rules = readRules(doc);
+      const coloring = conditionalRules(doc, conditional);
       const merges = all(doc, 'mergeCell').map(el => box(el.getAttribute('ref'))).filter(Boolean);
       const protectedRanges = all(doc, 'protectedRange').flatMap(el => rects(el.getAttribute('sqref')));
       const formulaRanges = all(doc, 'f').filter(el => ['array', 'dataTable'].includes(el.getAttribute('t'))).map(el => box(el.getAttribute('ref'))).filter(Boolean);
@@ -243,9 +387,10 @@
           if (type === 'b') value = raw === '1';
           const expression = child(el, 'f');
           const formula = !!expression;
-          const link = formulaLink(plain(expression), item.name) || (typeof value === 'string' && /^(https?:\/\/|mailto:|tel:)/i.test(value) ? safeLink(value, item.name) : null);
+          const text = plain(expression);
+          const link = formulaLink(text, item.name) || (typeof value === 'string' && /^(https?:\/\/|mailto:|tel:)/i.test(value) ? jumpLink(value, item.name) : null);
           if (value === '' && !style.fill && !formula && !link) continue;
-          const cell = { ...pos, value, style, formula, link, type, el };
+          const cell = { ...pos, value, style, formula, link, type, linkFormula: /\bHYPERLINK\s*\(/i.test(text) ? text : null };
           cells.set(pos.name, cell);
           if (style.fill) fills.set(style.fill, (fills.get(style.fill) || 0) + 1);
         }
@@ -255,10 +400,19 @@
         if (!pos) continue;
         const location = el.getAttribute('location'), relationship = links.get(relationId(el));
         const internal = !relationship?.external && location && asTarget(location, item.name);
-        const link = internal ? { internal } : safeLink(relationship?.target || location, item.name);
+        const link = internal ? { internal } : jumpLink(relationship?.target || location, item.name);
         if (!link) continue;
         const cell = cells.get(pos.name) || { ...pos, value: el.getAttribute('display') || location || relationship?.target, style: {}, type: 's' };
         cells.set(pos.name, { ...cell, link });
+        if (internal && cell.linkFormula) {
+          const guesses = [...cell.linkFormula.matchAll(/#gid=(\d+)&range=(\$?[A-Z]{1,3}\$?\d+)/gi)]
+            .filter(m => address(m[2])?.name === internal.name);
+          const unique = new Set(guesses.map(m => m[1]));
+          if (unique.size === 1) {
+            const gid = guesses[0][1], names = inferredGids.get(gid) || new Set();
+            names.add(internal.sheet); inferredGids.set(gid, names);
+          }
+        }
       }
       for (const rule of rules) for (const range of rule.ranges) {
         if ((range.bottom - range.top + 1) * (range.right - range.left + 1) > 4000) continue;
@@ -285,13 +439,101 @@
         min: Number(el.getAttribute('min')), max: Number(el.getAttribute('max')), hidden: truth(el.getAttribute('hidden')),
         width: Math.max(65, Math.min(290, Number(el.getAttribute('width')) * 7 || 120))
       }));
-      return { ...item, doc, rows, rowNodes, cells, merges, locked, columns, fills, maxCol, maxRow };
+      return { ...item, doc, rows, rowNodes, cells, merges, locked, columns, fills, maxCol, maxRow, coloring, charts };
     }
     function sheet(name) {
-      const item = sheets.find(item => item.name === name);
+      const item = sheets.find(item => item.name.toLowerCase() === name?.toLowerCase());
       if (!item) return null;
-      if (!entriesBySheet.has(name)) entriesBySheet.set(name, inspect(item));
-      return entriesBySheet.get(name);
+      if (!entriesBySheet.has(item.name)) entriesBySheet.set(item.name, inspect(item));
+      return entriesBySheet.get(item.name);
+    }
+    function reference(input, active, pos, anchor, current, relative = false, skipErrors = false) {
+      const m = /^(?:(?:'((?:[^']|'')+)'|([^!]+))!)?(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?$/i.exec(q(input));
+      if (!m) throw new Error('Riferimento Excel non supportato');
+      const target = m[1] || m[2] ? sheet((m[1] || m[2]).replace(/''/g, "'")) : active;
+      if (!target) throw new Error('Foglio di destinazione non disponibile');
+      function resolve(value) {
+        const [_, col, row] = /^(\$?[A-Z]{1,3})(\$?\d+)$/i.exec(value);
+        const parsed = address(value);
+        if (!parsed) throw new Error('Cella inesistente');
+        return {
+          col: parsed.col + (relative && !col.startsWith('$') ? pos.col - anchor.col : 0),
+          row: parsed.row + (relative && !row.startsWith('$') ? pos.row - anchor.row : 0)
+        };
+      }
+      const a = resolve(m[3]), b = m[4] && resolve(m[4]);
+      const value = (row, col) => {
+        const key = colName(col) + row, cell = target.cells.get(key);
+        const latest = current?.(target.name, key);
+        if (latest !== undefined) return latest;
+        if (cell?.type === 'e') {
+          if (skipErrors) return '';
+          throw new Error('Valore di errore nel foglio');
+        }
+        return cell?.value ?? '';
+      };
+      if (a.row < 1 || a.col < 1 || a.row > 1048576 || a.col > 16384) throw new Error('Riferimento fuori dal foglio');
+      if (!b) return value(a.row, a.col);
+      if (b.row < a.row || b.col < a.col || (b.row - a.row + 1) * (b.col - a.col + 1) > 4000) {
+        throw new Error('Intervallo Excel troppo esteso');
+      }
+      return Array.from({ length:b.row-a.row+1 }, (_,i) =>
+        Array.from({ length:b.col-a.col+1 }, (_,j) => value(a.row+i, a.col+j)));
+    }
+    function formulaResult(formula, active, pos, anchor, current) {
+      return Expressions?.run(formula, {
+        row: pos.row, col: pos.col, reference: (input, relative) => reference(input, active, pos, anchor, current, relative)
+      });
+    }
+    function conditionalMatch(rule, active, pos, current) {
+      const test = formulaResult(rule.formulas[0], active, pos, rule.anchor, current);
+      if (rule.type === 'expression') return Expressions.condition(test);
+      if (rule.type !== 'cellIs' || test === undefined) return false;
+      const value = current?.(active.name, pos.name) ?? pos.value;
+      const compare = Expressions.compare(value, test);
+      switch (rule.operator) {
+        case 'greaterThan': return compare > 0;
+        case 'lessThan': return compare < 0;
+        case 'greaterThanOrEqual': return compare >= 0;
+        case 'lessThanOrEqual': return compare <= 0;
+        case 'notEqual': return compare !== 0;
+        case 'equal': return compare === 0;
+        default: {
+          const end = formulaResult(rule.formulas[1], active, pos, rule.anchor, current);
+          if (end === undefined) return false;
+          const between = compare >= 0 && Expressions.compare(value, end) <= 0;
+          return rule.operator === 'notBetween' ? !between : between;
+        }
+      }
+    }
+    function present(active, cell, current) {
+      if (!cell) return null;
+      let style = cell.style, link = cell.link;
+      if (Expressions && active.coloring) {
+        const { byRow, large } = active.coloring;
+        if (byRow.has(cell.row) || large.length) {
+          const overlay = {};
+          const rules = (byRow.get(cell.row) || []).concat(large).filter(rule => rule.ranges.some(range => contains(range, cell)))
+            .sort((a,b) => a.priority - b.priority);
+          for (const rule of rules) {
+            if (!conditionalMatch(rule, active, cell, current)) continue;
+            for (const [key,value] of Object.entries(rule.style)) if (!(key in overlay)) overlay[key] = value;
+            if (rule.stop) break;
+          }
+          if (Object.keys(overlay).length) style = { ...style, ...overlay };
+        }
+        if (!link && cell.linkFormula) {
+          const result = formulaResult(cell.linkFormula, active, cell, cell, current);
+          if (result?.link) link = jumpLink(result.link, active.name);
+        }
+      }
+      return style === cell.style && link === cell.link ? cell : {
+        ...cell, style, link, inactive:inactiveFill(cell.style.fill,style.fill)
+      };
+    }
+    function rangeValues(active, range, current) {
+      try { return [reference(range, active, { col:1, row:1 }, { col:1, row:1 }, current, false, true)].flat(2); }
+      catch { return []; }
     }
     function options(active, cell, edits) {
       const rule = cell.rule;
@@ -328,8 +570,14 @@
         const day = serialDate(value);
         if (Number.isFinite(day.valueOf())) return day.toISOString().slice(11, 16);
       }
-      if (cell?.style.percent) return italian.format(value * 100) + '%';
-      return italian.format(value);
+      let formatter = italian;
+      if (cell?.style.numeric) {
+        const key = JSON.stringify(cell.style.numeric);
+        if (!numberStyles.has(key)) numberStyles.set(key,new Intl.NumberFormat('it-IT',cell.style.numeric));
+        formatter = numberStyles.get(key);
+      }
+      if (cell?.style.percent) return formatter.format(value * 100) + '%';
+      return formatter.format(value);
     }
     function exportBook(changed) {
       const replacements = { ...entries };
@@ -384,14 +632,16 @@
       replacements[bookPath] = encoder.encode(new XMLSerializer().serializeToString(calcBook));
       return fflate.zipSync(replacements, { level: 4 });
     }
-    return { title, sheets, sheet, options, display, serialDate, dateValue, exportBook };
+    return { title, sheets, sheet, options, display, serialDate, dateValue, exportBook, present, rangeValues, resolveLink:jumpLink };
   }
 
   function editable(cell, rule) {
-    if (!cell || cell.formula || cell.link || cell.protected) return false;
-    if (rule.mode === 'yellow') return yellow(cell.style.fill);
+    if (!cell || cell.formula || cell.link || cell.protected || cell.inactive) return false;
+    const type = cell.rule?.condition?.type || cell.rule?.type;
+    const validated = !!type && type.toLowerCase() !== 'any';
+    if (rule.mode === 'auto' || rule.mode === 'yellow') return validated || cell.style.locked === false;
     if (rule.mode === 'color') return !!rule.color && cell.style.fill === rule.color;
-    if (rule.mode === 'validation') return !!cell.rule;
+    if (rule.mode === 'validation') return validated;
     return false;
   }
   function includesRange(rule, value) {
@@ -408,5 +658,5 @@
       default: return value >= a && value <= b;
     }
   }
-  window.QuadroBook = { open, address, colName, sheetUrl, asTarget, editable, yellow, dark, includesRange, maxFile };
+  window.QuadroBook = { open, address, colName, sheetUrl, asTarget, editable, yellow, dark, inactiveFill, includesRange, maxFile };
 })();

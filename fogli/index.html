@@ -11,20 +11,23 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="app.css">
   <script defer src="fflate.js"></script>
+  <script defer src="expressions.js"></script>
   <script defer src="workbook.js"></script>
+  <script defer src="charts.js"></script>
   <script defer src="../config.js"></script>
   <script defer src="../google.js"></script>
   <script defer src="google-live.js"></script>
-  <script defer src="demo.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <h1 id="sheet-name" class="sr-only">Quadro</h1>
-  <main id="content" class="grid" tabindex="0" aria-labelledby="sheet-name"></main>
+  <main id="content" class="grid" tabindex="0" aria-labelledby="sheet-name">
+    <div class="empty-start"><button id="empty-open" class="button primary" type="button">Apri foglio</button></div>
+  </main>
   <div id="status" role="status" class="status" hidden></div>
   <div class="floating">
     <button id="link-back" class="floating-button" type="button" aria-label="Torna al link precedente" hidden><span aria-hidden="true">‹</span></button>
-    <button id="menu" class="floating-button" type="button" aria-haspopup="dialog" aria-label="Menu foglio" title="Menu foglio"><span aria-hidden="true">⋯</span></button>
+    <button id="menu" class="floating-button" type="button" aria-haspopup="dialog" aria-label="Menu foglio" title="Menu foglio" hidden><span aria-hidden="true">⋯</span></button>
   </div>
   <dialog id="menu-dialog" aria-labelledby="menu-title">
     <div class="dialog-head">
@@ -36,7 +39,8 @@
       <button id="open" class="button primary" type="button">Apri foglio</button>
       <button id="download" class="button secondary" type="button" disabled>Scarica copia</button>
       <button id="google-refresh" class="button secondary" type="button" hidden>Aggiorna da Google</button>
-      <button id="rules" class="button secondary" type="button"><span class="swatch"></span><span id="rule-name">Celle gialle</span></button>
+      <button id="google-disconnect" class="button secondary" type="button" hidden>Disconnetti Google</button>
+      <button id="rules" class="button secondary" type="button"><span id="rule-name">Campi modificabili</span></button>
     </div>
   </dialog>
   <dialog id="open-dialog" aria-labelledby="open-title">
@@ -62,7 +66,7 @@
       <p class="muted help">Apri un link accessibile a chiunque lo abbia. Puoi salvare i cambiamenti in una copia Excel.</p>
     </form>
     <p id="open-error" class="error" role="alert" hidden></p>
-    <button class="button subtle" type="button" id="example">Apri la scheda di esempio</button>
+    <div id="source-original"></div>
     <a class="muted privacy-link" href="../privacy.html" target="_blank" rel="noopener">Privacy</a>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -70,7 +74,7 @@
     <form id="settings-form">
       <label for="mode">Regola</label>
       <select id="mode">
-        <option value="yellow">Celle con sfondo giallo</option>
+        <option value="auto">Rileva i campi compilabili</option>
         <option value="color">Celle di un colore specifico</option>
         <option value="validation">Celle con convalida dati</option>
         <option value="read">Sola lettura</option>
@@ -81,7 +85,7 @@
         <label for="custom-color">Colore personalizzato</label>
         <input id="custom-color" type="color" value="#fff2cc">
       </div>
-      <p class="muted help">Formule, celle protette e collegamenti mantengono il proprio comportamento.</p>
+      <p class="muted help">La modalità automatica usa le convalide e le celle sbloccate. Il colore può indicare uno stato. Formule e collegamenti restano protetti.</p>
       <button class="button primary" type="submit">Applica</button>
     </form>
   </dialog>

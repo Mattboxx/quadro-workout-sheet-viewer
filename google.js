@@ -41,23 +41,52 @@
 
   function makeClient(config, env = globalThis, callbackUrl) {
     const session = env.sessionStorage;
+    let remembered;
+    try { remembered = env.localStorage; } catch {}
     const configured = /\.apps\.googleusercontent\.com$/.test(config.clientId || '');
     const pickerConfigured = configured && !!config.pickerKey && /^\d+$/.test(config.projectNumber || '');
-    let token = sessionRead(session, TOKEN);
+    const rememberedKey = TOKEN + ':' + config.clientId;
+    const now = () => Date.now();
+    const active = candidate => !!candidate?.value && Number.isFinite(candidate.until) && candidate.until > now();
+    const stored = sessionRead(remembered, rememberedKey), inTab = sessionRead(session, TOKEN);
+    let token = active(stored) ? stored : active(inTab) ? inTab : null;
+    if (configured && !active(stored)) try {
+      if (token) remembered?.setItem(rememberedKey, JSON.stringify(token));
+      else if (stored) remembered?.removeItem(rememberedKey);
+    } catch {}
     let authMessage = '';
     let pickerReady;
     let gisReady;
-    const now = () => Date.now();
     const uri = callbackUrl || redirectUri(env.location);
 
-    function valid() { return Boolean(token?.value && token.until > now()); }
+    function valid() {
+      if (configured && !active(token)) {
+        const latest = sessionRead(remembered, rememberedKey);
+        if (active(latest)) token = latest;
+        else if (token) clearAuth();
+      }
+      return active(token);
+    }
+
+    env.addEventListener?.('storage', event => {
+      if (event.key !== rememberedKey && event.key !== null) return;
+      const current = sessionRead(remembered, rememberedKey);
+      token = active(current) ? current : null;
+      try {
+        if (token) session.setItem(TOKEN, JSON.stringify(token));
+        else session.removeItem(TOKEN);
+      } catch {}
+    });
 
     function accept(value, lifetime, scope) {
       if (!value || !String(scope || '').split(/\s+/).includes(SCOPE)) {
         throw new GoogleError('L’autorizzazione per il foglio non è stata concessa.');
       }
-      token = { value, until: now() + Math.max(0, Number(lifetime || 3600) - 45) * 1000 };
+      const seconds = Number(lifetime || 3600);
+      if (!Number.isFinite(seconds) || seconds <= 0) throw new GoogleError('Scadenza della sessione Google non valida.');
+      token = { value, until: now() + Math.max(1, seconds - 30) * 1000 };
       try { session.setItem(TOKEN, JSON.stringify(token)); } catch {}
+      try { remembered?.setItem(rememberedKey, JSON.stringify(token)); } catch {}
     }
 
     function completeRedirect() {
@@ -131,17 +160,18 @@
 
     async function request(url, body, binary = false) {
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
+      const bearer = token.value;
       let response;
       try {
         response = await env.fetch(url, {
           method: body === undefined ? 'GET' : 'POST',
           cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-          headers: { Authorization: 'Bearer ' + token.value, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+          headers: { Authorization: 'Bearer ' + bearer, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
           body: body === undefined ? undefined : JSON.stringify(body)
         });
       } catch { throw new GoogleError(errorMessage(0)); }
       if (!response.ok) {
-        if (response.status === 401) clearAuth();
+        if (response.status === 401 && token?.value === bearer) clearAuth();
         const problem = await response.json().catch(() => null);
         const detail = response.status === 400 && problem?.error?.message;
         throw new GoogleError(detail ? 'Il foglio ha rifiutato uno dei valori. ' + detail : errorMessage(response.status), response.status);
@@ -229,6 +259,7 @@
     function clearAuth() {
       token = null;
       try { session.removeItem(TOKEN); } catch {}
+      try { remembered?.removeItem(rememberedKey); } catch {}
     }
     return { configured, pickerConfigured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
       metadata, driveMeta, listSheets, account, grid, values, write, chooseFile, exportXlsx };

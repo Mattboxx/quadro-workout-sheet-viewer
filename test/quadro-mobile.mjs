@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 
 const pw = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE) : 'playwright');
@@ -8,12 +8,18 @@ const browser = await pw.webkit.launch();
 const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/fogli/';
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
 const page = await context.newPage();
+const fixtureScript = fileURLToPath(new URL('./quadro-fixture.js',import.meta.url));
+await context.addInitScript({ path:fixtureScript });
 const errors = [];
 page.on('pageerror', err => errors.push(err.message));
 page.setDefaultTimeout(12000);
 const ready = performance.now();
 const showMenu = tab => tab.getByRole('button', { name:'Menu foglio', exact:true }).click();
 async function menuAction(tab, name) {
+  if (name === 'Apri foglio' && await tab.locator('#empty-open').isVisible()) {
+    await tab.locator('#empty-open').click();
+    return;
+  }
   await showMenu(tab);
   await tab.getByRole('dialog', { name:'Fogli', exact:true }).getByRole('button', { name, exact:true }).click();
 }
@@ -21,6 +27,7 @@ async function menuAction(tab, name) {
 async function connectedGoogleTest() {
   const ctx = await browser.newContext({ viewport: { width:390, height:844 }, isMobile: true, serviceWorkers:'block' });
   try {
+    await ctx.addInitScript({ path:fixtureScript });
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
       'window.gapi={load:(_,opts)=>opts.callback()}; window.google={picker:{DocsView:class{setMimeTypes(){return this}},PickerBuilder:class{' +
       'addView(){return this}setAppId(){return this}setDeveloperKey(){return this}setOAuthToken(){return this}setOrigin(){return this}setTitle(){return this}' +
@@ -31,7 +38,7 @@ async function connectedGoogleTest() {
       sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
       const request = window.fetch.bind(window);
       let mock;
-      const observed = window.googleTest = { reads: 0, writes: [], guarded: false, conflict: false, pickerError: false };
+      const observed = window.googleTest = { reads: 0, writes: [], guarded: false, conflict: false, pickerError: false, inactive: false };
       const changed = new Map();
       const json = body => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
       window.fetch = (input, config) => {
@@ -55,18 +62,27 @@ async function connectedGoogleTest() {
         }
         mock ??= window.QuadroBook.open(window.QuadroDemo()).sheet('Allenamento A');
         const get = name => changed.has(name) ? changed.get(name) : mock.cells.get(name)?.value ?? '';
-        if (path.endsWith('values:batchGet')) {
+        const asValue = value => value === '' ? undefined :
+          typeof value === 'number' ? { numberValue:value } : { stringValue:value };
+        if (ranges.length && url.searchParams.get('fields')?.includes('formattedValue')) {
           observed.reads++;
-          return Promise.resolve(json({ valueRanges:ranges.map(range => {
+          return Promise.resolve(json({ sheets:[{ ...sheet, data:ranges.map(range => {
             const [a,b] = range.split('!')[1].split(':').map(window.QuadroBook.address);
-            return { range, values:Array.from({ length:b.row-a.row+1 }, (_,i) =>
-              Array.from({ length:b.col-a.col+1 }, (_,j) => get(window.QuadroBook.colName(a.col+j)+(a.row+i)))) };
-          }) }));
+            return { startRow:a.row-1, startColumn:a.col-1, rowData:Array.from({ length:b.row-a.row+1 }, (_,i) =>
+              ({ values:Array.from({ length:b.col-a.col+1 }, (_,j) => {
+                const ref = window.QuadroBook.colName(a.col+j)+(a.row+i), value = get(ref);
+                return { effectiveValue:asValue(value), formattedValue:String(value), ...(ref === 'B7' ?
+                  { effectiveFormat:{ backgroundColorStyle:{ rgbColor:{ red:.5,green:.75,blue:.25 } } } } : {}) };
+              }) })) };
+          }) }] }));
         }
         if (ranges.length) {
           const name = ranges[0].split('!')[1], value = observed.conflict && name === 'C4' ? 77 : get(name);
           const cell = { userEnteredValue: observed.guarded && name === 'C3' ? { formulaValue:'=40+22.5' } :
-            value === '' ? undefined : typeof value === 'number' ? { numberValue:value } : { stringValue:value },
+            asValue(value),
+          dataValidation:{ condition:{ type:'NUMBER_BETWEEN' } },
+          ...(observed.inactive && name === 'C4' ? { effectiveFormat:{ backgroundColorStyle:{
+            rgbColor:{ red:238/255,green:242/255,blue:245/255 } } } } : {}),
           userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
           return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values:[cell] }] }] }] }));
         }
@@ -87,6 +103,7 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Salva', exact:true }).click();
     await live.getByText('Salvato in Google Fogli.').waitFor();
     await live.waitForFunction(() => document.querySelector('[data-cell=B7]').textContent === '10');
+    assert.equal(await live.locator('[data-cell=B7]').evaluate(el => el.style.getPropertyValue('--fill')), '#80bf40');
     const sent = await live.evaluate(() => window.googleTest.writes);
     assert.deepEqual(sent, [{ valueInputOption:'RAW', data:[{ range:"'Allenamento A'!C3", values:[[64.5]] }] }]);
     await live.evaluate(() => { window.googleTest.guarded = true; });
@@ -102,13 +119,20 @@ async function connectedGoogleTest() {
     await live.getByText(/La cella è cambiata in Google Fogli/).waitFor();
     assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
     await live.getByRole('button', { name:'Chiudi' }).click();
+    await live.evaluate(() => { window.googleTest.inactive = true; });
+    await live.getByRole('button', { name:/^Modifica C4/ }).click();
+    await live.locator('#edit-value').fill('56');
+    await live.getByRole('button', { name:'Salva', exact:true }).click();
+    await live.getByText(/Il foglio ha disattivato questa cella/).waitFor();
+    assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
+    await live.getByRole('button', { name:'Chiudi' }).click();
     await live.evaluate(() => { window.googleTest.pickerError = true; });
     await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
     await live.getByRole('button', { name:'Scegli da Drive', exact:true }).click();
     await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
     await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
-    return { writes:1, officialFormula:true, blockedFormula:true, blockedConflict:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
+    return { writes:1, officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
   } finally { await ctx.close(); }
 }
 async function callbackTest() {
@@ -126,11 +150,22 @@ async function callbackTest() {
     await callback.getByRole('button', { name:/Scegli un foglio Google/ }).waitFor();
     assert.equal(callback.url(), new URL(origin).href);
     assert.equal(await callback.evaluate(() => Boolean(sessionStorage.getItem('scheda:oauth:token'))), true);
+    await callback.close();
+    const reopened = await ctx.newPage();
+    await reopened.goto(origin);
+    await menuAction(reopened,'Apri foglio');
+    await reopened.getByRole('button',{ name:/Scegli un foglio Google/ }).waitFor();
     return true;
   } finally { await ctx.close(); }
 }
 try {
   await page.goto(origin);
+  await page.locator('#empty-open').waitFor();
+  assert.equal(await page.locator('#content table').count(),0);
+  await menuAction(page,'Apri foglio');
+  const fixture = await page.evaluate(() => Array.from(window.QuadroDemo()));
+  await page.locator('#file').setInputFiles({ name:'Collaudo.xlsx',
+    mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture) });
   await page.getByRole('heading', { name: 'Allenamento A' }).waitFor();
   const demoTime = performance.now() - ready;
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -176,7 +211,7 @@ try {
   assert.equal(await page.locator('[data-cell=B3]').innerText(), '3', 'La griglia completa conserva i valori protetti');
   await page.locator('.grid').getByText('Panca piana').waitFor();
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
-  await menuAction(page, 'Celle gialle');
+  await menuAction(page, 'Campi modificabili');
   await page.locator('#mode').selectOption('read');
   await page.getByRole('button', { name: 'Applica' }).click();
   assert.equal(await page.getByRole('button', { name: /^Modifica / }).count(), 0);
@@ -244,7 +279,7 @@ try {
   const entry = await browser.newPage();
   try {
     await entry.goto(new URL('../', origin).href);
-    await entry.getByRole('button', { name:'Menu foglio',exact:true }).waitFor();
+    await entry.locator('#empty-open').waitFor();
     assert.equal(entry.url(), new URL(origin).href);
     assert.equal(await entry.locator('header, aside').count(), 0);
   } finally { await entry.context().close(); }

@@ -116,3 +116,25 @@ test('OAuth redirect limitato a drive.file, state e pulizia del frammento', () =
   location.hash = '#access_token=forged&scope=' + encodeURIComponent(G.SCOPE) + '&state=invalid';
   assert.equal(G.makeClient(config, env).valid(), false);
 });
+
+test('OAuth riusa il permesso temporaneo tra schede e rinnova con prompt none', () => {
+  const config = { clientId:'test.apps.googleusercontent.com' };
+  const durable = fakeStorage(), storage = fakeStorage();
+  const location = { href:'https://test.github.io/prova/', hash:'', pathname:'/prova/', search:'' };
+  let redirect;
+  location.assign = url => { redirect = new URL(url); };
+  const env = { localStorage:durable, sessionStorage:storage, location, crypto:globalThis.crypto, history:{ replaceState() {} } };
+  G.makeClient(config,env).signIn('fogli',true);
+  assert.equal(redirect.searchParams.get('prompt'),'none');
+  location.hash = '#access_token=sample&expires_in=3600&scope=' + encodeURIComponent(G.SCOPE) + '&state=' + redirect.searchParams.get('state');
+  assert.equal(G.makeClient(config,env).valid(),true);
+  location.hash = '';
+  const second = { ...env, sessionStorage:fakeStorage() };
+  assert.equal(G.makeClient(config,second).valid(),true);
+  const key = 'scheda:oauth:token:' + config.clientId;
+  const stored = JSON.parse(durable.getItem(key));
+  durable.setItem(key,JSON.stringify({ ...stored, until:Date.now()-1 }));
+  assert.equal(G.makeClient(config,second).valid(),false);
+  assert.equal(durable.getItem(key),null);
+  assert.equal(stored.until<Date.now()+3600*1000,true);
+});

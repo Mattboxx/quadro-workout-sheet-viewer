@@ -16,13 +16,13 @@
       return contains(protection.range || {}, pos) && !(protection.unprotectedRanges || []).some(range => contains(range, pos));
     });
   }
-  function bg(format, theme) {
-    const colorStyle = format?.backgroundColorStyle;
+  function hex(colorStyle, fallback, theme) {
     const fromTheme = colorStyle?.themeColor && theme?.themeColors?.find(color => color.colorType === colorStyle.themeColor);
-    const rgb = colorStyle?.rgbColor ?? fromTheme?.colorStyle?.rgbColor ?? format?.backgroundColor;
+    const rgb = colorStyle?.rgbColor ?? fromTheme?.colorStyle?.rgbColor ?? fallback;
     if (!rgb) return '';
     return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
   }
+  const bg = (format, theme) => hex(format?.backgroundColorStyle, format?.backgroundColor, theme);
   function checkCell(cell, meta, name, pos, policy) {
     const sheet = meta.sheets?.find(tab => tab.properties.title === name);
     if (!sheet || sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
@@ -31,15 +31,23 @@
     }
     if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error('La cella è un collegamento.');
     const theme = meta.properties?.spreadsheetTheme;
-    const fill = bg(cell.effectiveFormat, theme) || bg(cell.userEnteredFormat, theme);
+    const original = bg(cell.userEnteredFormat, theme);
+    const effective = bg(cell.effectiveFormat, theme);
+    if (W.inactiveFill(original,effective)) throw new Error('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.');
+    const fill = original || effective;
     const gate = { formula: false, link: null, protected: false, style: { fill }, rule: cell.dataValidation };
     if (!W.editable(gate, policy)) throw new Error('Questa cella non rispetta più la regola di modifica. Aggiorna il foglio.');
     return cell.dataValidation;
   }
   async function loadFile(target) {
-    const [xlsx, meta] = await Promise.all([client.exportXlsx(target.id), client.driveMeta(target.id)]);
+    const [xlsx, meta, grid] = await Promise.all([
+      client.exportXlsx(target.id), client.driveMeta(target.id), client.metadata(target.id)
+    ]);
+    const gids = Object.fromEntries((grid.sheets || []).filter(tab => tab.properties?.sheetId != null)
+      .map(tab => [String(tab.properties.sheetId), tab.properties.title]));
     return { bytes: new Uint8Array(xlsx), source: { kind: 'google', id: target.id, name: meta.name || target.name,
-      canEdit: meta.capabilities?.canEdit === true, url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
+      canEdit: meta.capabilities?.canEdit === true, gids, theme: grid.properties?.spreadsheetTheme,
+      url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
   }
   async function write(source, sheet, cell, value, expected, policy) {
     if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
@@ -69,7 +77,7 @@
     return value;
   }
   async function read(source, sheet, rows, left, right) {
-    if (!rows.length) return new Map();
+    if (!rows.length) return { values: new Map(), appearance: new Map() };
     const chunks = [];
     for (const row of rows) {
       const last = chunks.at(-1);
@@ -77,18 +85,41 @@
       else chunks.push({ from: row, to: row });
     }
     const ranges = chunks.map(chunk => a1(sheet, W.colName(left) + chunk.from + ':' + W.colName(right) + chunk.to));
-    const result = await client.values(source.id, ranges);
-    const values = new Map();
-    chunks.forEach((chunk, index) => {
+    const result = await client.grid(source.id, ranges, 'effectiveValue,formattedValue,hyperlink,effectiveFormat(' +
+      'backgroundColor,backgroundColorStyle,textFormat(foregroundColor,foregroundColorStyle,bold,italic,fontSize),horizontalAlignment,verticalAlignment)');
+    const tab = result.sheets?.find(item => item.properties.title === sheet);
+    if (!tab) throw new Error('Il foglio è stato spostato. Aggiorna i dati da Google.');
+    const values = new Map(), appearance = new Map();
+    chunks.forEach(chunk => {
       for (let row = chunk.from; row <= chunk.to; row++) for (let col = left; col <= right; col++) {
-        values.set(W.colName(col) + row, result[index]?.values?.[row - chunk.from]?.[col - left] ?? '');
+        values.set(W.colName(col) + row, '');
       }
     });
-    return values;
+    for (const data of tab.data || []) (data.rowData || []).forEach((line, r) => (line.values || []).forEach((item, c) => {
+      const key = W.colName((data.startColumn || 0)+c+1) + ((data.startRow || 0)+r+1);
+      values.set(key, item.effectiveValue?.errorValue ? item.formattedValue || '' : raw(item.effectiveValue));
+      const format = item.effectiveFormat, font = format?.textFormat, style = {};
+      if (format) {
+        const fill = bg(format, source.theme), color = hex(font?.foregroundColorStyle,font?.foregroundColor,source.theme);
+        if (fill) style.fill = fill;
+        if (color) style.color = color;
+        if (font?.bold != null) style.bold = font.bold;
+        if (font?.italic != null) style.italic = font.italic;
+        if (font?.fontSize) style.points = font.fontSize;
+        if (['LEFT','CENTER','RIGHT'].includes(format.horizontalAlignment)) style.horizontal = format.horizontalAlignment.toLowerCase();
+        if (format.verticalAlignment === 'MIDDLE') style.vertical = 'middle';
+        else if (['TOP','BOTTOM'].includes(format.verticalAlignment)) style.vertical = format.verticalAlignment.toLowerCase();
+      }
+      if (item.formattedValue != null || item.hyperlink || Object.keys(style).length) {
+        appearance.set(key, { style, text: item.formattedValue, hyperlink: item.hyperlink });
+      }
+    }));
+    return { values, appearance };
   }
   window.QuadroGoogle = {
     supported: supports, valid: () => supports && client.valid(),
-    authorize: () => client.signIn('fogli'), choose: () => client.chooseFile(),
+    authorize: (silent = false) => client.signIn('fogli', silent), disconnect: () => client.clearAuth(),
+    choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
     loadFile, checkCell, read, write
   };
