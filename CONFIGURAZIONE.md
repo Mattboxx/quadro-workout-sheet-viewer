@@ -2,6 +2,8 @@
 
 Il sito è statico. Per il collaudo locale, da `app/` esegui `python -m http.server 8765 --bind 127.0.0.1` e apri `http://localhost:8765/`. Il pulsante **Prova l’esempio** funziona subito. Usa una copia privata del foglio per verificare il collegamento.
 
+Su GitHub Pages è disponibile l’esempio. Il collegamento a Google si attiva quando `config.js` contiene gli identificatori di un progetto configurato con i passaggi seguenti.
+
 ## Google Cloud
 
 1. Nella Google Cloud Console crea un progetto e annota il **numero del progetto**. Abilita Google Sheets API, Google Drive API e Google Picker API.

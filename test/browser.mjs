@@ -19,7 +19,15 @@ const requests = [];
 const type = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const tests = { clientId: 'test.apps.googleusercontent.com', pickerKey: 'fixture', projectNumber: '123' };
 const server = createServer(async (req, res) => {
-  const file = new URL(req.url, 'http://localhost').pathname.replace(/^\//, '') || 'index.html';
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname.startsWith('/mock-google/')) {
+    try {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(await mockGoogle(req, url)));
+    } catch (error) { res.writeHead(500).end(JSON.stringify({ error: error.message })); }
+    return;
+  }
+  const file = url.pathname.replace(/^\//, '') || 'index.html';
   if (file !== 'programmi/esempio.json' && (file !== basename(file) || !/\.(js|html|css|webmanifest|png|svg)$/.test(file))) return res.writeHead(404).end();
   try {
     const body = file === 'config.js' ? 'window.SchedaConfig=' + JSON.stringify(tests) : await read(file);
@@ -40,19 +48,18 @@ function rectangle(range, callback) {
 
 const parameters = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 let context;
-try {
-  context = await browser.newContext(parameters);
-  await context.route('https://*.google.com/**', route => route.abort());
-  await context.route('https://*.googleapis.com/**', async route => {
-    const request = route.request(), url = new URL(request.url());
+async function mockGoogle(request, url) {
+    const path = url.pathname.slice('/mock-google'.length);
     const ranges = url.searchParams.getAll('ranges');
     let response = { sheets: [] };
-    if (url.pathname.endsWith('/about')) response = { user: { displayName: 'Test' } };
-    else if (url.pathname.startsWith('/drive/')) response = { version: '1', name: 'Copia di collaudo', capabilities: { canEdit: true } };
-    else if (url.pathname.endsWith('values:batchGet')) response = { valueRanges: ranges.map(range =>
+    if (path.endsWith('/about')) response = { user: { displayName: 'Test' } };
+    else if (path.startsWith('/drive/')) response = { version: '1', name: 'Copia di collaudo', capabilities: { canEdit: true } };
+    else if (path.endsWith('values:batchGet')) response = { valueRanges: ranges.map(range =>
       ({ range, values: rectangle(range, ref => source.get(ref) ?? I.entered(grid.cells.get(ref)?.effectiveValue)) })) };
-    else if (url.pathname.endsWith('values:batchUpdate') && request.method() === 'POST') {
-      const body = request.postDataJSON();
+    else if (path.endsWith('values:batchUpdate') && request.method === 'POST') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      const body = JSON.parse(raw);
       assert.equal(body.valueInputOption, 'USER_ENTERED');
       requests.push(body);
       for (const row of body.data) source.set(row.range, row.values[0][0]);
@@ -62,12 +69,21 @@ try {
       return { properties: { title: pos.sheet }, data: [{ startRow: pos.row - 1, startColumn: pos.col - 1,
         rowData: rectangle(range, ref => grid.cells.get(ref) || {}).map(values => ({ values })) }] };
     }) };
-    await route.fulfill({ json: response, headers: {
-      'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS',
-      'access-control-allow-headers': 'authorization,content-type'
-    } });
+    return response;
+}
+try {
+  context = await browser.newContext(parameters);
+  await context.addInitScript(() => {
+    const fetchResource = window.fetch.bind(window);
+    window.fetch = (input, options) => {
+      const address = new URL(input, location.href);
+      if (address.hostname.endsWith('.googleapis.com')) return fetchResource('/mock-google' + address.pathname + address.search, options);
+      return fetchResource(input, options);
+    };
   });
+  await context.route('https://*.google.com/**', route => route.abort());
   const page = await context.newPage();
+  page.setDefaultTimeout(7500);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const shellStart = performance.now();
@@ -116,6 +132,10 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ engine, site: Math.round(shellMS), cache: Math.round(cacheMS), tap: Math.round(tapMs * 10) / 10,
     simulatedSave: Math.round(saveMS), offlineReload: true, writeRequests: requests.length }));
+} catch (error) {
+  const page = context?.pages()[0];
+  if (page) console.error('Stato del lettore:', await page.locator('#syncMessage').textContent({ timeout: 1000 }).catch(() => 'pagina non caricata'));
+  throw error;
 } finally {
   await context?.close();
   await browser.close();
