@@ -24,14 +24,14 @@ async function connectedGoogleTest() {
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
       'window.gapi={load:(_,opts)=>opts.callback()}; window.google={picker:{DocsView:class{setMimeTypes(){return this}},PickerBuilder:class{' +
       'addView(){return this}setAppId(){return this}setDeveloperKey(){return this}setOAuthToken(){return this}setOrigin(){return this}setTitle(){return this}' +
-      'setCallback(callback){this.callback=callback;return this}build(){return this}setVisible(){this.callback({action:"picked",docs:[{id:"fake-book",name:"Copia"}]})}},' +
-      'ViewId:{SPREADSHEETS:1},Response:{ACTION:"action",DOCUMENTS:"docs"},Action:{PICKED:"picked",CANCEL:"cancel"},Document:{ID:"id",NAME:"name"}}};' }));
+      'setCallback(callback){this.callback=callback;return this}build(){return this}setVisible(on){if(on)this.callback({action:window.googleTest.pickerError?"error":"picked",docs:[{id:"fake-book",name:"Copia"}]})}},' +
+      'ViewId:{SPREADSHEETS:1},Response:{ACTION:"action",DOCUMENTS:"docs"},Action:{PICKED:"picked",CANCEL:"cancel",ERROR:"error"},Document:{ID:"id",NAME:"name"}}};' }));
     await ctx.addInitScript(() => {
       if (navigator.serviceWorker) navigator.serviceWorker.register = async () => ({});
       sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
       const request = window.fetch.bind(window);
       let mock;
-      const observed = window.googleTest = { reads: 0, writes: [], guarded: false, conflict: false };
+      const observed = window.googleTest = { reads: 0, writes: [], guarded: false, conflict: false, pickerError: false };
       const changed = new Map();
       const json = body => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
       window.fetch = (input, config) => {
@@ -39,6 +39,10 @@ async function connectedGoogleTest() {
         const path = url.pathname;
         if (!url.hostname.endsWith('.googleapis.com')) return request(input, config);
         if (path.endsWith('/export')) return Promise.resolve(new Response(window.QuadroDemo()));
+        if (path === '/drive/v3/files') return Promise.resolve(json({ files:[
+          { id:'fake-book', name:'Copia autorizzata', isAppAuthorized:true },
+          { id:'filtered', name:'Foglio senza permesso', isAppAuthorized:false }
+        ] }));
         if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
         const sheet = { properties: { title: 'Allenamento A' } };
         const ranges = url.searchParams.getAll('ranges');
@@ -74,6 +78,8 @@ async function connectedGoogleTest() {
     await live.goto(origin);
     await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
+    assert.equal(await live.getByRole('button', { name:'Foglio senza permesso', exact:true }).count(), 0);
+    await live.getByRole('button', { name:'Copia autorizzata', exact:true }).click();
     try { await live.waitForFunction(() => document.getElementById('file-name').textContent === 'Copia Google collegata'); }
     catch (error) { throw new Error('Collegamento simulato: ' + await live.locator('#status').textContent(), { cause:error }); }
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
@@ -95,7 +101,14 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Salva', exact:true }).click();
     await live.getByText(/La cella è cambiata in Google Fogli/).waitFor();
     assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
-    return { writes:1, officialFormula:true, blockedFormula:true, blockedConflict:true };
+    await live.getByRole('button', { name:'Chiudi' }).click();
+    await live.evaluate(() => { window.googleTest.pickerError = true; });
+    await menuAction(live, 'Apri foglio');
+    await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
+    await live.getByRole('button', { name:'Scegli da Drive', exact:true }).click();
+    await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
+    await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
+    return { writes:1, officialFormula:true, blockedFormula:true, blockedConflict:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
   } finally { await ctx.close(); }
 }
 async function callbackTest() {

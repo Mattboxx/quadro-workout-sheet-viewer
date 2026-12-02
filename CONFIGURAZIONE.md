@@ -9,7 +9,7 @@ Su GitHub Pages è disponibile l’esempio. Il collegamento a Google si attiva q
 1. Nella Google Cloud Console crea un progetto e annota il **numero del progetto**. Abilita Google Sheets API, Google Drive API e Google Picker API.
 2. In Google Auth Platform configura il nome dell’app e il contatto. Scegli audience esterna, mantieni modalità **Test** e aggiungi come tester l’account che aprirà il foglio. Aggiungi l’ambito `https://www.googleapis.com/auth/drive.file`. L’app chiede l’accesso per i file selezionati nel Picker.
 3. Crea un client OAuth **Applicazione web**. Origini JavaScript autorizzate `https://mattboxx.github.io` e `http://localhost:8765`. URI di reindirizzamento autorizzati `https://mattboxx.github.io/scheda-palestra/` e `http://localhost:8765/`. Il percorso e lo slash finale dell’URI devono combaciare. GitHub identifica l’account attuale come `Mattboxx`.
-4. Crea una chiave API. Limita la chiave a **Siti web** con i referrer `https://mattboxx.github.io/*` e `http://localhost:8765/*`. Limita le API a **Google Picker API**.
+4. Crea una chiave API. Limita la chiave a **Siti web** con i referrer `https://mattboxx.github.io/*`, `https://docs.google.com/*` per il selettore incorporato e `http://localhost:8765/*` per il collaudo locale. Limita le API a **Google Picker API**.
 5. In `config.js` inserisci `clientId`, `pickerKey` e `projectNumber`. Il client secret rimane fuori dal sito. Mantieni gli stessi identificatori per i tre servizi.
 6. Su una copia apri **⋯ → Apri foglio → Collega Google Fogli**. Scegli il foglio nel selettore, salva un valore e rileggilo nell’originale. L’accesso per altri utenti dipende dalle impostazioni di pubblicazione di Google Auth Platform.
 

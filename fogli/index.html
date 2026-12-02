@@ -44,6 +44,18 @@
     <button class="upload" id="choose" type="button"><strong>Scegli un file Excel</strong><span>File .xlsx o .xlsm sul dispositivo</span></button>
     <input id="file" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     <button class="upload online" id="google-connect" type="button" hidden><strong>Collega Google Fogli</strong><span>Accedi per lavorare direttamente sul foglio online.</span></button>
+    <section id="google-sheets" aria-label="Fogli Google autorizzati" hidden>
+      <p class="muted" id="google-list-note" role="status"></p>
+      <div id="google-list" class="tabs"></div>
+      <button class="button secondary" id="google-picker" type="button" hidden>Scegli da Drive</button>
+    </section>
+    <details id="google-help" class="google-help" hidden>
+      <summary>Google chiede di consentire i cookie?</summary>
+      <p class="muted">Apri Quadro in una scheda normale di Safari o Chrome e riprova con l’account del foglio. Il browser interno di un’app può bloccare l’accesso Google.</p>
+      <button class="button secondary" id="copy-address" type="button">Copia indirizzo di Quadro</button>
+      <input id="quadro-address" type="url" aria-label="Indirizzo di Quadro" readonly hidden>
+      <p class="muted" id="copy-address-status" role="status"></p>
+    </details>
     <form id="url-form">
       <label for="url">Oppure incolla un link Google Fogli</label>
       <div class="inline"><input id="url" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/…" required><button class="button primary" type="submit">Apri</button></div>

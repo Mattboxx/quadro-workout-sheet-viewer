@@ -10,7 +10,7 @@
   let book, source, bookBytes, active, focused, edited, editExpected;
   let rule = { mode: 'yellow', color: '' };
   let changes = new Map(), remote = new Map(), linkHistory = [], reading, saving = false;
-  let changedCopy = false, opening = false, dbPromise;
+  let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
 
@@ -490,7 +490,8 @@
   async function startOpen(task) {
     if (opening || !mayReplace()) return;
     opening = true; $('open-dialog').setAttribute('aria-busy', 'true');
-    document.querySelectorAll('#url-form button, #choose, #example, #google-connect, #google-refresh').forEach(el => { el.disabled = true; });
+    const buttons = document.querySelectorAll('#url-form button, #choose, #example, #google-connect, #google-refresh, #google-picker, #google-list button');
+    buttons.forEach(el => { el.disabled = true; });
     message($('open-error'), 'Apertura in corso…');
     try {
       await new Promise(resolve => setTimeout(resolve, 12));
@@ -503,35 +504,75 @@
     }
     finally {
       opening = false; $('open-dialog').removeAttribute('aria-busy');
-      document.querySelectorAll('#url-form button, #choose, #example, #google-connect, #google-refresh').forEach(el => { el.disabled = false; });
+      buttons.forEach(el => { el.disabled = false; });
     }
   }
   function openDialog() {
     $('menu-dialog').close();
     message($('open-error'), '');
+    googleListRequest++;
     $('google-connect').hidden = !google?.supported;
     $('google-connect').querySelector('strong').textContent = google?.valid() ? 'Scegli un foglio Google' : 'Collega Google Fogli';
+    $('google-help').hidden = !google?.supported;
+    $('google-sheets').hidden = true;
     document.getElementById('open-original')?.remove();
     if (source?.url) $('example').after(node('a', {
       id: 'open-original', class: 'button secondary', href: source.url, target: '_blank', rel: 'noopener noreferrer'
     }, 'Apri originale'));
     toggleDialog('open-dialog');
   }
-  function connectGoogle() {
+  function showGoogleHelp() {
+    $('google-help').hidden = false;
+    $('google-help').open = true;
+  }
+  async function connectGoogle() {
     if (!google?.supported) return;
     if (!google.valid()) {
       try { google.authorize(); }
-      catch (error) { message($('open-error'), error.message, true); }
+      catch (error) { message($('open-error'), error.message, true); showGoogleHelp(); }
       return;
     }
+    const request = ++googleListRequest;
+    const current = () => googleListRequest === request && $('open-dialog').open;
+    $('google-sheets').hidden = false;
+    $('google-picker').hidden = !google.pickerSupported;
+    $('google-list').replaceChildren();
+    $('google-list-note').textContent = 'Cerco i fogli già autorizzati…';
+    try {
+      const files = await google.list();
+      if (!current()) return;
+      $('google-list-note').textContent = files.length ? 'Fogli già autorizzati' : 'Nessun foglio già autorizzato.';
+      $('google-list').replaceChildren(...files.map(file => node('button', {
+        type: 'button', click: () => startOpen(() => openGoogleFile(file))
+      }, file.name)));
+    } catch (error) {
+      if (!current()) return;
+      $('google-list-note').textContent = error.message;
+      if (!google.valid()) {
+        $('google-connect').querySelector('strong').textContent = 'Ricollega Google Fogli';
+        $('google-picker').hidden = true;
+      }
+      showGoogleHelp();
+    }
+  }
+  async function openGoogleFile(target) {
+    const result = await google.loadFile(target);
+    load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
+  }
+  function chooseFromDrive() {
     startOpen(async () => {
+      googleListRequest++;
       $('open-dialog').close();
       status('Scegli un foglio nella finestra di Google.');
-      const target = await google.choose();
+      let target;
+      try { target = await google.choose(); }
+      catch (error) {
+        openDialog(); showGoogleHelp();
+        throw error;
+      }
       if (!target) { status(''); return; }
       status('Leggo il foglio da Google…');
-      const result = await google.loadFile(target);
-      load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
+      await openGoogleFile(target);
     });
   }
   function refreshGoogle() {
@@ -567,6 +608,19 @@
   $('menu').addEventListener('click', () => toggleDialog('menu-dialog'));
   $('open').addEventListener('click', openDialog);
   $('google-connect').addEventListener('click', connectGoogle);
+  $('google-picker').addEventListener('click', chooseFromDrive);
+  $('copy-address').addEventListener('click', async () => {
+    const address = new URL('./', location.href).href;
+    try {
+      await navigator.clipboard.writeText(address);
+      $('quadro-address').hidden = true;
+      $('copy-address-status').textContent = 'Indirizzo copiato. Incollalo in Safari o Chrome.';
+    } catch {
+      const input = $('quadro-address');
+      input.hidden = false; input.value = address; input.select();
+      $('copy-address-status').textContent = 'Copia l’indirizzo selezionato e aprilo in Safari o Chrome.';
+    }
+  });
   $('google-refresh').addEventListener('click', () => { $('menu-dialog').close(); refreshGoogle(); });
   $('link-back').addEventListener('click', backToLink);
   $('choose').addEventListener('click', () => $('file').click());
@@ -658,7 +712,10 @@
       sessionStorage.removeItem('quadro-google-refresh');
       if (googleReturn === '#google' && reload && source.kind === 'google') { refreshGoogle(); return; }
       openDialog();
-      if (googleReturn !== '#google' || !google?.valid()) message($('open-error'), 'Accesso Google interrotto. Riprova quando vuoi.', true);
+      if (googleReturn !== '#google' || !google?.valid()) {
+        message($('open-error'), 'Google ha interrotto l’accesso. Riprova dal browser.', true);
+        showGoogleHelp();
+      }
     } else refreshVisible();
   }
   start();

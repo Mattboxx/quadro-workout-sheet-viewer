@@ -77,6 +77,11 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .upload { width: 100%; background: #eef4ed; padding: .76rem; text-align: left; border: 1px dashed #91a599; display: grid; gap: .18rem; border-radius: 8px; margin-bottom: .75rem; }
 .upload span { color: var(--muted); font-size: .88rem; }
 .upload.online { border-style: solid; }
+#google-sheets, .google-help { margin-bottom: .75rem; }
+#google-list:not(:empty), #google-picker { margin-top: .38rem; }
+.google-help summary { color: var(--link); font-size: .88rem; cursor: pointer; }
+.google-help p { margin: .38rem 0; }
+.google-help input { width: 100%; margin-top: .35rem; padding: .48rem; font-size: 1rem; }
 #example { margin-top: .6rem; }
 .privacy-link { display: inline-block; margin-left: .4rem; }
 #color-settings, .pick-list { display: grid; gap: .38rem; }

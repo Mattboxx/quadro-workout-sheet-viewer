@@ -7,6 +7,7 @@
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
   const DRIVE = 'https://www.googleapis.com/drive/v3/';
+  const SPREADSHEET = 'application/vnd.google-apps.spreadsheet';
   const STATE = 'scheda:oauth:state';
   const TOKEN = 'scheda:oauth:token';
   const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -40,8 +41,8 @@
 
   function makeClient(config, env = globalThis, callbackUrl) {
     const session = env.sessionStorage;
-    const configured = /\.apps\.googleusercontent\.com$/.test(config.clientId || '')
-      && !!config.pickerKey && /^\d+$/.test(config.projectNumber || '');
+    const configured = /\.apps\.googleusercontent\.com$/.test(config.clientId || '');
+    const pickerConfigured = configured && !!config.pickerKey && /^\d+$/.test(config.projectNumber || '');
     let token = sessionRead(session, TOKEN);
     let authMessage = '';
     let pickerReady;
@@ -87,10 +88,16 @@
     function script(src) {
       return new Promise((resolve, reject) => {
         const node = env.document.createElement('script');
+        const fail = () => {
+          clearTimeout(timer);
+          node.remove();
+          reject(new GoogleError('Google non ha caricato il componente di accesso.'));
+        };
+        const timer = setTimeout(fail, 12000);
         node.src = src;
         node.async = true;
-        node.onload = resolve;
-        node.onerror = () => reject(new GoogleError('Google non ha caricato il componente di accesso.'));
+        node.onload = () => { clearTimeout(timer); resolve(); };
+        node.onerror = fail;
         env.document.head.append(node);
       });
     }
@@ -161,6 +168,14 @@
         fields: 'id,name,modifiedTime,version,capabilities(canEdit)', supportsAllDrives: 'true'
       }));
     }
+    async function listSheets() {
+      const result = await request(url(DRIVE + 'files', {
+        q: "trashed = false and mimeType = '" + SPREADSHEET + "'",
+        fields: 'files(id,name,isAppAuthorized)', orderBy: 'modifiedTime desc', pageSize: 50,
+        supportsAllDrives: 'true', includeItemsFromAllDrives: 'true'
+      }));
+      return (result.files || []).filter(file => file.isAppAuthorized && file.id && file.name);
+    }
     function account() {
       return request(url(DRIVE + 'about', { fields: 'user(displayName,emailAddress)' })).then(data => data.user);
     }
@@ -186,15 +201,16 @@
     }
 
     function chooseFile() {
-      if (!configured) return Promise.reject(new GoogleError('Manca la configurazione di Google Picker.'));
+      if (!pickerConfigured) return Promise.reject(new GoogleError('Manca la configurazione di Google Picker.'));
       if (!valid()) return Promise.reject(new GoogleError(errorMessage(401), 401));
       if (!pickerReady) pickerReady = script('https://apis.google.com/js/api.js').then(() => new Promise((resolve, reject) => {
         env.gapi.load('picker', { callback: resolve, onerror: reject, timeout: 10000, ontimeout: reject });
       })).catch(() => { pickerReady = null; throw new GoogleError('Caricamento del selettore Google non riuscito. Riprova.'); });
-      return pickerReady.then(() => new Promise(resolve => {
+      return pickerReady.then(() => new Promise((resolve, reject) => {
         const p = env.google.picker;
-        const view = new p.DocsView(p.ViewId.SPREADSHEETS).setMimeTypes('application/vnd.google-apps.spreadsheet');
-        new p.PickerBuilder().addView(view).setAppId(config.projectNumber).setDeveloperKey(config.pickerKey)
+        const view = new p.DocsView(p.ViewId.SPREADSHEETS).setMimeTypes(SPREADSHEET);
+        if (p.DocsViewMode?.LIST) view.setMode(p.DocsViewMode.LIST);
+        const picker = new p.PickerBuilder().addView(view).setAppId(config.projectNumber).setDeveloperKey(config.pickerKey)
           .setOAuthToken(token.value).setOrigin(env.location.origin).setTitle('Scegli una scheda Google')
           .setCallback(data => {
             if (data[p.Response.ACTION] === p.Action.PICKED) {
@@ -202,15 +218,20 @@
               resolve(doc && { id: doc[p.Document.ID], name: doc[p.Document.NAME] });
             }
             if (data[p.Response.ACTION] === p.Action.CANCEL) resolve(null);
-          }).build().setVisible(true);
+            if (p.Action.ERROR && data[p.Response.ACTION] === p.Action.ERROR) {
+              picker.setVisible(false);
+              reject(new GoogleError('Google non è riuscito ad aprire il selettore dei fogli.'));
+            }
+          }).build();
+        picker.setVisible(true);
       }));
     }
     function clearAuth() {
       token = null;
       try { session.removeItem(TOKEN); } catch {}
     }
-    return { configured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
-      metadata, driveMeta, account, grid, values, write, chooseFile, exportXlsx };
+    return { configured, pickerConfigured, valid, callback, signIn, warmGis, popupSignIn, clearAuth,
+      metadata, driveMeta, listSheets, account, grid, values, write, chooseFile, exportXlsx };
   }
 
   return { makeClient, GoogleError, authorizationUrl, redirectUri, SCOPE };

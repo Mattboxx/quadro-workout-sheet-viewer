@@ -89,6 +89,7 @@
   window.QuadroGoogle = {
     supported: supports, valid: () => supports && client.valid(),
     authorize: () => client.signIn('fogli'), choose: () => client.chooseFile(),
+    pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
     loadFile, checkCell, read, write
   };
 })();
