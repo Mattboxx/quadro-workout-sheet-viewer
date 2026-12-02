@@ -17,6 +17,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; color: var(--ink); }
+html, body, .grid, .panel, .tabs, .sheet-list, button, a { touch-action: manipulation; }
+body { --floating-clearance: 120px; }
+body:has(#go-home:not([hidden])):has(#link-back:not([hidden])) { --floating-clearance: 174px; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .46; cursor: default; }
@@ -70,17 +73,17 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 #menu.opening circle { animation: menu-dot 130ms ease-in-out both; }
 #menu.opening circle:nth-child(2) { animation-delay: 18ms; }
 #menu.opening circle:nth-child(3) { animation-delay: 36ms; }
-#link-back:not([hidden]) { animation: back-in var(--motion) both; }
-.status { position: fixed; z-index: 6; left: max(.65rem, env(safe-area-inset-left)); bottom: max(.75rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 120px); margin: 0; border: 1px solid #cfe3d2; background: #f4fbf5; padding: .49rem .63rem; border-radius: 8px; color: #284a37; font-size: .84rem; box-shadow: 0 2px 8px #152b1d18; pointer-events: none; }
+#link-back:not([hidden]), #go-home:not([hidden]) { animation: back-in var(--motion) both; }
+.status { position: fixed; z-index: 6; left: max(.65rem, env(safe-area-inset-left)); bottom: max(.75rem, env(safe-area-inset-bottom)); max-width: calc(100vw - var(--floating-clearance)); margin: 0; border: 1px solid #cfe3d2; background: #f4fbf5; padding: .49rem .63rem; border-radius: 8px; color: #284a37; font-size: .84rem; box-shadow: 0 2px 8px #152b1d18; pointer-events: none; }
 .status.bad { background: #fff1ee; border-color: #efc7c0; color: #8d2923; }
-.quick-timer { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin: 0 .35rem .22rem; padding: 0 .55rem; background: #eef6f0; border: 1px solid #bdd6c5; border-radius: 9px; color: var(--accent-hover); font-size: .83rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.quick-timer { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin: 0 .35rem .22rem; padding: 0 .55rem; background: #eef6f0; border: 1px solid #bdd6c5; border-radius: 9px; color: var(--accent-hover); font-size: .83rem; font-weight: 720; font-variant-numeric: tabular-nums; text-decoration: none; }
 .quick-timer .ui-icon { width: 1rem; height: 1rem; }
 .quick-timer:active { background: #d9ebdd; }
 .merged .quick-timer { position: sticky; left: calc(var(--index) + .35rem); }
-.rest-timer { position: fixed; z-index: 6; left: max(.65rem, env(safe-area-inset-left)); bottom: max(.65rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 120px); display: flex; align-items: center; gap: .18rem; padding: .23rem; background: #fff; border: 1px solid #aac9b5; border-radius: 14px; color: var(--ink); box-shadow: 0 2px 6px #152b1d22; }
+.rest-timer { position: fixed; z-index: 6; left: max(.65rem, env(safe-area-inset-left)); bottom: max(.65rem, env(safe-area-inset-bottom)); max-width: calc(100vw - var(--floating-clearance)); display: flex; align-items: center; gap: .18rem; padding: .23rem; background: #fff; border: 1px solid #aac9b5; border-radius: 14px; color: var(--ink); box-shadow: 0 2px 6px #152b1d22; }
 .rest-timer > div { min-width: 0; padding: .15rem .32rem; }
 .rest-timer p { color: var(--muted); font-size: .76rem; font-weight: 650; }
-.rest-timer time { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 770; }
+.rest-timer time { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 770; white-space: nowrap; }
 .rest-timer.finished { background: var(--tint); border-color: var(--accent); }
 .timer-control { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; background: var(--surface); color: var(--accent); border: 0; border-radius: 10px; }
 body:has(.rest-timer:not([hidden])) .status { bottom: calc(max(.65rem, env(safe-area-inset-bottom)) + 58px); }
@@ -146,6 +149,12 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .inline { display: flex; gap: .48rem; align-items: center; }
 .inline input { flex: 1; }
 .help { font-size: .88rem; }
+#iphone-timer-settings { display: grid; gap: .6rem; }
+#iphone-timer-setup { padding: .65rem .7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+#iphone-timer-setup summary { color: var(--link); font-size: .9rem; font-weight: 650; cursor: pointer; }
+#iphone-timer-setup ol { margin: .55rem 0; padding-inline-start: 1.25rem; }
+#iphone-timer-setup li + li { margin-top: .35rem; }
+.shortcut-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .45rem; }
 .notice { display: flex; align-items: flex-start; gap: .55rem; border: 1px solid #cfe0d4; color: var(--accent); background: var(--surface); padding: .65rem .72rem; border-radius: 11px; font-size: .9rem; line-height: 1.38; overflow-wrap: anywhere; }
 .notice.bad { color: #832d26; background: #fff2ef; border-color: #f2c9c2; }
 .panel[aria-busy=true] .notice:not(.bad)::before { content: ""; width: 1rem; height: 1rem; margin-top: .1rem; flex: 0 0 auto; border: 2px solid #b8ccbe; border-top-color: var(--accent); border-radius: 50%; animation: spin 750ms linear infinite; }
@@ -194,7 +203,7 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
   #menu-dialog .view-switch { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel[open], .panel::backdrop, .panel[open] .dialog-icon .ui-icon, .selection-icon, #link-back:not([hidden]), #menu.opening circle,
+  .panel[open], .panel::backdrop, .panel[open] .dialog-icon .ui-icon, .selection-icon, #link-back:not([hidden]), #go-home:not([hidden]), #menu.opening circle,
   .panel[aria-busy=true] .notice:not(.bad)::before { animation: none; }
   .floating-button, .close, .button, .tabs button, .sheet-list button, .source-option, .floating-button .ui-icon, .close .ui-icon,
   .button .ui-icon, .source-option .ui-icon, .hit.select::after, .view-switch, .switch-track::before { transition: none; }

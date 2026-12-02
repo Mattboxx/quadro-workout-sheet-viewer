@@ -53,6 +53,7 @@
     <button id="timer-close" type="button" class="timer-control" aria-label="Chiudi timer" title="Chiudi timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="floating">
+    <button id="go-home" class="floating-button" type="button" aria-label="Vai alla scheda iniziale" title="Vai alla scheda iniziale" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-home"/></svg></button>
     <button id="link-back" class="floating-button" type="button" aria-label="Torna al link precedente" title="Torna al link precedente" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-back"/></svg></button>
     <button id="menu" class="floating-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-expanded="false" aria-label="Menu foglio" title="Menu foglio" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
   </div>
@@ -133,6 +134,26 @@
       <label for="home-sheet">Scheda iniziale</label>
       <select id="home-sheet" aria-describedby="home-hint"></select>
       <p class="muted help" id="home-hint">Si apre al primo accesso della giornata.</p>
+      <div id="iphone-timer-settings" hidden>
+        <label for="timer-mode">Timer delle pause</label>
+        <select id="timer-mode">
+          <option value="quadro">Timer di Quadro</option>
+          <option value="iphone">Timer iPhone</option>
+        </select>
+        <details id="iphone-timer-setup" hidden>
+          <summary>Configura il timer iPhone</summary>
+          <ol class="muted">
+            <li>In <strong>Comandi Rapidi</strong> crea un comando chiamato <strong>Timer Quadro</strong>.</li>
+            <li>Aggiungi <strong>Ottieni numeri dall’input</strong> e seleziona <strong>Input comando rapido</strong>.</li>
+            <li>Aggiungi <strong>Avvia timer</strong>. Usa il numero ottenuto come durata e imposta l’unità su <strong>secondi</strong>.</li>
+          </ol>
+          <div class="shortcut-actions">
+            <a class="button secondary" href="shortcuts://create-shortcut">Crea comando</a>
+            <a class="button secondary" id="iphone-timer-test">Prova 5 secondi</a>
+          </div>
+          <p class="muted help">Quando la prova funziona, torna qui e tocca <strong>Applica</strong>.</p>
+        </details>
+      </div>
       <label for="mode">Campi modificabili</label>
       <select id="mode">
         <option value="auto">Rileva i campi compilabili</option>

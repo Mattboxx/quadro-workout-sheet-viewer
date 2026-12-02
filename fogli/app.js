@@ -284,6 +284,8 @@
     const seconds = timer.durationIn(cell.formatted ?? valueOf(cell));
     if (!seconds) return null;
     const duration = timer.format(seconds);
+    const url = timer.mode() === 'iphone' ? timer.shortcutURL(seconds) : null;
+    if (url) return node('a', { class:'quick-timer', href:url, 'aria-label':'Avvia timer iPhone da ' + duration },icon('timer'),duration);
     return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
       click:() => timer.start(seconds) }, icon('timer'), duration);
   }
@@ -461,6 +463,8 @@
     $('file-info').textContent = type + ' · ' + count + (count === 1 ? ' foglio' : ' fogli');
     $('menu').hidden = false;
     $('sheet-name').textContent = active.name;
+    const home = homeName(source);
+    $('go-home').hidden = home === active.name || !book.sheets.some(tab => !tab.hidden && tab.name === home);
     $('grid-coordinates').setAttribute('aria-checked', String(showCoordinates));
     $('content').classList.toggle('no-coordinates', !showCoordinates);
     $('link-back').hidden = !linkHistory.length;
@@ -887,6 +891,7 @@
     status('Google scollegato. Puoi continuare a leggere l’ultima copia.');
   });
   $('link-back').addEventListener('click', backToLink);
+  $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
   $('choose').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', () => {
     const file = $('file').files[0];
@@ -959,6 +964,13 @@
     $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
       ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
     $('home-sheet').value = visible.some(sheet => sheet.name === homeName(source)) ? homeName(source) : '';
+    $('iphone-timer-settings').hidden = !timer?.isIPhone;
+    if (timer?.isIPhone) {
+      $('timer-mode').value = timer.mode();
+      $('iphone-timer-test').href = timer.shortcutURL(5);
+      $('iphone-timer-setup').hidden = timer.mode() !== 'iphone';
+      $('iphone-timer-setup').open = false;
+    }
     $('mode').value = rule.mode;
     const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
     $('color').replaceChildren(...available.map(([color,count]) => node('option', { value: color }, color.toUpperCase() + ' · ' + count + ' celle')),
@@ -969,6 +981,11 @@
     toggleDialog('settings-dialog');
   });
   $('mode').addEventListener('change', () => { $('color-settings').hidden = $('mode').value !== 'color'; });
+  $('timer-mode').addEventListener('change', () => {
+    const enabled = $('timer-mode').value === 'iphone';
+    $('iphone-timer-setup').hidden = !enabled;
+    $('iphone-timer-setup').open = enabled;
+  });
   $('color').addEventListener('change', () => { if ($('color').value !== 'custom') $('custom-color').value = $('color').value; });
   $('custom-color').addEventListener('input', () => { $('color').value = 'custom'; });
   $('settings-form').addEventListener('submit', event => {
@@ -979,6 +996,9 @@
         if (name) localStorage.setItem(homeKey(source),JSON.stringify({name,day:localDay(),last:active.name}));
         else localStorage.removeItem(homeKey(source));
       } catch { status('Il browser non ha conservato la scheda iniziale.', true); }
+    }
+    if (timer?.isIPhone && $('timer-mode').value !== timer.mode() && !timer.setMode($('timer-mode').value)) {
+      status('Il browser non ha conservato la preferenza del timer.',true);
     }
     rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
     $('settings-dialog').close(); reflowGrid(); persist();

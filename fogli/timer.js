@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const key = 'quadro:timer';
+  const modeKey = 'quadro:timer:mode';
+  const isIPhone = /\biPhone\b/i.test(navigator.userAgent);
   const maxSeconds = 6 * 60 * 60;
   const panel = document.getElementById('rest-timer');
   const stateLabel = document.getElementById('timer-state');
@@ -8,6 +10,17 @@
   const toggle = document.getElementById('timer-toggle');
   const toggleIcon = toggle.querySelector('use');
   let state, timeout, audio;
+  let mode = 'quadro';
+  try { if (isIPhone && localStorage.getItem(modeKey) === 'iphone') mode = 'iphone'; } catch {}
+
+  function shortcutURL(seconds) {
+    if (!isIPhone || !Number.isInteger(seconds) || seconds < 1 || seconds > maxSeconds) return null;
+    return 'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=' + seconds;
+  }
+  function setMode(value) {
+    mode = isIPhone && value === 'iphone' ? 'iphone' : 'quadro';
+    try { localStorage.setItem(modeKey,mode); return true; } catch { return false; }
+  }
 
   function durationIn(value) {
     if (typeof value !== 'string') return 0;
@@ -87,5 +100,5 @@
     if (saved && Number.isFinite(saved.endsAt) && Number.isFinite(saved.remaining)) state = saved;
   } catch {}
   update();
-  window.QuadroTimer = { durationIn, format, start };
+  window.QuadroTimer = { durationIn, format, start, isIPhone, mode:() => mode, setMode, shortcutURL };
 })();

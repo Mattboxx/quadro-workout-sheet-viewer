@@ -7,7 +7,8 @@ import { performance } from 'node:perf_hooks';
 const pw = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE) : 'playwright');
 const browser = await pw.webkit.launch();
 const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/fogli/';
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
+const context = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true, acceptDownloads:true,
+  userAgent:'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' });
 const page = await context.newPage();
 const fixtureScript = fileURLToPath(new URL('./quadro-fixture.js',import.meta.url));
 await context.addInitScript({ path:fixtureScript });
@@ -45,6 +46,45 @@ async function setHome(tab, name) {
   await tab.getByLabel('Scheda iniziale',{exact:true}).selectOption(name);
   await tab.getByRole('button',{name:'Applica',exact:true}).click();
   await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
+}
+async function iPhoneTimerTest() {
+  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
+  try {
+    await ctx.addInitScript({path:fixtureScript});
+    const phone = await ctx.newPage();
+    phone.setDefaultTimeout(12000);
+    await phone.goto(origin);
+    await menuAction(phone,'Apri foglio');
+    const fixture = await phone.evaluate(() => Array.from(window.QuadroDemo()));
+    await phone.locator('#file').setInputFiles({name:'iPhone.xlsx',
+      mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture)});
+    await phone.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).waitFor();
+    await menuAction(phone,'Impostazioni');
+    await phone.getByLabel('Timer delle pause').selectOption('iphone');
+    await checkDialog(phone,'Impostazioni','timer-iphone');
+    const testLink = phone.getByRole('link',{name:'Prova 5 secondi',exact:true});
+    assert.equal(await testLink.getAttribute('href'),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=5');
+    assert.equal(await phone.getByRole('link',{name:'Crea comando',exact:true}).getAttribute('href'),'shortcuts://create-shortcut');
+    await phone.getByRole('button',{name:'Applica',exact:true}).click();
+    const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
+    await link.waitFor();
+    await phone.evaluate(() => document.addEventListener('click', event => {
+      const anchor = event.target.closest('a.quick-timer');
+      if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
+    }));
+    await link.tap();
+    assert.equal(await phone.evaluate(() => window.timerLaunch),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=4');
+    assert.equal(await phone.locator('#rest-timer').isVisible(),false);
+    assert.equal(await phone.evaluate(() => new URL(window.QuadroTimer.shortcutURL(210)).searchParams.get('text')),'210');
+    await phone.reload();
+    await link.waitFor();
+    await menuAction(phone,'Impostazioni');
+    await phone.getByLabel('Timer delle pause').selectOption('quadro');
+    await phone.getByRole('button',{name:'Applica',exact:true}).click();
+    await phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).waitFor();
+    return true;
+  } finally { await ctx.close(); }
 }
 
 async function connectedGoogleTest() {
@@ -268,6 +308,11 @@ try {
   await page.getByRole('heading', { name: 'Allenamento A' }).waitFor();
   const demoTime = performance.now() - ready;
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const touchActions = await page.evaluate(() => [document.documentElement, document.getElementById('content'),
+    document.getElementById('menu')].map(el => getComputedStyle(el).touchAction));
+  assert.ok(touchActions.every(action => action === 'manipulation' || action.includes('pinch-zoom')));
+  const viewportOptions = await page.locator('meta[name=viewport]').getAttribute('content');
+  assert.doesNotMatch(viewportOptions,/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(?:\D|$)/i);
   assert.deepEqual(await page.locator('#content').evaluate(grid => {
     const r = grid.getBoundingClientRect();
     return [r.x, r.y, r.width, r.height];
@@ -354,6 +399,12 @@ try {
   await setHome(page,'Riepilogo');
   await page.getByRole('button', { name: 'Torna al link precedente',exact: true }).click();
   await page.getByRole('heading', { name: 'Allenamento A',exact: true }).waitFor();
+  const homeButton = page.getByRole('button',{name:'Vai alla scheda iniziale',exact:true});
+  await homeButton.tap();
+  await page.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
+  assert.equal(await homeButton.isVisible(),false);
+  await showMenu(page);
+  await page.getByRole('navigation',{name:'Fogli della cartella'}).getByRole('button',{name:'Allenamento A',exact:true}).click();
   await page.reload();
   await page.getByRole('heading',{ name:'Allenamento A',exact:true }).waitFor();
   await page.clock.setFixedTime(new Date(2026,11,3,7));
@@ -375,6 +426,7 @@ try {
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
   await menuAction(page, 'Impostazioni');
   await checkDialog(page,'Impostazioni','impostazioni-mobile');
+  assert.equal(await page.getByLabel('Timer delle pause').isVisible(),false,'Su Android resta il timer in Quadro');
   await page.locator('#mode').selectOption('read');
   await page.getByRole('button', { name: 'Applica' }).click();
   assert.equal(await page.getByRole('button', { name: /^Modifica / }).count(), 0);
@@ -474,6 +526,7 @@ try {
   } finally { await entry.context().close(); }
   const live = process.env.QUADRO_LIVE_TEST === '1' ? await connectedGoogleTest() : null;
   const callback = live ? await callbackTest() : null;
+  const iPhoneTimer = await iPhoneTimerTest();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   const cachedSheet = await page.locator('#sheet-name').textContent();
   await context.setOffline(true);
@@ -481,7 +534,7 @@ try {
   await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
-    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, offline:true, viewport: '390x844', engine: 'WebKit' }));
+    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, offline:true, viewport: '390x844', engine: 'WebKit' }));
 } finally {
   await context.close();
   await browser.close();
