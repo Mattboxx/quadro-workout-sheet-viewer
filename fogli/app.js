@@ -26,6 +26,16 @@
     }
     el.append(...content.flat().filter(x => x != null)); return el;
   }
+  function icon(name, classes = '') {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(namespace, 'svg');
+    const use = document.createElementNS(namespace, 'use');
+    svg.setAttribute('class', ('ui-icon ' + classes).trim());
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + name);
+    svg.append(use);
+    return svg;
+  }
   const currentValue = (sheet, name) => {
     const values = source.kind === 'google' ? remote.get(sheet) : changes.get(sheet);
     return values?.get(name);
@@ -37,7 +47,12 @@
   const changeCount = () => [...changes.values()].reduce((sum, group) => sum + group.size, 0);
   function toggleDialog(id) {
     const dialog = $(id);
-    if (!dialog.open) dialog.showModal();
+    if (dialog.open) return;
+    dialog.showModal();
+    if (id === 'menu-dialog') $('menu').setAttribute('aria-expanded', 'true');
+  }
+  function dismiss(dialog) {
+    if (dialog.getAttribute('aria-busy') !== 'true') dialog.close();
   }
   function message(el, text, bad = false) {
     el.hidden = !text;
@@ -68,7 +83,7 @@
     });
   }
   async function persist() {
-    if (!source) return;
+    if (!source) return false;
     const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, appearance, changedCopy };
     try {
       const db = await database();
@@ -78,7 +93,11 @@
         tx.oncomplete = resolve;
         tx.onerror = tx.onabort = () => reject(tx.error);
       });
-    } catch { status('Il browser non può conservare la copia. Scaricala prima di chiudere.', true); }
+      return true;
+    } catch {
+      status('Il browser non può conservare la copia. Scaricala prima di chiudere.', true);
+      return false;
+    }
   }
   function load(bytes, meta, saved) {
     const next = W.open(bytes, { sourceId:meta.id, gids:meta.gids });
@@ -342,12 +361,12 @@
     $('rule-name').textContent = modeNames[rule.mode];
     $('link-back').hidden = !linkHistory.length;
     $('google-refresh').hidden = source.kind !== 'google';
-    $('google-refresh').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
+    $('google-refresh-label').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
     $('google-disconnect').hidden = source.kind !== 'google' || !google?.valid();
-    $('rules').style.setProperty('--swatch', rule.mode === 'color' && rule.color ? rule.color : '');
     $('tabs').replaceChildren(...book.sheets.filter(s => !s.hidden).map(s =>
       node('button', { type: 'button', 'aria-current': s.name === active.name ? 'page' : null,
-        click: () => { $('menu-dialog').close(); switchSheet(s.name); } }, s.name)));
+        click: () => { $('menu-dialog').close(); if (s.name !== active.name) switchSheet(s.name); } },
+      node('span', null, s.name), s.name === active.name ? icon('check', 'selection-icon') : null)));
     rows = availableRows();
     columns = visibleCols(lastRelevantCol());
     const width = $('content').clientWidth, small = width <= 610;
@@ -413,14 +432,19 @@
       }
     }
   }
+  function setEditBusy(busy) {
+    saving = busy;
+    const dialog = $('edit-dialog');
+    if (busy) dialog.setAttribute('aria-busy','true');
+    else dialog.removeAttribute('aria-busy');
+    dialog.querySelectorAll('button, input, select').forEach(el => { el.disabled = busy; });
+  }
   async function saveCell(value) {
     if (!edited || !mutable(edited) || saving) return;
     const target = edited.name;
     if (source.kind === 'google') {
       const field = edited;
-      saving = true; reading = null;
-      $('edit-dialog').setAttribute('aria-busy', 'true');
-      $('edit-dialog').querySelectorAll('button, input, select').forEach(el => { el.disabled = true; });
+      setEditBusy(true); reading = null;
       message($('edit-error'), 'Salvataggio in Google Fogli…');
       try {
         const ack = await google.write(source, active.name, field, value, editExpected, rule);
@@ -447,11 +471,9 @@
         }
         message($('edit-error'), error.message, true);
       } finally {
-        saving = false;
-        $('edit-dialog').removeAttribute('aria-busy');
-        $('edit-dialog').querySelectorAll('button, input, select').forEach(el => { el.disabled = false; });
+        setEditBusy(false);
         const selected = edited || field;
-        $('clear').disabled = valueOf(selected) === '' || (selected.rule?.strict && !selected.rule.ignoreBlank);
+        $('clear').hidden = valueOf(selected) === '' || (selected.rule?.strict && !selected.rule.ignoreBlank);
       }
       if (!edited) refreshVisible();
       return;
@@ -461,11 +483,14 @@
     if (Object.is(edited.value, value)) bucket.delete(edited.name);
     else bucket.set(edited.name, value);
     changedCopy = changeCount() > 0;
+    setEditBusy(true);
+    message($('edit-error'), 'Salvataggio della copia…');
+    const stored = await persist();
+    setEditBusy(false);
     $('edit-dialog').close(); edited = null;
     redrawAtScroll();
     $('content').querySelector('[data-cell="' + target + '"] button')?.focus({ preventScroll: true });
-    status(changedCopy ? changeCount() + (changeCount() === 1 ? ' modifica nella copia.' : ' modifiche nella copia.') + ' I risultati delle formule si aggiornano ricalcolando il file in Excel.' : '');
-    persist();
+    if (stored) status(changedCopy ? changeCount() + (changeCount() === 1 ? ' modifica nella copia.' : ' modifiche nella copia.') + ' I risultati delle formule si aggiornano ricalcolando il file in Excel.' : '');
   }
   function edit(cell) {
     if (!mutable(cell)) return;
@@ -474,22 +499,26 @@
     $('edit-title').textContent = cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
     const current = valueOf(cell), picks = options(cell);
     editExpected = current;
-    $('edit-label').textContent = locationHint(cell);
+    const context = locationHint(cell);
+    $('edit-label').textContent = context;
+    $('edit-context').textContent = context;
+    $('edit-context').hidden = true;
     const hint = $('edit-hint');
     let input;
     message($('edit-error'), '');
-    $('clear').disabled = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
-    $('clear').hidden = false;
+    $('clear').hidden = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
     $('edit-label').hidden = false;
     $('edit-form').querySelector('[type=submit]').hidden = false;
     if (picks.length && picks.length <= 8) {
-      input = node('div', { id: 'edit-value', class: 'pick-list', 'aria-label': 'Valori disponibili' }, picks.map(pick =>
-        node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(current) === pick, click: () => saveCell(optionValue(cell, pick)) }, pick)));
-      message(hint, cell.rule.message || 'Tocca una voce per salvarla.');
+      input = node('div', { id: 'edit-value', class: 'pick-list', role:'group', 'aria-label':'Valori disponibili', 'aria-describedby':'edit-context edit-hint' }, picks.map(pick =>
+        node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(current) === pick, click: () => saveCell(optionValue(cell, pick)) },
+          node('span', null, pick), String(current) === pick ? icon('check', 'selection-icon') : null)));
+      message(hint, ['Tocca una voce per salvarla.', cell.rule.message].filter(Boolean).join(' '));
       $('edit-label').hidden = true;
+      $('edit-context').hidden = context === 'Cella ' + cell.name;
       $('edit-form').querySelector('[type=submit]').hidden = true;
     } else if (picks.length) {
-      input = node('select', { id: 'edit-value', required: true }, node('option', { value: '' }, 'Scegli'),
+      input = node('select', { id: 'edit-value', required:true, 'aria-describedby':'edit-hint edit-error' }, node('option', { value: '' }, 'Scegli'),
         picks.map(pick => node('option', { value: pick }, pick)));
       input.value = String(current);
       message(hint, cell.rule.message || '');
@@ -497,7 +526,7 @@
       const isDate = cell.rule?.type === 'date' || cell.style.date;
       const number = typeof current === 'number' || ['whole', 'decimal'].includes(cell.rule?.type);
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: !isDate && number ? 'decimal' : null,
-        autocomplete: 'off', enterkeyhint: 'done' });
+        autocomplete: 'off', enterkeyhint: 'done', 'aria-describedby':'edit-hint edit-error' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
       else if (isDate && datePattern.test(current)) input.value = current;
       else if (!isDate) input.value = typeof current === 'number' ? String(current).replace('.', ',') : String(current ?? '');
@@ -589,7 +618,7 @@
     original.replaceChildren();
     if (source?.url) original.append(node('a', {
       class: 'button secondary', href: source.url, target: '_blank', rel: 'noopener noreferrer'
-    }, 'Apri originale'));
+    }, icon('link'), 'Apri originale'));
     toggleDialog('open-dialog');
   }
   function showGoogleHelp() {
@@ -749,8 +778,19 @@
     });
   });
   $('download').addEventListener('click', () => { $('menu-dialog').close(); exportCopy(); });
-  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
-  $('edit-dialog').addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dismiss(button.closest('dialog'))));
+  document.querySelectorAll('dialog').forEach(dialog => {
+    const outside = event => {
+      if (event.target !== dialog) return false;
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
+    dialog.addEventListener('click', event => { if (pressedOutside && outside(event)) dismiss(dialog); pressedOutside = false; });
+    dialog.addEventListener('cancel', event => { if (dialog.getAttribute('aria-busy') === 'true') event.preventDefault(); });
+  });
+  $('menu-dialog').addEventListener('close', () => $('menu').setAttribute('aria-expanded', 'false'));
   $('content').addEventListener('scroll', () => {
     if (frame) return;
     frame = requestAnimationFrame(() => { frame = 0; paint(); });

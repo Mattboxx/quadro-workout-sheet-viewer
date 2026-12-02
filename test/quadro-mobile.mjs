@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 
@@ -15,6 +16,21 @@ page.on('pageerror', err => errors.push(err.message));
 page.setDefaultTimeout(12000);
 const ready = performance.now();
 const showMenu = tab => tab.getByRole('button', { name:'Menu foglio', exact:true }).click();
+const dialogShots = process.env.QUADRO_DIALOG_SHOTS;
+if (dialogShots) await mkdir(dialogShots, { recursive:true });
+async function checkDialog(tab, name, shot) {
+  const dialog = tab.getByRole('dialog', { name, exact:true });
+  const sizes = await dialog.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(anim => anim.finished.catch(() => {})));
+    const r = el.getBoundingClientRect();
+    return { top:r.top, bottom:r.bottom, width:r.width, screenHeight:innerHeight, screenWidth:innerWidth, scroll:el.scrollWidth,
+      animation:getComputedStyle(el).animationName, iconAnimation:getComputedStyle(el.querySelector('.dialog-icon .ui-icon')).animationName };
+  });
+  assert.ok(sizes.top >= -.5 && sizes.bottom <= sizes.screenHeight + .5);
+  assert.ok(sizes.width <= sizes.screenWidth && sizes.scroll <= sizes.width, 'Il pannello deve rientrare senza scorrimento orizzontale');
+  if (dialogShots && shot) await tab.screenshot({path:join(dialogShots, shot + '.png')});
+  return sizes;
+}
 async function menuAction(tab, name) {
   if (name === 'Apri foglio' && await tab.locator('#empty-open').isVisible()) {
     await tab.locator('#empty-open').click();
@@ -220,6 +236,10 @@ try {
   await page.locator('#empty-open').waitFor();
   assert.equal(await page.locator('#content table').count(),0);
   await menuAction(page,'Apri foglio');
+  const openPanel = await checkDialog(page,'Apri il tuo foglio','apri-mobile');
+  assert.equal(openPanel.animation,'sheet-in');
+  assert.equal(openPanel.iconAnimation,'icon-in');
+  assert.equal(Math.round(openPanel.bottom),844);
   const fixture = await page.evaluate(() => Array.from(window.QuadroDemo()));
   await page.locator('#file').setInputFiles({ name:'Collaudo.xlsx',
     mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture) });
@@ -233,20 +253,42 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Apri foglio', exact:true }).isVisible(), false);
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   if (process.env.QUADRO_SCREEN) await page.screenshot({ path: process.env.QUADRO_SCREEN, fullPage: true });
+  await showMenu(page);
+  await checkDialog(page,'Fogli','menu-mobile');
+  await page.getByRole('navigation').locator('[aria-current=page] svg').waitFor();
+  assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'true');
+  await page.mouse.click(10,10);
+  await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
+  await page.waitForFunction(() => document.getElementById('menu').getAttribute('aria-expanded') === 'false');
+  await page.setViewportSize({ width:844,height:390 });
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  await showMenu(page);
+  const landscapePanel = await checkDialog(page,'Fogli','menu-orizzontale');
+  assert.equal(landscapePanel.animation,'none');
+  assert.equal(landscapePanel.iconAnimation,'none');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
+  await page.emulateMedia({ reducedMotion:'no-preference' });
+  await page.setViewportSize({ width:390,height:844 });
   assert.equal(await page.locator('[data-cell=B7] button').count(), 0, 'Una formula gialla resta protetta');
   assert.equal(await page.locator('[data-cell=B3] button').count(), 0, 'Una cella grigia resta protetta');
   const clickAt = performance.now();
   await page.getByRole('button', { name: 'Modifica F5' }).click();
+  await checkDialog(page,'Scegli un valore','selettore-mobile');
+  assert.equal(await page.getByRole('button',{ name:'Svuota',exact:true }).isVisible(),false);
   await page.getByRole('button', { name: 'Parziale', exact: true }).click();
+  await page.locator('#edit-dialog').waitFor({ state:'hidden' });
   const pickerTime = performance.now() - clickAt;
   assert.equal(await page.locator('[data-cell=F5]').innerText(), 'Parziale');
 
   await page.getByRole('button', { name: /^Modifica C3/ }).click();
+  await checkDialog(page,'Modifica valore','modifica-mobile');
   await page.locator('#edit-value').fill('900');
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await page.getByText('Il valore è fuori dai limiti del foglio.').waitFor();
   await page.locator('#edit-value').fill('65,5');
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await page.locator('#edit-dialog').waitFor({ state:'hidden' });
   assert.equal(await page.locator('[data-cell=C3]').innerText(), '65,5');
 
   const save = page.waitForEvent('download');
@@ -269,6 +311,7 @@ try {
   await page.locator('.grid').getByText('Panca piana').waitFor();
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
   await menuAction(page, 'Campi modificabili');
+  await checkDialog(page,'Celle modificabili','impostazioni-mobile');
   await page.locator('#mode').selectOption('read');
   await page.getByRole('button', { name: 'Applica' }).click();
   assert.equal(await page.getByRole('button', { name: /^Modifica / }).count(), 0);
@@ -282,9 +325,17 @@ try {
     const importMs = Math.round(performance.now()-at);
     await page.getByRole('button', { name: /Vai a INIZIA QUI/ }).click();
     await page.getByRole('heading', { name: 'INIZIA QUI', exact: true }).waitFor();
+    await page.setViewportSize({ width:320,height:680 });
     await showMenu(page);
+    await checkDialog(page,'Fogli','menu-scheda-320');
     await page.getByRole('navigation', { name: 'Fogli della cartella' }).getByRole('button', { name: 'Spinta', exact: true }).click();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
+    await page.setViewportSize({ width:1280,height:800 });
+    await showMenu(page);
+    const desktopPanel = await checkDialog(page,'Fogli','menu-desktop');
+    assert.ok(desktopPanel.width < desktopPanel.screenWidth / 2);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width:390,height:844 });
     const before = await page.locator('#content').evaluate(el => el.scrollHeight);
     await page.locator('#content').evaluate(el => { el.scrollTop = el.scrollHeight * .65; });
     await page.waitForFunction(() => Number(document.querySelector('tr[data-row]')?.dataset.row) > 500);
@@ -301,6 +352,7 @@ try {
     const input = page.locator('[data-cell=D34] button');
     await input.click();
     await page.getByRole('button', { name: 'In Spinta', exact: true }).click();
+    await page.locator('#edit-dialog').waitFor({ state:'hidden' });
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     await page.reload();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
