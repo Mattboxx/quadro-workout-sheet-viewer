@@ -1,16 +1,15 @@
 {
-  "name": "Scheda palestra",
-  "short_name": "Scheda",
-  "description": "Scheda di allenamento che calcola i kg di ogni seduta sul telefono.",
+  "name": "Quadro",
+  "short_name": "Quadro",
+  "description": "Lettore a schermo intero di cartelle Excel e Google Fogli.",
   "lang": "it",
-  "start_url": "./#oggi",
+  "id": "./",
+  "start_url": "./fogli/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f7",
-  "theme_color": "#19354c",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "fogli/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

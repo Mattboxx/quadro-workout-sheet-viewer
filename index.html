@@ -1,48 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#19354c">
-<meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Scheda">
-<title>Scheda palestra</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="app.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quadro</title>
+  <script defer src="config.js"></script>
+  <script defer src="google.js"></script>
+  <script defer src="apri-quadro.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <button class="iconbtn" id="back" hidden aria-label="Indietro">‹</button>
-    <h1 id="ttl">Scheda palestra</h1>
-    <button class="iconbtn" id="menuBtn" aria-label="Menu" aria-haspopup="true">☰</button>
-  </div>
-  <div class="sync-state" id="syncState">
-    <span id="syncMessage" role="status" aria-live="polite">Foglio non collegato</span>
-    <button type="button" class="btn ghost small" id="syncDiff" hidden>Differenze</button>
-    <button type="button" class="btn ghost small" id="syncRetry" hidden>Riprova</button>
-  </div>
-</header>
-<nav class="menu" id="menu" hidden></nav>
-<main class="wrap" id="view"></main>
-<div class="timerbar" id="timer" hidden>
-  <div class="in">
-    <span class="tl">Recupero</span>
-    <span class="t" id="tval">0:00</span>
-    <button class="iconbtn" id="tplus">+30 s</button>
-    <button class="iconbtn" id="tstop">Chiudi</button>
-  </div>
-</div>
-<div class="toast" id="toast" role="status" hidden></div>
-<script src="engine.js"></script>
-<script src="config.js"></script>
-<script src="google.js"></script>
-<script src="imprint.js"></script>
-<script src="sync.js"></script>
-<script src="app.js"></script>
+  <noscript><a href="fogli/">Apri Quadro</a></noscript>
 </body>
 </html>

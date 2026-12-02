@@ -12,6 +12,11 @@ const errors = [];
 page.on('pageerror', err => errors.push(err.message));
 page.setDefaultTimeout(12000);
 const ready = performance.now();
+const showMenu = tab => tab.getByRole('button', { name:'Menu foglio', exact:true }).click();
+async function menuAction(tab, name) {
+  await showMenu(tab);
+  await tab.getByRole('dialog', { name:'Fogli', exact:true }).getByRole('button', { name, exact:true }).click();
+}
 
 async function connectedGoogleTest() {
   const ctx = await browser.newContext({ viewport: { width:390, height:844 }, isMobile: true });
@@ -66,9 +71,9 @@ async function connectedGoogleTest() {
     const live = await ctx.newPage();
     live.setDefaultTimeout(12000);
     await live.goto(origin);
-    await live.getByRole('button', { name:'Apri foglio' }).click();
+    await menuAction(live, 'Apri foglio');
     await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
-    await live.getByText('Copia Google collegata', { exact:true }).waitFor();
+    await live.waitForFunction(() => document.getElementById('file-name').textContent === 'Copia Google collegata');
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
     await live.locator('#edit-value').fill('64,5');
     await live.getByRole('button', { name:'Salva', exact:true }).click();
@@ -114,6 +119,12 @@ try {
   await page.getByRole('heading', { name: 'Allenamento A' }).waitFor();
   const demoTime = performance.now() - ready;
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(await page.locator('#content').evaluate(grid => {
+    const r = grid.getBoundingClientRect();
+    return [r.x, r.y, r.width, r.height];
+  }), [0,0,390,844]);
+  assert.equal(await page.getByRole('button', { name: 'Apri foglio', exact:true }).isVisible(), false);
+  assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   if (process.env.QUADRO_SCREEN) await page.screenshot({ path: process.env.QUADRO_SCREEN, fullPage: true });
   assert.equal(await page.locator('[data-cell=B7] button').count(), 0, 'Una formula gialla resta protetta');
   assert.equal(await page.locator('[data-cell=B3] button').count(), 0, 'Una cella grigia resta protetta');
@@ -132,7 +143,7 @@ try {
   assert.equal(await page.locator('[data-cell=C3]').innerText(), '65,5');
 
   const save = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Scarica copia' }).click();
+  await menuAction(page, 'Scarica copia');
   const download = await save;
   const bytes = [...await readFile(await download.path())];
   const observed = await page.evaluate(bytes => {
@@ -146,27 +157,40 @@ try {
   await page.getByRole('heading', { name: 'Riepilogo', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Torna al link precedente',exact: true }).click();
   await page.getByRole('heading', { name: 'Allenamento A',exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Solo campi',exact: true }).click();
+  assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
+  await menuAction(page, 'Solo campi');
   assert.equal(await page.locator('[data-cell=B3]').count(), 0, 'La griglia semplificata nasconde le colonne senza azioni');
   await page.locator('.grid').getByText('Panca piana').waitFor();
   await page.getByRole('button', { name: 'Apri il riepilogo' }).waitFor();
-  await page.getByRole('button', { name: 'Celle gialle' }).click();
+  await menuAction(page, 'Celle gialle');
   await page.locator('#mode').selectOption('read');
   await page.getByRole('button', { name: 'Applica' }).click();
   assert.equal(await page.getByRole('button', { name: /^Modifica / }).count(), 0);
 
   let real;
   if (process.env.QUADRO_XLSX) {
-    await page.getByRole('button', { name: 'Apri foglio' }).click();
+    await menuAction(page, 'Apri foglio');
     const at = performance.now();
     await page.locator('#file').setInputFiles(process.env.QUADRO_XLSX);
     await page.getByRole('heading', { name: 'GUIDA', exact: true }).waitFor();
     const importMs = Math.round(performance.now()-at);
     await page.getByRole('button', { name: /Vai a INIZIA QUI/ }).click();
     await page.getByRole('heading', { name: 'INIZIA QUI', exact: true }).waitFor();
+    await showMenu(page);
     await page.getByRole('navigation', { name: 'Fogli della cartella' }).getByRole('button', { name: 'Spinta', exact: true }).click();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Vai a…' }).click();
+    const before = await page.locator('#content').evaluate(el => el.scrollHeight);
+    await page.locator('#content').evaluate(el => { el.scrollTop = el.scrollHeight * .65; });
+    await page.waitForFunction(() => Number(document.querySelector('tr[data-row]')?.dataset.row) > 500);
+    assert.ok(before > 30000);
+    assert.ok(await page.locator('tr[data-row]').count() < 90);
+    await menuAction(page, 'Vai a…');
+    await page.locator('#address').fill('A1600');
+    await page.getByRole('button', { name: 'Vai', exact: true }).click();
+    await page.locator('tr[data-row="1600"] .target').waitFor();
+    const scrollAfterJump = await page.locator('#content').evaluate(el => el.scrollTop);
+    assert.ok(scrollAfterJump > 30000);
+    await menuAction(page, 'Vai a…');
     await page.locator('#address').fill('D34');
     await page.getByRole('button', { name: 'Vai', exact: true }).click();
     assert.equal(await page.locator('[data-cell=D34]').evaluate(el => el.classList.contains('target')), true);
@@ -176,12 +200,12 @@ try {
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     await page.reload();
     await page.getByRole('heading', { name: 'Spinta', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Vai a…' }).click();
+    await menuAction(page, 'Vai a…');
     await page.locator('#address').fill('D34');
     await page.getByRole('button', { name: 'Vai', exact: true }).click();
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     const saveReal = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Scarica copia' }).click();
+    await menuAction(page, 'Scarica copia');
     const output = await saveReal;
     const actual = await readFile(await output.path());
     const after = await page.evaluate(async data => {
@@ -191,26 +215,39 @@ try {
       return [tab.cells.get('D34').value, tab.cells.get('D34').rule.type, reopened.sheet('GUIDA').cells.get('A4').link.internal.sheet];
     }, 'data:application/octet-stream;base64,' + actual.toString('base64'));
     assert.deepEqual(after, ['In Spinta','list','INIZIA QUI']);
-    real = { importMs, nativeLink: true, validation: true, restored: true, export: true };
+    real = { importMs, nativeLink: true, validation: true, restored: true, export: true, continuousScroll: true, distantLink: true };
   }
   const anonymous = await browser.newPage({ viewport: { width:390, height:844 }, isMobile: true });
   try {
     await anonymous.goto(origin);
-    await anonymous.getByRole('button', { name: 'Apri foglio' }).click();
+    await menuAction(anonymous, 'Apri foglio');
     await anonymous.locator('#url').fill('https://example.com/spreadsheets/d/falso/edit');
     await anonymous.getByRole('button', { name: 'Apri', exact: true }).click();
     await anonymous.getByText('Incolla un link di condivisione Google Fogli da docs.google.com.').waitFor();
     if (process.env.QUADRO_PUBLIC_TEST === '1') {
       await anonymous.locator('#url').fill('https://docs.google.com/spreadsheets/d/1XWJLkAwch5GXAt_7zOFDcg8Wm8Xv29_8PWuuW15qmAE/edit');
       await anonymous.getByRole('button', { name: 'Apri', exact: true }).click();
-      await anonymous.getByText(/Copia dal link/).waitFor({ timeout: 18000 });
+      await anonymous.waitForFunction(() => document.getElementById('file-info').textContent.includes('Copia dal link'), null, { timeout:18000 });
     }
   } finally { await anonymous.context().close(); }
   assert.deepEqual(errors, []);
+  const entry = await browser.newPage();
+  try {
+    await entry.goto(new URL('../', origin).href);
+    await entry.getByRole('button', { name:'Menu foglio',exact:true }).waitFor();
+    assert.equal(entry.url(), new URL(origin).href);
+    assert.equal(await entry.locator('header, aside').count(), 0);
+  } finally { await entry.context().close(); }
   const live = process.env.QUADRO_LIVE_TEST === '1' ? await connectedGoogleTest() : null;
   const callback = live ? await callbackTest() : null;
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const cachedSheet = await page.locator('#sheet-name').textContent();
+  await context.setOffline(true);
+  await page.reload({ waitUntil:'domcontentloaded' });
+  await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
+  await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
-    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, viewport: '390x844', engine: 'WebKit' }));
+    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, offline:true, viewport: '390x844', engine: 'WebKit' }));
 } finally {
   await context.close();
   await browser.close();

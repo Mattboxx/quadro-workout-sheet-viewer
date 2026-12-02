@@ -1,7 +1,8 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
-const CACHE = 'scheda-app-7';
-const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './config.js', './google.js', './imprint.js',
-  './sync.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './programmi/esempio.json'];
+const CACHE = 'scheda-app-8';
+const FILES = ['./', './index.html', './apri-quadro.js', './config.js', './google.js', './manifest.webmanifest',
+  './fogli/', './fogli/index.html', './fogli/app.css', './fogli/app.js', './fogli/workbook.js', './fogli/fflate.js',
+  './fogli/google-live.js', './fogli/demo.js', './fogli/icon.svg'];
 const ALLOWED = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
@@ -14,14 +15,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request, address = new URL(request.url);
   if (request.method !== 'GET' || address.origin !== self.location.origin) return;
-  const home = new URL('./index.html', self.registration.scope).href;
-  const page = request.mode === 'navigate' && (address.pathname === new URL(self.registration.scope).pathname || address.pathname === new URL(home).pathname);
-  if (!page && !ALLOWED.has(address.href)) return;
+  const allowedUrl = new URL(address.pathname, self.registration.scope).href;
+  if (!ALLOWED.has(allowedUrl)) return;
   event.respondWith(fetch(request).then(response => {
     if (response.ok && response.type === 'basic') {
       const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(page ? home : address.href, copy)).catch(() => {});
+      caches.open(CACHE).then(cache => cache.put(allowedUrl, copy)).catch(() => {});
     }
     return response;
-  }).catch(async () => (await caches.match(page ? home : address.href)) || Response.error()));
+  }).catch(async () => (await caches.match(allowedUrl)) || Response.error()));
 });

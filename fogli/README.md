@@ -4,10 +4,10 @@ Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/scheda-palestr
 
 ## Utilizzo
 
-1. Tocca **Apri foglio** e scegli un file .xlsx o .xlsm oppure incolla un link Google Fogli consultabile da chiunque lo abbia. Usa **Collega Google Fogli** per leggere e scrivere direttamente su un foglio autorizzato.
-2. Usa le linguette per cambiare foglio. **Solo campi** mantiene la griglia con i campi modificabili, i collegamenti e le etichette utili. **Vai a…** apre una cella dato il suo riferimento. Dopo un link interno usa **Torna al link precedente** per riprendere la lettura.
+1. Tocca **⋯ → Apri foglio** e scegli un file .xlsx o .xlsm oppure incolla un link Google Fogli consultabile da chiunque lo abbia. Usa **Collega Google Fogli** per leggere e scrivere sul foglio autorizzato.
+2. Scorri la griglia a schermo intero come un foglio unico. Usa **⋯** per cambiare scheda, cercare o passare a **Solo campi**. **Vai a…** apre una cella dal suo riferimento. Dopo un link interno il pulsante **Indietro** riporta alla posizione precedente.
 3. Tocca un campo per scrivere il valore o scegliere dal menu. Per impostazione iniziale sono modificabili le celle con sfondo giallo. Dal pulsante **Celle gialle** puoi usare un colore specifico, le convalide o la modalità di sola lettura.
-4. Su Excel o sui file aperti da link, tocca **Scarica copia**. La copia chiede a Excel di ricalcolare all'apertura. Su un foglio Google collegato, usa **Salva** e attendi **Salvato in Google Fogli**. I risultati visibili vengono riletti. **Aggiorna da Google** ricarica anche struttura e convalide.
+4. Su Excel o sui file aperti da link, tocca **⋯ → Scarica copia**. La copia chiede a Excel di ricalcolare all'apertura. Su un foglio Google collegato, usa **Salva** e attendi **Salvato in Google Fogli**. I risultati visibili vengono riletti. **Aggiorna da Google** ricarica anche struttura e convalide.
 
 Le formule, le relative celle di espansione, i collegamenti e le celle protette sono esclusi dall'editing. I menu supportano liste testuali, intervalli espliciti e intervalli denominati semplici. I menu dinamici non risolvibili e le convalide Excel basate su formule richiedono il file originale. Il limite di importazione da file e link è 20 MB. Per i fogli collegati si applica il limite di 10 MB dell'export Drive.
 
