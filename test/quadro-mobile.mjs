@@ -87,7 +87,7 @@ async function connectedGoogleTest() {
                   D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref];
                 return { effectiveValue:asValue(value), formattedValue:ref === 'A8' ? 'Riepilogo aggiornato' : String(value), hyperlink,
                   dataValidation:['C3','C4','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
-                  { effectiveFormat:{ backgroundColorStyle:{ rgbColor:{ red:.5,green:.75,blue:.25 } } } } : {}) };
+                  { effectiveFormat:{ backgroundColorStyle:{ themeColor:'ACCENT1' } } } : {}) };
               }) })) };
           }) }] }));
         }
@@ -101,7 +101,11 @@ async function connectedGoogleTest() {
           userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
           return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values:[cell] }] }] }] }));
         }
-        return Promise.resolve(json({ properties:{}, sheets:[sheet,
+        if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
+          return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
+        }
+        return Promise.resolve(json({ properties:{ spreadsheetTheme:{ themeColors:[{ colorType:'ACCENT1',
+          color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:[sheet,
           { properties:{title:'Riepilogo',sheetId:5,gridProperties:{rowCount:20,columnCount:10}} }] }));
       };
     });

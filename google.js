@@ -189,7 +189,7 @@
     const book = id => SHEETS + encodeURIComponent(id);
     function metadata(id) {
       return request(url(book(id), {
-        fields: 'spreadsheetId,properties(title,locale,timeZone,spreadsheetTheme(themeColors(colorType,colorStyle)))'
+        fields: 'spreadsheetId,properties(title,locale,timeZone,spreadsheetTheme(themeColors(colorType,color)))'
           + ',sheets(properties(sheetId,title,gridProperties(rowCount,columnCount),hidden)'
           + ',protectedRanges(range,warningOnly,requestingUserCanEdit,unprotectedRanges))'
       }));

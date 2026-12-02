@@ -38,7 +38,7 @@
   }
   function hex(colorStyle, fallback, theme) {
     const fromTheme = colorStyle?.themeColor && theme?.themeColors?.find(color => color.colorType === colorStyle.themeColor);
-    const rgb = colorStyle?.rgbColor ?? fromTheme?.colorStyle?.rgbColor ?? fallback;
+    const rgb = colorStyle?.rgbColor ?? fromTheme?.color?.rgbColor ?? fallback;
     if (!rgb) return '';
     return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
   }
