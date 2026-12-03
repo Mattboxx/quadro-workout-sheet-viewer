@@ -12,7 +12,7 @@ Quadro needs no Google Cloud configuration to open local Excel files or import p
 6. Put the OAuth client ID, Picker API key, and project number in `config.js` as `clientId`, `pickerKey`, and `projectNumber`. Use the same Cloud project for all three. Keep client secrets out of the static site and the repository.
 7. Test on a workbook copy. In Quadro, choose **⋯ → Open spreadsheet → Connect Google Sheets**, select the copy, edit an allowed value, and confirm the result in Google Sheets.
 
-Google returns to the project root. Quadro checks the response, removes the temporary authorization fragment, and opens `sheets/`. Google controls access-token lifetime, and the app attempts to renew the session when appropriate. If Google requires interaction, use **Reconnect Google**.
+Google returns to the project root. Quadro checks the response, removes the temporary authorization fragment, and opens `sheets/`. Google controls access-token lifetime. Quadro reuses a valid session and opens the cached workbook when a session has expired. Use **Reconnect Google** to renew access.
 
 [OAuth for client-side web apps](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow) · [Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker)
 

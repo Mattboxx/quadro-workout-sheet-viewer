@@ -13,13 +13,12 @@
   const indexWidth = () => showCoordinates ? 35 : 0;
   const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  const resumeKey = 'quadro:google:resume-blocked';
   const draftKey = 'quadro:google:draft';
   const pendingPrefix = 'quadro:google:pending:';
   const renewLead = 2 * 60 * 1000;
   const timerReturnKey = 'quadro:timer:return';
   let book, source, bookBytes, bookId, active, focused, edited, editExpected;
-  let googleConnected = false;
+  let googleConnected = false, googleReadFailed = false, googleReadRetry;
   let returnEditorFocus = false;
   let googleSessionTimer, reconnecting = false;
   let rule = { mode: 'auto', color: '' };
@@ -28,7 +27,7 @@
   let sending = new Map();
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
   let editorText = '', editorSheet, editorFrame;
-  let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
+  let changedCopy = false, snapshotStored = false, opening = false, dbPromise, googleListRequest = 0;
   let orderingTabs = false, tabDrag;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
@@ -254,13 +253,17 @@
     const count = pending.size + (activeDraft && !pendingEntry(active.name,edited.name) ? 1 : 0);
     const review = $('batch-review');
     $('batch-bar').hidden = source?.kind !== 'google' || !count;
-    review.textContent = t(batchIssues.size || batchPaused ? '{count} da rivedere' : '{count} da salvare',{count});
+    const waitingForGoogle = !googleConnected || googleReadFailed || batchRetry > 0;
+    review.textContent = t(batchIssues.size || batchPaused ? '{count} da rivedere' :
+      waitingForGoogle ? '{count} sul dispositivo' : '{count} da salvare',{count});
     review.setAttribute('aria-label',t('{summary}. Rivedi le modifiche',{summary:review.textContent}));
     review.disabled = !pending.size && !activeDraft;
     $('batch-save').disabled = saving || opening || !googleConnected || !source?.canEdit;
-    $('batch-save').textContent = saving ? t('Salvataggio…') : t('Salva modifiche');
+    $('batch-save').textContent = saving ? t('Salvataggio…') :
+      waitingForGoogle && googleConnected ? t('Riprova invio') : t('Salva modifiche');
     $('batch-confirm').disabled = $('batch-save').disabled || !count;
     $('batch-reconnect').hidden = googleConnected || !navigator.onLine;
+    $('google-retry-read').hidden = !googleConnected || !googleReadFailed || !!pending.size || saving || opening;
     const grid = $('content'), space = $('top-bars').offsetHeight + 'px';
     if (grid.style.getPropertyValue('--connection-space') !== space) {
       grid.style.setProperty('--connection-space',space);
@@ -275,20 +278,25 @@
     const changed = googleConnected !== connected;
     googleConnected = connected;
     const banner = $('google-session'), label = $('google-session-label');
+    const syncInterrupted = googleReadFailed || batchRetry > 0;
     let text = '';
     if (googleSource) {
       if (!navigator.onLine) text = t('Sei offline');
       else if (!connected) text = t('Google scollegato');
+      else if (syncInterrupted) text = t('Sincronizzazione in attesa. Puoi continuare sul dispositivo.');
       else if (remaining <= renewLead) text = t('Accesso Google in scadenza');
     }
     banner.hidden = !text;
-    $('google-reconnect').hidden = !navigator.onLine;
+    $('google-reconnect').hidden = !navigator.onLine || connected && (syncInterrupted || remaining > renewLead);
     if (label.textContent !== text) label.textContent = text;
     updateBatchBar();
     if (remaining > 0) {
       googleSessionTimer = setTimeout(() => syncGoogleSession(true),remaining > renewLead ? remaining-renewLead : remaining);
     }
-    if (changed) syncEditConnection();
+    if (changed) {
+      updateFileInfo();
+      syncEditConnection();
+    }
     if (changed && connected) scheduleBatch();
     if (redraw && changed) {
       redrawAtScroll();
@@ -296,6 +304,16 @@
     }
   }
 
+  function temporaryGoogleError(error) {
+    return error.status === 0 || error.status === 429 || error.status >= 500;
+  }
+  function retryGoogleRead() {
+    clearTimeout(googleReadRetry);
+    if (!googleReadFailed || !googleConnected || pending.size || document.hidden) return;
+    googleReadRetry = setTimeout(() => {
+      if (!document.hidden && !pending.size) activateGoogleView();
+    },12000);
+  }
   function database() {
     if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open('quadro-fogli', 1);
@@ -339,6 +357,10 @@
         tx.oncomplete = resolve;
         tx.onerror = tx.onabort = () => reject(tx.error);
       });
+      if (source === item.source && bookId === item.bookId && !snapshotStored) {
+        snapshotStored = true;
+        updateFileInfo();
+      }
       return true;
     } catch {
       status(t('Il browser non può conservare la copia. Scaricala prima di chiudere.'), true);
@@ -355,6 +377,9 @@
       visible.find(sheet => sheet.name === home?.name) || visible[0];
     const nextSheet = next.sheet(known.name);
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
+    snapshotStored = !!saved?.bytes;
+    googleReadFailed = false;
+    clearTimeout(googleReadRetry);
     pending = readPending(meta);
     batchIssues = new Map();
     batchPaused = false; batchRetry = 0;
@@ -719,13 +744,18 @@
     }
     viewport.scrollTo(left, Math.max(0, top + rowTape[currentRow] - anchor));
   }
-  function draw(options = {}) {
-    if (!active) return;
-    syncGoogleSession();
+  function updateFileInfo() {
+    if (!source) return;
     const count = book.sheets.filter(sheet => !sheet.hidden).length;
     const type = source.kind === 'google' ? t('Google Fogli') + ' · ' + (source.canEdit ? (googleConnected ? t('collegato') : t('bozza locale')) : t('sola lettura')) :
       source.kind === 'link' ? t('Copia dal link') : t('File sul dispositivo');
-    $('file-info').textContent = type + ' · ' + t(count === 1 ? '{count} foglio' : '{count} fogli',{count});
+    const offline = snapshotStored && navigator.serviceWorker?.controller ? ' · ' + t('Disponibile offline') : '';
+    $('file-info').textContent = type + ' · ' + t(count === 1 ? '{count} foglio' : '{count} fogli',{count}) + offline;
+  }
+  function draw(options = {}) {
+    if (!active) return;
+    syncGoogleSession();
+    updateFileInfo();
     $('menu').hidden = false;
     $('sheet-name').textContent = active.name;
     const home = homeName(source);
@@ -793,6 +823,9 @@
     try {
       const { values, appearance: updated } = await google.read(target, sheet.name, visible, visibleCols[0], visibleCols.at(-1));
       if (reading !== start || source !== target || active !== sheet) return;
+      googleReadFailed = false;
+      clearTimeout(googleReadRetry);
+      syncGoogleSession();
       acceptRemote(sheet.name, [...values].filter(([name]) => sheet.cells.has(name)));
       const styles = new Map(appearance.get(sheet.name));
       for (const [name] of values) {
@@ -803,7 +836,10 @@
       redrawAtScroll(); persist();
     } catch (error) {
       if (reading === start && source === target && active === sheet) {
+        readSignature = '';
+        googleReadFailed = temporaryGoogleError(error);
         syncGoogleSession(true);
+        retryGoogleRead();
         status(t('Aggiornamento di «{sheet}» non riuscito. Stai vedendo l’ultima copia. {error}',{sheet:sheet.name,error:error.message}), true);
       }
     }
@@ -941,7 +977,8 @@
         appearance.get(entry.sheet)?.delete(entry.name);
         acknowledgePending(entry);
       }
-      batchPaused = false; batchRetry = 0;
+      batchPaused = false; batchRetry = 0; googleReadFailed = false;
+      clearTimeout(googleReadRetry);
       const count = entries.length;
       status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));
       persist();
@@ -951,6 +988,7 @@
       else await flush();
     } catch (error) {
       if (error.issues) {
+        batchRetry = 0;
         batchIssues = new Map(error.issues.map(issue => [entryKey(issue.sheet,issue.name),issue]));
         for (const issue of error.issues) {
           if (issue.current !== undefined) acceptRemote(issue.sheet,[[issue.name,issue.current]]);
@@ -961,10 +999,13 @@
           }
         }
         if (!automatic) toggleDialog('batch-dialog');
-      } else if (error.status === 0 || error.status === 429 || error.status >= 500) {
+      } else if (temporaryGoogleError(error)) {
         batchRetry = Math.min(batchRetry + 1,3);
         retry = 5000 * 2 ** (batchRetry - 1);
-      } else if (error.status !== 401) batchPaused = true;
+      } else {
+        batchRetry = 0;
+        if (error.status !== 401) batchPaused = true;
+      }
       const text = error.issues ? error.message : error.message + ' ' + t('Le modifiche restano nella bozza.');
       if ($('batch-dialog').open) message($('batch-status'),text,true);
       else status(text,true);
@@ -1243,6 +1284,11 @@
       await task();
       $('open-dialog').close();
     } catch (error) {
+      if (refresh && source?.kind === 'google' && temporaryGoogleError(error)) {
+        googleReadFailed = true;
+        syncGoogleSession();
+        retryGoogleRead();
+      }
       const text = error.message || t('Impossibile aprire il foglio.');
       if ($('open-dialog').open) message($('open-error'), text, true);
       else status(text, true);
@@ -1325,6 +1371,10 @@
     });
   }
   function refreshGoogle() {
+    if (!navigator.onLine) {
+      status(t('Sei offline. Il foglio già aperto resta disponibile.'));
+      return;
+    }
     if (!google.valid()) {
       openDialog();
       reconnectGoogle();
@@ -1398,20 +1448,9 @@
       t('Valore da salvare: {value}.',{value:choice === '' ? t('svuota la cella') : String(choice)}) :
       t('Bozza recuperata. Verifica il valore e tocca Conferma.'));
   }
-  function resumeGoogle() {
-    if (source.kind !== 'google' || !google?.supported || (google.expiresAt() || 0)-Date.now() > renewLead ||
-        !navigator.onLine || window.top !== window) return false;
-    try {
-      const last = localStorage.getItem(resumeKey);
-      if (last === 'manual' || Date.now()-Number(last) < 15 * 60 * 1000) return false;
-      localStorage.setItem(resumeKey,String(Date.now()));
-      sessionStorage.setItem('quadro-google-refresh', 'resume');
-      google.authorize(true);
-      return true;
-    } catch { return false; }
-  }
   function activateGoogleView() {
-    if (source.kind === 'google' && google.valid() && (!source.gids || !source.bounds)) return refreshGoogle();
+    if (!googleConnected) return;
+    if ((!source.gids || !source.bounds) && !$('edit-dialog').open) return refreshGoogle();
     return refreshVisible();
   }
   async function exportCopy() {
@@ -1506,20 +1545,20 @@
     if (saving) { status(t('Attendi la conferma del salvataggio prima di scollegare Google.')); return; }
     google.disconnect();
     reading = null;
-    try { localStorage.setItem(resumeKey, 'manual'); } catch {}
     if (!returnHome(homeName(source),localDay())) redrawAtScroll();
     status(t('Google scollegato. Puoi continuare a compilare la bozza.'));
   }));
   $('link-back').addEventListener('click', backToLink);
   $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
   $('google-reconnect').addEventListener('click',reconnectGoogle);
+  $('google-retry-read').addEventListener('click',activateGoogleView);
   $('edit-reconnect').addEventListener('click',reconnectGoogle);
   $('batch-reconnect').addEventListener('click',reconnectGoogle);
   $('batch-save').addEventListener('click',() => { if (leaveQuickEditor()) savePendingBatch(); });
   $('batch-confirm').addEventListener('click',() => savePendingBatch());
   $('batch-review').addEventListener('click',() => {
     const text = batchIssues.size ? t('Rivedi le celle segnalate e riprova.') :
-      googleConnected ? '' : t('La bozza è conservata. L’invio riprenderà quando Google sarà collegato.');
+      !googleConnected || googleReadFailed || batchRetry ? t('La bozza è conservata. L’invio riprenderà quando Google sarà collegato.') : '';
     message($('batch-status'),text,!!batchIssues.size);
     toggleDialog('batch-dialog'); renderBatchReview();
   });
@@ -1536,6 +1575,7 @@
     event.preventDefault();
     startOpen(async () => {
       const link = W.sheetUrl($('url').value);
+      if (!navigator.onLine) throw new Error(t('Sei offline. Carica un file Excel dal dispositivo.'));
       let response;
       const abort = new AbortController();
       const timeout = setTimeout(() => abort.abort(), 15000);
@@ -1548,6 +1588,7 @@
         if (Number(response.headers.get('content-length')) > W.maxFile) throw new Error(t('Il file supera il limite di 20 MB.'));
         load(new Uint8Array(await response.arrayBuffer()), { kind: 'link', url: link.url, id: link.id });
       } catch (error) {
+        if (abort.signal.aborted) throw new Error(t('Google non ha risposto in tempo.'));
         if (!response) throw new Error(navigator.onLine ? t('Google non ha concesso il download. Controlla il link e la condivisione, oppure carica il file Excel.') : t('Sei offline. Carica un file Excel dal dispositivo.'));
         throw error;
       } finally { clearTimeout(timeout); }
@@ -1608,7 +1649,10 @@
     if (resized) reflowGrid();
     else { redrawAtScroll(); refreshVisible(false); }
   });
-  const checkGoogleSession = () => syncGoogleSession(true);
+  const checkGoogleSession = () => {
+    syncGoogleSession(true);
+    retryGoogleRead();
+  };
   window.addEventListener('offline',checkGoogleSession);
   window.addEventListener('online',checkGoogleSession);
   document.addEventListener('visibilitychange',checkGoogleSession);
@@ -1794,12 +1838,8 @@
       const intent = sessionStorage.getItem('quadro-google-refresh');
       sessionStorage.removeItem('quadro-google-refresh');
       if (google.valid() && (googleReturn === '#google' || intent === 'resume')) {
-        if (googleReturn === '#google') {
-          try { localStorage.removeItem(resumeKey); } catch {}
-        }
-        if (intent === 'resume' && source) { activateGoogleView(); return; }
-        if (intent === 'reconnect' && source?.kind === 'google') {
-          await activateGoogleView(); restoreGoogleDraft(); return;
+        if ((intent === 'resume' || intent === 'reconnect') && source?.kind === 'google') {
+          restoreGoogleDraft(); activateGoogleView(); return;
         }
         if ((intent === 'reload' || intent === '1') && source?.kind === 'google') { refreshGoogle(); return; }
       } else if (intent === 'resume') {
@@ -1812,13 +1852,16 @@
         message($('open-error'), t('Google ha interrotto l’accesso. Riprova dal browser.'), true);
         showGoogleHelp();
       }
-    } else if (source && (timerReturn || !resumeGoogle())) {
-      await activateGoogleView();
+    } else if (source) {
       if (timerReturn) finishTimerReturn(timerReturn);
       else restoreGoogleDraft();
+      activateGoogleView();
     }
   }
   $('empty-open').disabled = false;
   start();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange',updateFileInfo);
+    navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(() => {});
+  }
 })();

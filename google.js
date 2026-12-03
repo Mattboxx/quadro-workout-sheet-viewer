@@ -166,25 +166,37 @@
     async function request(url, body, binary = false, writing = false) {
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
       const bearer = token.value;
-      let response;
       const payload = body === undefined ? undefined : JSON.stringify(body);
+      const controller = new AbortController();
+      const interrupt = () => controller.abort('offline');
+      env.addEventListener?.('offline',interrupt,{once:true});
+      const timeout = setTimeout(() => controller.abort(), binary ? 45000 : 15000);
       try {
-        response = await env.fetch(url, {
+        const response = await env.fetch(url, {
           method: body === undefined ? 'GET' : 'POST',
           cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
           headers: { Authorization: 'Bearer ' + bearer, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-          body: payload,
+          body: payload, signal:controller.signal,
           keepalive: !!(writing && payload && new TextEncoder().encode(payload).length <= 60000)
         });
-      } catch { throw new GoogleError(errorMessage(0)); }
-      if (!response.ok) {
-        if (response.status === 401 && token?.value === bearer) clearAuth();
-        const problem = await response.json().catch(() => null);
-        const detail = response.status === 400 && problem?.error?.message;
-        const message = writing ? t('Google Fogli ha respinto il salvataggio.') : t('Google Fogli non ha potuto leggere i dati richiesti.');
-        throw new GoogleError(detail ? message + ' ' + detail : errorMessage(response.status), response.status);
+        if (!response.ok) {
+          if (response.status === 401 && token?.value === bearer) clearAuth();
+          const problem = response.status === 400 ? await response.json().catch(() => null) : null;
+          const detail = problem?.error?.message;
+          const message = writing ? t('Google Fogli ha respinto il salvataggio.') : t('Google Fogli non ha potuto leggere i dati richiesti.');
+          throw new GoogleError(detail ? message + ' ' + detail : errorMessage(response.status), response.status);
+        }
+        return binary ? await response.arrayBuffer() : await response.json();
+      } catch (error) {
+        if (controller.signal.aborted && controller.signal.reason !== 'offline') {
+          throw new GoogleError(t('Google non ha risposto in tempo.'));
+        }
+        if (error instanceof GoogleError) throw error;
+        throw new GoogleError(errorMessage(0));
+      } finally {
+        clearTimeout(timeout);
+        env.removeEventListener?.('offline',interrupt);
       }
-      return binary ? response.arrayBuffer() : response.json();
     }
 
     function url(base, params = {}, ranges = []) {

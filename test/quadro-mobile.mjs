@@ -197,105 +197,114 @@ async function iPhoneTimerTest() {
   } finally { await ctx.close(); }
 }
 
+async function mockGoogleSheets(ctx) {
+  await ctx.addInitScript({ path:fixtureScript });
+  await ctx.addInitScript(() => {
+    sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+3600000 }));
+    const request = window.fetch.bind(window);
+    let mock;
+    const observed = window.googleTest = { reads:0, guardReads:0, metaReads:0, writes:[], guarded:false,
+      conflict:false, pickerError:false, inactive:false, readError:false, writeError:false, lostReply:false, newMenu:false,
+      unauthorized:false, protected:false, offlineRequests:0, readNetworkError:false };
+    const changed = new Map();
+    const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
+      values:(observed.newMenu ? ['Completato', '', ...Array.from({ length: 10 }, (_, i) => 'Nota ' + (i + 1)), 'Nota aggiornata'] :
+        ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
+      { strict:true, condition:{ type:'NUMBER_BETWEEN', values:[{userEnteredValue:'0'},{userEnteredValue:'90'}] } };
+    window.fetch = (input, config) => {
+      const url = new URL(input, location.href);
+      const path = url.pathname;
+      if (!url.hostname.endsWith('.googleapis.com')) return request(input, config);
+      if (!navigator.onLine) {
+        observed.offlineRequests++;
+        return Promise.reject(new TypeError('Simulated client is offline'));
+      }
+      if (path.endsWith('/export')) return Promise.resolve(new Response(window.QuadroDemo()));
+      if (path === '/drive/v3/files') return Promise.resolve(json({ files:[
+        { id:'fake-book', name:'Copia autorizzata', isAppAuthorized:true },
+        { id:'filtered', name:'Foglio senza permesso', isAppAuthorized:false }
+      ] }));
+      if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
+      if (observed.unauthorized) return Promise.resolve(json({ error:{ message:'Invalid credentials' } },401));
+      const names = { 'Allenamento A':0,'Allenamento B':9001,'Riepilogo':5 };
+      const sheet = title => ({ properties:{ title,sheetId:names[title],gridProperties:{rowCount:50,columnCount:18} } });
+      const ranges = url.searchParams.getAll('ranges');
+      if (path.endsWith('values:batchUpdate')) {
+        if (observed.writeError) return Promise.resolve(json({error:{message:'Number failed validation'}},400));
+        const body = JSON.parse(config.body);
+        observed.writes.push(body);
+        for (const e of body.data) changed.set(e.range,e.values[0][0]);
+        changed.set("'Allenamento A'!B7",10);
+        if (observed.lostReply) return Promise.reject(new TypeError('Connection lost after write'));
+        return Promise.resolve(json({ totalUpdatedCells:body.data.length }));
+      }
+      mock ??= window.QuadroBook.open(window.QuadroDemo());
+      const get = (name,ref) => changed.get("'" + name + "'!" + ref) ?? mock.sheet(name).cells.get(ref)?.value ?? '';
+      const asValue = value => value === '' ? undefined :
+        typeof value === 'number' ? { numberValue:value } : { stringValue:value };
+      if (ranges.length) {
+        const fields = url.searchParams.get('fields');
+        const appearance = fields?.includes('formattedValue');
+        if (appearance) {
+          observed.reads++;
+          if (observed.readNetworkError) return Promise.reject(new TypeError('Simulated unstable connection'));
+          if (observed.readError) return Promise.resolve(json({error:{message:'Unable to parse range'}},400));
+        } else {
+          observed.guardReads++;
+          if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => fields?.includes(field))) {
+            return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
+          }
+        }
+        const tabs = new Map();
+        for (const range of ranges) {
+          const [tabName,refs] = range.match(/^'(.+)'!(.+)$/).slice(1);
+          const [a,b = a] = refs.split(':').map(window.QuadroBook.address);
+          const tab = tabs.get(tabName) || { ...sheet(tabName), data:[],
+            protectedRanges:observed.protected && tabName === 'Allenamento A' ?
+              [{range:{startRowIndex:3,endRowIndex:4,startColumnIndex:2,endColumnIndex:3}}] : [] };
+          tab.data.push({ startRow:a.row-1,startColumn:a.col-1,rowData:Array.from({ length:b.row-a.row+1 },(_,i) =>
+            ({ values:Array.from({ length:b.col-a.col+1 },(_,j) => {
+              const ref = window.QuadroBook.colName(a.col+j)+(a.row+i);
+              const isA = tabName === 'Allenamento A';
+              const value = !appearance && isA && observed.conflict && ref === 'C4' ? 77 : get(tabName,ref);
+              const formula = ref === 'B7' && tabName !== 'Riepilogo' || !appearance && isA && observed.guarded && ref === 'C3';
+              const userEnteredValue = formula ? {formulaValue:'=40+22.5'} : asValue(value);
+              if (appearance) {
+                const hyperlink = isA ? { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
+                  D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref] : undefined;
+                return { userEnteredValue,effectiveValue:asValue(value),formattedValue:hyperlink && ref === 'A8' ? 'Riepilogo aggiornato' : String(value),hyperlink,
+                  dataValidation:['C3','C4','E7','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
+                  { effectiveFormat:{backgroundColorStyle:{themeColor:'ACCENT1'}} } : {}) };
+              }
+              return { userEnteredValue,dataValidation:nativeRule(ref),
+                ...(observed.inactive && isA && ref === 'C4' ? { effectiveFormat:{backgroundColorStyle:{
+                  rgbColor:{red:238/255,green:242/255,blue:245/255}}} } : {}),
+                userEnteredFormat:{backgroundColorStyle:{rgbColor:{red:1,green:.945,blue:.74}}} };
+            }) })) });
+          tabs.set(tabName,tab);
+        }
+        return Promise.resolve(json({sheets:[...tabs.values()]}));
+      }
+      if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
+        return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
+      }
+      observed.metaReads++;
+      return Promise.resolve(json({ properties:{ spreadsheetTheme:{ themeColors:[{ colorType:'ACCENT1',
+        color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:Object.keys(names).map(sheet) }));
+    };
+  });
+}
+
 async function connectedGoogleTest() {
   const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true,hasTouch:true,serviceWorkers:'block',locale:'it-IT' });
   try {
-    await ctx.addInitScript({ path:fixtureScript });
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
       'window.gapi={load:(_,opts)=>opts.callback()}; window.google={picker:{DocsView:class{setMimeTypes(){return this}},PickerBuilder:class{' +
       'addView(){return this}setAppId(){return this}setDeveloperKey(){return this}setOAuthToken(){return this}setOrigin(){return this}setTitle(){return this}' +
       'setCallback(callback){this.callback=callback;return this}build(){return this}setVisible(on){if(on)this.callback({action:window.googleTest.pickerError?"error":"picked",docs:[{id:"fake-book",name:"Copia"}]})}},' +
       'ViewId:{SPREADSHEETS:1},Response:{ACTION:"action",DOCUMENTS:"docs"},Action:{PICKED:"picked",CANCEL:"cancel",ERROR:"error"},Document:{ID:"id",NAME:"name"}}};' }));
-    await ctx.addInitScript(() => {
-      if (navigator.serviceWorker) navigator.serviceWorker.register = async () => ({});
-      sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+3600000 }));
-      const request = window.fetch.bind(window);
-      let mock;
-      const observed = window.googleTest = { reads:0, guardReads:0, metaReads:0, writes:[], guarded:false,
-        conflict:false, pickerError:false, inactive:false, readError:false, writeError:false, lostReply:false, newMenu:false, unauthorized:false, protected:false };
-      const changed = new Map();
-      const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-      const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
-        values:(observed.newMenu ? ['Completato', '', ...Array.from({ length: 10 }, (_, i) => 'Nota ' + (i + 1)), 'Nota aggiornata'] :
-          ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
-        { strict:true, condition:{ type:'NUMBER_BETWEEN', values:[{userEnteredValue:'0'},{userEnteredValue:'90'}] } };
-      window.fetch = (input, config) => {
-        const url = new URL(input, location.href);
-        const path = url.pathname;
-        if (!url.hostname.endsWith('.googleapis.com')) return request(input, config);
-        if (path.endsWith('/export')) return Promise.resolve(new Response(window.QuadroDemo()));
-        if (path === '/drive/v3/files') return Promise.resolve(json({ files:[
-          { id:'fake-book', name:'Copia autorizzata', isAppAuthorized:true },
-          { id:'filtered', name:'Foglio senza permesso', isAppAuthorized:false }
-        ] }));
-        if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
-        if (observed.unauthorized) return Promise.resolve(json({ error:{ message:'Invalid credentials' } },401));
-        const names = { 'Allenamento A':0,'Allenamento B':9001,'Riepilogo':5 };
-        const sheet = title => ({ properties:{ title,sheetId:names[title],gridProperties:{rowCount:50,columnCount:18} } });
-        const ranges = url.searchParams.getAll('ranges');
-        if (path.endsWith('values:batchUpdate')) {
-          if (observed.writeError) return Promise.resolve(json({error:{message:'Number failed validation'}},400));
-          const body = JSON.parse(config.body);
-          observed.writes.push(body);
-          for (const e of body.data) changed.set(e.range,e.values[0][0]);
-          changed.set("'Allenamento A'!B7",10);
-          if (observed.lostReply) return Promise.reject(new TypeError('Connection lost after write'));
-          return Promise.resolve(json({ totalUpdatedCells:body.data.length }));
-        }
-        mock ??= window.QuadroBook.open(window.QuadroDemo());
-        const get = (name,ref) => changed.get("'" + name + "'!" + ref) ?? mock.sheet(name).cells.get(ref)?.value ?? '';
-        const asValue = value => value === '' ? undefined :
-          typeof value === 'number' ? { numberValue:value } : { stringValue:value };
-        if (ranges.length) {
-          const fields = url.searchParams.get('fields');
-          const appearance = fields?.includes('formattedValue');
-          if (appearance) {
-            observed.reads++;
-            if (observed.readError) return Promise.resolve(json({error:{message:'Unable to parse range'}},400));
-          } else {
-            observed.guardReads++;
-            if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => fields?.includes(field))) {
-              return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
-            }
-          }
-          const tabs = new Map();
-          for (const range of ranges) {
-            const [tabName,refs] = range.match(/^'(.+)'!(.+)$/).slice(1);
-            const [a,b = a] = refs.split(':').map(window.QuadroBook.address);
-            const tab = tabs.get(tabName) || { ...sheet(tabName), data:[],
-              protectedRanges:observed.protected && tabName === 'Allenamento A' ?
-                [{range:{startRowIndex:3,endRowIndex:4,startColumnIndex:2,endColumnIndex:3}}] : [] };
-            tab.data.push({ startRow:a.row-1,startColumn:a.col-1,rowData:Array.from({ length:b.row-a.row+1 },(_,i) =>
-              ({ values:Array.from({ length:b.col-a.col+1 },(_,j) => {
-                const ref = window.QuadroBook.colName(a.col+j)+(a.row+i);
-                const isA = tabName === 'Allenamento A';
-                const value = !appearance && isA && observed.conflict && ref === 'C4' ? 77 : get(tabName,ref);
-                const formula = ref === 'B7' && tabName !== 'Riepilogo' || !appearance && isA && observed.guarded && ref === 'C3';
-                const userEnteredValue = formula ? {formulaValue:'=40+22.5'} : asValue(value);
-                if (appearance) {
-                  const hyperlink = isA ? { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
-                    D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref] : undefined;
-                  return { userEnteredValue,effectiveValue:asValue(value),formattedValue:hyperlink && ref === 'A8' ? 'Riepilogo aggiornato' : String(value),hyperlink,
-                    dataValidation:['C3','C4','E7','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
-                    { effectiveFormat:{backgroundColorStyle:{themeColor:'ACCENT1'}} } : {}) };
-                }
-                return { userEnteredValue,dataValidation:nativeRule(ref),
-                  ...(observed.inactive && isA && ref === 'C4' ? { effectiveFormat:{backgroundColorStyle:{
-                    rgbColor:{red:238/255,green:242/255,blue:245/255}}} } : {}),
-                  userEnteredFormat:{backgroundColorStyle:{rgbColor:{red:1,green:.945,blue:.74}}} };
-              }) })) });
-            tabs.set(tabName,tab);
-          }
-          return Promise.resolve(json({sheets:[...tabs.values()]}));
-        }
-        if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
-          return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
-        }
-        observed.metaReads++;
-        return Promise.resolve(json({ properties:{ spreadsheetTheme:{ themeColors:[{ colorType:'ACCENT1',
-          color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:Object.keys(names).map(sheet) }));
-      };
-    });
+    await mockGoogleSheets(ctx);
     const live = await ctx.newPage();
     live.on('pageerror', error => console.error(error));
     live.setDefaultTimeout(12000);
@@ -450,9 +459,11 @@ async function connectedGoogleTest() {
     await stage('C3','70');
     await manual();
     await live.getByText(/Connessione a Google non disponibile/).waitFor();
+    await live.locator('#google-session').getByText('Sincronizzazione in attesa. Puoi continuare sul dispositivo.',{exact:true}).waitFor();
+    assert.equal(await live.locator('#batch-review').innerText(),'1 sul dispositivo');
+    assert.equal(await live.locator('#batch-save').innerText(),'Riprova invio');
     const afterLostReply = (await seenWrites()).length;
     await setFlag('lostReply',false);
-    await manual();
     await saved(1);
     assert.equal((await seenWrites()).length,afterLostReply,'Un invio già applicato non viene duplicato');
     await setFlag('pickerError',true);
@@ -463,22 +474,6 @@ async function connectedGoogleTest() {
     await live.getByRole('button',{name:'Copia indirizzo di Quadro',exact:true}).waitFor();
     await live.getByRole('button',{name:'Chiudi',exact:true}).click();
     await live.locator('#open-dialog').waitFor({state:'hidden'});
-    await live.evaluate(() => {
-      Object.defineProperty(navigator,'onLine',{ configurable:true,value:false });
-      window.dispatchEvent(new Event('offline'));
-    });
-    await stage('C6','11,25');
-    await editButton(live,'D5').click();
-    await live.locator('#edit-value').fill('13');
-    await live.reload();
-    await live.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
-    await live.getByText('2 da salvare',{exact:true}).waitFor();
-    assert.equal(await live.locator('[data-cell=C6]').innerText(),'11,25');
-    assert.equal(await live.locator('[data-cell=D5]').innerText(),'13');
-    await saved(2);
-    checkWrites((await seenWrites())[0].data,[
-      {range:"'Allenamento A'!C6",values:[[11.25]]}, {range:"'Allenamento A'!D5",values:[[13]]}
-    ]);
     await ctx.route('https://accounts.google.com/o/oauth2/v2/auth**',route => {
       const auth = new URL(route.request().url()), redirect = new URL('../',origin);
       redirect.hash = new URLSearchParams({access_token:'renewed-sample',expires_in:'3600',
@@ -553,6 +548,47 @@ async function connectedGoogleTest() {
     return { batch:true,directCellSwitch:true,activeCellFrame:true,checkClosesEditor:true,discardWhileEditing:true,ignoreEmpty:true,explicitClear:true,zero:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
       atomicPrecheck:true,clearAndWrite:true,formulaProtection:true,conflictReview:true,blockedInactive:true,nativeOnlyValidation:true,
       labelledNote:true,updatedMenu:true,internalGoogleLinks:true,pickerErrorRecovery:true };
+  } finally { await ctx.close(); }
+}
+async function offlineGoogleTest() {
+  const ctx = await browser.newContext({ viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'it-IT' });
+  try {
+    await mockGoogleSheets(ctx);
+    let viewer = await ctx.newPage();
+    await viewer.goto(origin);
+    await menuAction(viewer,'Apri foglio');
+    await viewer.getByRole('button',{name:/Scegli un foglio Google/}).click();
+    await viewer.getByRole('button',{name:'Copia autorizzata',exact:true}).click();
+    await viewer.waitForFunction(() => document.getElementById('file-info').textContent.includes('Disponibile offline'));
+    await ctx.setOffline(true);
+    await viewer.locator('#google-session').getByText('Sei offline',{exact:true}).waitFor();
+    await editButton(viewer,'C6').tap();
+    await viewer.locator('#edit-value').fill('11,25');
+    await editButton(viewer,'D5').tap();
+    await viewer.locator('#edit-value').fill('13');
+    await viewer.close();
+
+    viewer = await ctx.newPage();
+    await viewer.goto(origin,{waitUntil:'domcontentloaded'});
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await viewer.getByText('2 sul dispositivo',{exact:true}).waitFor();
+    assert.equal(await viewer.locator('[data-cell=C6]').innerText(),'11,25');
+    assert.equal(await viewer.locator('[data-cell=D5]').innerText(),'13');
+    assert.equal(await viewer.locator('#batch-save').isDisabled(),true);
+    assert.deepEqual(await viewer.evaluate(() => [window.googleTest.offlineRequests,window.googleTest.writes.length]),[0,0]);
+    await ctx.setOffline(false);
+    await viewer.getByText('2 modifiche salvate in Google Fogli.',{exact:true}).waitFor();
+    assert.deepEqual(await viewer.evaluate(() => [...window.googleTest.writes[0].data].sort((a,b) => a.range.localeCompare(b.range))),[
+      {range:"'Allenamento A'!C6",values:[[11.25]]}, {range:"'Allenamento A'!D5",values:[[13]]}
+    ]);
+
+    await viewer.evaluate(() => { window.googleTest.readNetworkError = true; });
+    await viewer.getByRole('button',{name:'Riepilogo aggiornato',exact:true}).click();
+    await viewer.locator('#google-session').getByText('Sincronizzazione in attesa. Puoi continuare sul dispositivo.',{exact:true}).waitFor();
+    await viewer.evaluate(() => { window.googleTest.readNetworkError = false; });
+    await viewer.locator('#google-retry-read').click();
+    await viewer.locator('#google-session').waitFor({state:'hidden'});
+    return { relaunchedOffline:true,automaticSync:true,retriedRead:true };
   } finally { await ctx.close(); }
 }
 async function callbackTest() {
@@ -973,6 +1009,7 @@ try {
     assert.deepEqual([manifest.id,manifest.scope,manifest.start_url],['./','./','./sheets/']);
   } finally { await entry.context().close(); }
   const live = process.env.QUADRO_LIVE_TEST === '1' ? await connectedGoogleTest() : null;
+  const offlineGoogle = live ? await offlineGoogleTest() : null;
   const callback = live ? await callbackTest() : null;
   const iPhoneTimer = await iPhoneTimerTest();
   const languages = await languageTest();
@@ -986,9 +1023,21 @@ try {
   await page.goto(oldAddress.href,{waitUntil:'domcontentloaded'});
   await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
   assert.equal(page.url(),newAddress.href);
+  await menuAction(page,'Apri foglio');
+  await page.locator('#file').setInputFiles({ name:'Collaudo offline.xlsx',
+    mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture) });
+  await page.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+  await editButton(page,'C3').tap();
+  await page.locator('#edit-value').fill('66,5');
+  await page.getByRole('button',{name:'Salva',exact:true}).tap();
+  await page.locator('#edit-dialog').waitFor({state:'hidden'});
+  const offlineDownload = page.waitForEvent('download');
+  await menuAction(page,'Scarica copia');
+  const offlineBytes = [...await readFile(await (await offlineDownload).path())];
+  assert.equal(await page.evaluate(data => window.QuadroBook.open(Uint8Array.from(data)).sheet('Allenamento A').cells.get('C3').value,offlineBytes),66.5);
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
-    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, languages, offline:true, legacyRedirect:true,
+    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, offlineGoogle, callback, iPhoneTimer, languages, offline:true, offlineExcelDownload:true, legacyRedirect:true,
     numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
 } finally {
   await context.close();

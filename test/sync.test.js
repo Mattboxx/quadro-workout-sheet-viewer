@@ -138,3 +138,26 @@ test('OAuth riusa il permesso temporaneo tra schede e rinnova con prompt none', 
   assert.equal(durable.getItem(key),null);
   assert.equal(stored.until<Date.now()+3600*1000,true);
 });
+
+test('una richiesta Google si sblocca su timeout o offline senza perdere la sessione', async context => {
+  context.mock.timers.enable({apis:['setTimeout']});
+  const sessionStorage = fakeStorage();
+  const events = new EventTarget();
+  sessionStorage.setItem('scheda:oauth:token',JSON.stringify({value:'sample',until:Date.now()+3600000}));
+  const client = G.makeClient({clientId:'test.apps.googleusercontent.com'}, {
+    sessionStorage, location:{href:'https://test.github.io/prova/',hash:''},
+    addEventListener:events.addEventListener.bind(events), removeEventListener:events.removeEventListener.bind(events),
+    fetch:(_url,{signal}) => new Promise((_resolve,reject) => {
+      signal.addEventListener('abort',() => reject(signal.reason),{once:true});
+    })
+  });
+  const rejected = assert.rejects(client.metadata('book'),error =>
+    error.status === 0 && /Google non ha risposto in tempo/.test(error.message));
+  context.mock.timers.tick(15000);
+  await rejected;
+  const interrupted = assert.rejects(client.metadata('book'),error =>
+    error.status === 0 && /Connessione a Google non disponibile/.test(error.message));
+  events.dispatchEvent(new Event('offline'));
+  await interrupted;
+  assert.equal(client.valid(),true);
+});

@@ -146,7 +146,11 @@
     }
     if (writes.length) {
       const ack = await client.write(source.id,writes,'RAW');
-      if (ack.totalUpdatedCells !== writes.length) throw new Error(t('Google ha restituito una conferma incompleta. Riprova per verificare le celle.'));
+      if (ack.totalUpdatedCells !== writes.length) {
+        const error = new Error(t('Google ha restituito una conferma incompleta. Riprova per verificare le celle.'));
+        error.status = 0;
+        throw error;
+      }
     }
   }
   async function read(source, sheet, rows, left, right) {

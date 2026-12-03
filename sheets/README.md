@@ -15,13 +15,21 @@ Quadro segue la lingua del dispositivo se è italiano o inglese. Per scegliere u
 
 Per usare il timer di sistema, scegli **Timer iPhone** nelle impostazioni di Quadro. Apri **Aggiungi Timer Quadro** e tocca **Aggiungi comando rapido** in Comandi Rapidi. Torna nelle impostazioni di Quadro, tocca **Prova 5 secondi** e poi **Applica** per salvare la preferenza.
 
+Se dopo il passaggio a `/sheets/` il comando apre un’altra web app, aggiungi Quadro alla schermata Home partendo dal nuovo indirizzo e riprova. Prima di rimuovere un’installazione precedente, verifica che le eventuali bozze siano state inviate.
+
 Le formule, le relative celle di espansione, i collegamenti e le celle protette sono esclusi dall'editing. I menu supportano liste testuali, intervalli espliciti e intervalli denominati semplici. I menu dinamici non risolvibili e le convalide Excel basate su formule richiedono il file originale. Il limite di importazione da file e link è 20 MB. Per i fogli collegati si applica il limite di 10 MB dell'export Drive.
+
+## Allenarsi offline
+
+Apri il foglio una prima volta online, nello stesso browser o nella stessa web app che userai in palestra. Quando nel menu **⋯** leggi **Disponibile offline**, Quadro ha salvato una copia locale. Puoi riaprirla senza rete, navigare tra le schede e compilare i campi.
+
+Con Excel puoi anche scaricare la copia aggiornata senza rete. Con Google Fogli il contatore **sul dispositivo** indica che le modifiche sono ancora da inviare. Quadro riprova quando il collegamento torna disponibile e la pagina è aperta. Se la sessione Google è scaduta, tocca **Ricollega Google**. I calcoli di Google si aggiornano alla sincronizzazione.
 
 ## Se Google chiede di consentire i cookie
 
 Apri l’indirizzo di Quadro direttamente in Safari o Chrome, in una scheda normale. Dopo l’accesso, **Scegli un foglio Google** mostra i fogli già autorizzati dal tuo account. Per autorizzare un nuovo foglio usa **Scegli da Drive**. Excel sul dispositivo e i link pubblici si aprono anche senza accesso Google.
 
-Quadro riusa il permesso temporaneo nello stesso browser e prova a rinnovarlo all’apertura quando è in scadenza. Puoi continuare a compilare la bozza dopo una disconnessione. Il browser conserva le modifiche del file e Quadro ritenta l’invio quando riapri la scheda o tocchi **Ricollega Google**. Se una cella è cambiata in Google Fogli, apri il contatore **Da rivedere** per confermare il tuo valore o rimuoverlo dalla bozza. L’invio del blocco riprende dopo la correzione.
+Quadro riusa il permesso temporaneo nello stesso browser. Se scade, puoi continuare a compilare la copia e usare **Ricollega Google** quando hai rete. Se una cella è cambiata in Google Fogli, apri il contatore **Da rivedere** per confermare il tuo valore o rimuoverlo dalla bozza. L’invio del blocco riprende dopo la correzione.
 
 ## Avvio locale
 

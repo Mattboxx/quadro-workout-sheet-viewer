@@ -32,6 +32,14 @@ Open [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/s
 
 The previous `/fogli/` address in this repository redirects to `/sheets/`. The GitHub project root and the Home Screen app scope stay the same.
 
+If iPhone opens a different web app after the timer shortcut runs, add Quadro to the Home Screen from `/sheets/` and test again. Check that edits have synced before removing a previous installation.
+
+## Work offline
+
+Open the workbook once online in the browser or installed web app you plan to use. The sheet menu shows **Available offline** when that installation has the app and a local copy. You can reopen the last workbook, navigate it, and edit it without a connection.
+
+Excel files can be edited and exported offline. For a connected Google spreadsheet, the counter shows changes **on this device** until they can be sent. Quadro retries while it is open and sends the batch when the connection is back and Google access is valid. If access has expired, use **Reconnect Google**. Google formula results refresh when Google is reachable again. Wait for the save confirmation before switching devices or clearing site data.
+
 ## Development and hosting
 
 Quadro is a static site hosted on GitHub Pages from the root of `main`. No build step or subscription is needed to run it. From the repository root, start a local preview:

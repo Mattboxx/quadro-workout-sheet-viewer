@@ -16,10 +16,10 @@
   <script defer src="workbook.js"></script>
   <script defer src="charts.js"></script>
   <script defer src="../config.js"></script>
-  <script defer src="../google.js?v=29"></script>
+  <script defer src="../google.js?v=30"></script>
   <script defer src="google-live.js"></script>
   <script defer src="timer.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=30"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -62,6 +62,7 @@
     <div id="google-session" class="connection-banner" hidden>
       <p id="google-session-label" role="status"></p>
       <button id="google-reconnect" class="button secondary" type="button">Ricollega Google</button>
+      <button id="google-retry-read" class="button secondary" type="button" hidden>Riprova</button>
     </div>
     <div id="batch-bar" class="batch-bar" role="region" aria-label="Salvataggio delle modifiche" hidden>
       <button id="batch-review" class="button subtle" type="button" aria-haspopup="dialog">Rivedi le modifiche</button>
