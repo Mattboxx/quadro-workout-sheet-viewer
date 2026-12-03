@@ -177,9 +177,8 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .help { font-size: .88rem; }
 #iphone-timer-settings { display: grid; gap: .6rem; }
 #iphone-timer-setup { padding: .65rem .7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-#iphone-timer-setup summary { color: var(--link); font-size: .9rem; font-weight: 650; cursor: pointer; }
-#iphone-timer-setup summary + p { margin: .55rem 0; }
-.shortcut-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .45rem; }
+#iphone-timer-setup > .help { margin: 0 0 .55rem; }
+.shortcut-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .notice { display: flex; align-items: flex-start; gap: .55rem; border: 1px solid #cfe0d4; color: var(--accent); background: var(--surface); padding: .65rem .72rem; border-radius: 11px; font-size: .9rem; line-height: 1.38; overflow-wrap: anywhere; }
 .notice.bad { color: #832d26; background: #fff2ef; border-color: #f2c9c2; }
 .panel[aria-busy=true] .notice:not(.bad)::before { content: ""; width: 1rem; height: 1rem; margin-top: .1rem; flex: 0 0 auto; border: 2px solid #b8ccbe; border-top-color: var(--accent); border-radius: 50%; animation: spin 750ms linear infinite; }
@@ -200,6 +199,8 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .open-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .5rem; }
 .privacy-link { margin-left: auto; padding: .55rem 0; text-underline-offset: .15em; }
 #color-settings, .pick-list { display: grid; gap: .4rem; }
+.pick-list { max-height: min(52dvh, 26rem, max(6rem, calc(100dvh - 14rem))); overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.pick-list button span { min-width: 0; }
 .edit-entry { display: flex; align-items: flex-start; gap: .45rem; }
 #edit-field { flex: 1; min-width: 0; }
 #edit-keyboard { flex: 0 0 44px; min-height: 48px; padding: 0; }

@@ -35,9 +35,12 @@
     ];
     return '<worksheet xmlns="' + ns + '"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="5" width="13" customWidth="1"/><col min="6" max="6" width="21" customWidth="1"/></cols>' +
       '<sheetData>' + rows(data) + '</sheetData><mergeCells count="3"><mergeCell ref="A1:F1"/><mergeCell ref="A8:C8"/><mergeCell ref="D8:F8"/></mergeCells>' +
-      '<dataValidations count="3"><dataValidation type="decimal" operator="between" allowBlank="1" sqref="C3:C6"><formula1>0</formula1><formula2>500</formula2></dataValidation>' +
+      '<dataValidations count="5"><dataValidation type="decimal" operator="between" allowBlank="1" sqref="C3:C6"><formula1>0</formula1><formula2>500</formula2></dataValidation>' +
       '<dataValidation type="whole" operator="between" allowBlank="1" sqref="D3:E6"><formula1>0</formula1><formula2>50</formula2></dataValidation>' +
-      '<dataValidation type="list" allowBlank="1" sqref="F3:F6"><formula1>"Completato,Parziale,Saltato"</formula1></dataValidation></dataValidations>' +
+      '<dataValidation type="list" allowBlank="1" sqref="F3 F5"><formula1>"Completato,Parziale,Saltato"</formula1></dataValidation>' +
+      '<dataValidation type="list" allowBlank="0" sqref="F4"><formula1>"Completato,,Parziale,Saltato"</formula1></dataValidation>' +
+      '<dataValidation type="list" allowBlank="1" sqref="F6"><formula1>"' +
+      Array.from({length: 16}, (_, i) => 'Opzione ' + (i + 1)).join(',') + '"</formula1></dataValidation></dataValidations>' +
       '<hyperlinks><hyperlink ref="A8" location="Riepilogo!A1"/><hyperlink ref="D8" location="' + esc("'" + dest + "'!A1") + '"/></hyperlinks></worksheet>';
   }
   const summary = '<worksheet xmlns="' + ns + '"><sheetData>' + rows([

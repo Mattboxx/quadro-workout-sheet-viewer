@@ -127,7 +127,8 @@ async function iPhoneTimerTest() {
     assert.equal(setupURL.searchParams.get('text'),'5');
     assert.equal(new URL(setupURL.searchParams.get('x-success')).hash,'#ritorno-timer');
     assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
-      'https://www.icloud.com/shortcuts/064c0a6e859e48c399854a5f3477d307');
+      'https://www.icloud.com/shortcuts/c712a69c56534045a817f77669b4f0a6');
+    assert.match(await phone.locator('#iphone-timer-setup').innerText(),/Aggiungi comando rapido/);
     await testLink.tap();
     const testURL = new URL(await phone.evaluate(() => window.timerLaunch));
     const testReturn = await ctx.newPage();
@@ -184,11 +185,11 @@ async function iPhoneTimerTest() {
     assert.equal(standaloneURL.searchParams.get('text'),'4');
     assert.equal(standaloneURL.searchParams.has('x-success'),false);
     await menuAction(phone,'Impostazioni');
-    await phone.locator('#iphone-timer-setup summary').click();
-    assert.equal(await phone.locator('#iphone-return-address').isVisible(),false);
-    assert.equal(await phone.locator('#iphone-return-browser').isVisible(),false);
+    await testLink.waitFor();
+    assert.doesNotMatch(await phone.locator('#iphone-timer-setup').innerText(),/rientro|web app|Apri URL/i);
     assert.deepEqual(await phone.locator('#timer-mode option').allTextContents(),['Timer di Quadro','Timer iPhone']);
     await phone.getByLabel('Timer delle pause').selectOption('quadro');
+    assert.equal(await testLink.isVisible(),false);
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
     await countdown.waitFor();
     assert.equal(await link.isVisible(),false);
@@ -215,7 +216,8 @@ async function connectedGoogleTest() {
       const changed = new Map();
       const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
-        values:(observed.newMenu ? ['Completato','Nota aggiornata'] : ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
+        values:(observed.newMenu ? ['Completato', '', ...Array.from({ length: 10 }, (_, i) => 'Nota ' + (i + 1)), 'Nota aggiornata'] :
+          ['Completato','Parziale','Saltato']).map(userEnteredValue => ({ userEnteredValue })) } } :
         { strict:true, condition:{ type:'NUMBER_BETWEEN', values:[{userEnteredValue:'0'},{userEnteredValue:'90'}] } };
       window.fetch = (input, config) => {
         const url = new URL(input, location.href);
@@ -423,7 +425,10 @@ async function connectedGoogleTest() {
     await manual();
     await review.getByText(/Il menu è cambiato/).waitFor();
     await review.getByRole('button',{name:'Rivedi',exact:true}).click();
-    await live.getByRole('button',{name:'Nota aggiornata',exact:true}).click();
+    const updatedChoices = live.getByRole('group',{name:'Valori disponibili',exact:true});
+    await updatedChoices.waitFor();
+    assert.equal(await updatedChoices.getByRole('button').count(),12);
+    await updatedChoices.getByRole('button',{name:'Nota aggiornata',exact:true}).click();
     await manual();
     await saved(1);
     await editButton(live,'F5').click();
@@ -434,6 +439,13 @@ async function connectedGoogleTest() {
     checkWrites((await seenWrites()).at(-1).data,[
       {range:"'Allenamento A'!F5",values:[['']]}, {range:"'Allenamento A'!E7",values:[[12]]}
     ]);
+    const writesAfterClear = (await seenWrites()).length;
+    await editButton(live,'F5').tap();
+    assert.equal(await live.getByRole('button',{name:'Svuota',exact:true}).isVisible(),false);
+    await live.getByRole('button',{name:'Chiudi',exact:true}).tap();
+    await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    assert.equal(await live.locator('#batch-save').isVisible(),false);
+    assert.equal((await seenWrites()).length,writesAfterClear);
     await setFlag('lostReply',true);
     await stage('C3','70');
     await manual();
@@ -682,6 +694,35 @@ try {
   await page.locator('#edit-dialog').waitFor({ state:'hidden' });
   const pickerTime = performance.now() - clickAt;
   assert.equal(await page.locator('[data-cell=F5]').innerText(), 'Parziale');
+
+  const choices = page.getByRole('group',{name:'Valori disponibili',exact:true});
+  const clearChoice = page.getByRole('button',{name:'Svuota',exact:true});
+  const closeChoice = page.getByRole('button',{name:'Chiudi',exact:true});
+  await editButton(page,'F6').tap();
+  await choices.getByRole('button',{name:'Opzione 1',exact:true}).waitFor();
+  assert.equal(await choices.getByRole('button').count(),16);
+  assert.equal(await choices.evaluate(el => el.scrollHeight > el.clientHeight),true);
+  assert.equal(await clearChoice.isVisible(),false);
+  await closeChoice.click();
+  await choices.waitFor({state:'hidden'});
+  assert.equal(await editButton(page,'F6').innerText(),'Scegli');
+  await editButton(page,'F6').tap();
+  await choices.getByRole('button',{name:'Opzione 16',exact:true}).click();
+  await choices.waitFor({state:'hidden'});
+  assert.equal(await editButton(page,'F6').innerText(),'Opzione 16');
+  await editButton(page,'F6').tap();
+  assert.equal(await choices.getByRole('button',{name:'Opzione 16',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.ok(await choices.evaluate(el => el.scrollTop > 0),'La scelta attuale deve essere in vista alla riapertura');
+  await checkDialog(page,'Scegli un valore','selettore-lungo-mobile');
+  await clearChoice.tap();
+  await choices.waitFor({state:'hidden'});
+  assert.equal(await editButton(page,'F6').innerText(),'Scegli');
+  await editButton(page,'F4').tap();
+  assert.equal(await choices.getByRole('button').count(),3);
+  assert.equal(await clearChoice.isVisible(),false);
+  await closeChoice.click();
+  await choices.waitFor({state:'hidden'});
+  assert.equal(await editButton(page,'F4').innerText(),'Completato');
 
   await checkNumericKeyboard(page,'E6','numeric','12');
   await page.getByRole('button',{name:'Chiudi',exact:true}).click();

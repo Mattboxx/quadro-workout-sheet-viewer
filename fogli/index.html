@@ -9,7 +9,7 @@
   <title>Quadro · Lettore fogli</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=26">
+  <link rel="stylesheet" href="app.css?v=28">
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
   <script defer src="workbook.js"></script>
@@ -18,7 +18,7 @@
   <script defer src="../google.js?v=22"></script>
   <script defer src="google-live.js?v=22"></script>
   <script defer src="timer.js?v=22"></script>
-  <script defer src="app.js?v=27"></script>
+  <script defer src="app.js?v=28"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -158,21 +158,18 @@
       </button>
       <div id="iphone-timer-settings" hidden>
         <label for="timer-mode">Timer delle pause</label>
-        <select id="timer-mode" aria-describedby="iphone-timer-hint">
+        <select id="timer-mode">
           <option value="quadro">Timer di Quadro</option>
           <option value="iphone">Timer iPhone</option>
         </select>
-        <p id="iphone-timer-hint" class="muted help">Il timer di Quadro resta sulla scheda. Il timer iPhone passa da Comandi Rapidi e avvisa anche a schermo bloccato.</p>
-        <details id="iphone-timer-setup" hidden>
-          <summary>Configura il timer iPhone</summary>
-          <p class="muted help">Aggiungi il comando <strong>Timer Quadro</strong> una volta. Se l’hai già aggiunto, passa alla prova.</p>
+        <div id="iphone-timer-setup" hidden>
+          <p class="muted help">Apri il link e tocca <strong>Aggiungi comando rapido</strong> in Comandi Rapidi.</p>
           <div class="shortcut-actions">
-            <a class="button secondary" href="https://www.icloud.com/shortcuts/064c0a6e859e48c399854a5f3477d307" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
+            <a class="button secondary" href="https://www.icloud.com/shortcuts/c712a69c56534045a817f77669b4f0a6" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
             <a class="button secondary" id="iphone-timer-test">Prova 5 secondi</a>
           </div>
           <p id="iphone-timer-status" class="notice" role="status" hidden></p>
-          <p class="muted help">Il comando condiviso include il rientro nella web app di Quadro.</p>
-        </details>
+        </div>
       </div>
       <label for="mode">Campi modificabili</label>
       <select id="mode">

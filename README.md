@@ -17,7 +17,7 @@ The example is a blank, Italian-language workout template. Sign in to Google to 
 ### Train from your phone
 
 - Tap a link to jump to a section, or use **⋯** to switch, search, or reorder tabs. Choose a default tab under **Impostazioni → Scheda iniziale** to start there each day.
-- Tap an editable cell to enter a value. Numeric fields offer a numeric keypad. A check confirms the draft, × cancels the current edit, and **Svuota** explicitly clears a value.
+- Tap an editable cell to enter a value. Dropdown choices open directly, and tapping a choice applies it. Use **Svuota** to clear an existing value when the workbook allows blanks. For typed values, the check confirms the draft and × cancels the current edit. Numeric fields offer a numeric keypad.
 - For a connected sheet, **Salva modifiche** sends the batch immediately. Quadro also attempts to save after a short pause and keeps pending edits in the current browser when the connection drops. Check the save status before switching devices or clearing browser data.
 - Grid letters, row numbers, and cell addresses are hidden by default. Turn on **Impostazioni → Coordinate della griglia** to see them.
 - Tap the timer icon next to a duration such as **Pausa 3:00**. On iPhone, Quadro can also use a system timer through Shortcuts.
@@ -28,11 +28,7 @@ Use ordinary worksheet links and explicit dropdown or input validation rules. Fo
 
 ### iPhone timer and Home Screen
 
-Open [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/fogli/) and choose **Share → Add to Home Screen**. For the system timer, install [Timer Quadro](https://www.icloud.com/shortcuts/064c0a6e859e48c399854a5f3477d307), select **Timer iPhone** in Quadro settings, and set the shortcut’s **Open URL** action to:
-
-```text
-webapp://mattboxx.github.io/quadro-workout-sheet-viewer/fogli/
-```
+Open [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/fogli/) and choose **Share → Add to Home Screen**. To use the system timer, select **Timer iPhone** in Quadro settings, open [Timer Quadro](https://www.icloud.com/shortcuts/c712a69c56534045a817f77669b4f0a6), and tap **Add Shortcut** in the Shortcuts app. Back in Quadro settings, use **Prova 5 secondi** to test it and **Applica** to save your timer preference.
 
 If you installed Quadro before the GitHub rename, add the current address to the Home Screen. iOS may treat it as a separate installation. Check your workbook and sync status before removing the old icon.
 

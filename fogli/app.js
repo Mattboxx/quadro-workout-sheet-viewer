@@ -1099,20 +1099,17 @@
     $('clear').hidden = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
     $('edit-label').hidden = false;
     $('edit-form').querySelector('[type=submit]').hidden = false;
-    if (picks.length && picks.length <= 8) {
-      input = node('div', { id: 'edit-value', class: 'pick-list', role:'group', 'aria-label':'Valori disponibili', 'aria-describedby':'edit-context edit-hint' }, picks.map(pick =>
-        node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(current) === pick, click: () => saveCell(optionValue(cell, pick)) },
-          node('span', null, pick), String(current) === pick ? icon('check', 'selection-icon') : null)));
-      message(hint, [source.kind === 'google' ? 'Tocca una voce per confermarla.' : 'Tocca una voce per salvarla.',cell.rule.message].filter(Boolean).join(' '));
+    if (picks.length) {
+      const currentChoice = String(current);
+      input = node('div', { id: 'edit-value', class: 'pick-list', role:'group', 'aria-label':'Valori disponibili', 'aria-describedby':'edit-context edit-hint' }, picks.map(pick => {
+        const selected = currentChoice === pick;
+        return node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(selected), click: () => saveCell(optionValue(cell, pick)) },
+          node('span', null, pick), selected ? icon('check', 'selection-icon') : null);
+      }));
+      message(hint, cell.rule.message || '');
       $('edit-label').hidden = true;
       $('edit-context').hidden = !context;
       $('edit-form').querySelector('[type=submit]').hidden = true;
-    } else if (picks.length) {
-      input = node('select', { id: 'edit-value', required:true, 'aria-describedby':'edit-hint edit-error' }, node('option', { value: '' }, 'Scegli'),
-        picks.map(pick => node('option', { value: pick }, pick)));
-      input.value = String(current);
-      message(hint, cell.rule.message || '');
-      if (source.kind === 'google' && !issue) $('edit-form').querySelector('[type=submit]').hidden = true;
     } else {
       const type = cell.rule?.type;
       const isDate = type === 'date' || cell.style.date;
@@ -1143,7 +1140,10 @@
       if (!dialog.open) dialog.show();
       input.focus({preventScroll:true});
       if (input.type === 'text') input.select();
-    } else toggleDialog('edit-dialog');
+    } else {
+      toggleDialog('edit-dialog');
+      input.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+    }
     markEditedCell();
     fitEditToViewport();
     $('edit-reconnect').hidden = true;
@@ -1173,7 +1173,8 @@
     }
   }
   function options(cell) {
-    return cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
+    const choices = cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
+    return choices.filter(choice => typeof choice === 'string' && choice.trim() !== '');
   }
   function optionValue(cell, raw) {
     return typeof valueOf(cell) === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
@@ -1647,7 +1648,6 @@
       $('iphone-timer-test').href = timer.clockURL(5);
       message($('iphone-timer-status'),'');
       $('iphone-timer-setup').hidden = $('timer-mode').value === 'quadro';
-      $('iphone-timer-setup').open = !!testMode;
     }
     $('mode').value = rule.mode;
     const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
@@ -1661,9 +1661,7 @@
   $('iphone-timer-test').addEventListener('click',() => rememberTimerReturn($('timer-mode').value));
   $('mode').addEventListener('change', () => { $('color-settings').hidden = $('mode').value !== 'color'; });
   $('timer-mode').addEventListener('change', () => {
-    const enabled = $('timer-mode').value !== 'quadro';
-    $('iphone-timer-setup').hidden = !enabled;
-    $('iphone-timer-setup').open = enabled;
+    $('iphone-timer-setup').hidden = $('timer-mode').value === 'quadro';
   });
   $('color').addEventListener('change', () => { if ($('color').value !== 'custom') $('custom-color').value = $('color').value; });
   $('custom-color').addEventListener('input', () => { $('color').value = 'custom'; });
@@ -1724,13 +1722,6 @@
       }
       updateBatchBar();
       scheduleBatch(3500);
-    }
-  });
-  $('edit-form').addEventListener('change',event => {
-    if (edited?.rule?.type === 'list' && source.kind === 'google' &&
-      event.target.id === 'edit-value' && event.target instanceof HTMLSelectElement) {
-      try { saveCell(parseValue(edited,event.target.value)); }
-      catch (error) { message($('edit-error'),error.message,true); }
     }
   });
   $('edit-form').addEventListener('submit', event => {
