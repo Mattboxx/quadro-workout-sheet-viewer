@@ -9,7 +9,7 @@
   <title>Quadro · Lettore fogli</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=34">
+  <link rel="stylesheet" href="app.css?v=35">
   <script defer src="../i18n.js"></script>
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
@@ -19,7 +19,7 @@
   <script defer src="../google.js?v=30"></script>
   <script defer src="google-live.js"></script>
   <script defer src="timer.js"></script>
-  <script defer src="app.js?v=31"></script>
+  <script defer src="app.js?v=35"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -217,6 +217,7 @@
       <p id="edit-context" class="field-context" hidden></p>
       <p id="edit-hint" class="muted help" hidden></p>
       <div class="edit-entry">
+        <button class="button subtle" id="clear" type="button" aria-label="Svuota" title="Svuota"><svg class="ui-icon" aria-hidden="true"><use href="#i-erase"/></svg><span>Svuota</span></button>
         <div id="edit-field"></div>
         <button id="edit-keyboard" class="button subtle" type="button" aria-controls="edit-value" aria-label="Tastiera completa" title="Tastiera completa" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-keyboard"/></svg></button>
       </div>
@@ -225,7 +226,6 @@
       <div class="edit-actions">
         <button class="button primary" id="edit-submit" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg><span id="edit-submit-label">Salva</span></button>
       </div>
-      <button class="button subtle" id="clear" type="button" aria-label="Svuota"><svg class="ui-icon" aria-hidden="true"><use href="#i-erase"/></svg><span>Svuota</span></button>
     </form>
   </dialog>
   <dialog id="batch-dialog" class="panel" aria-labelledby="batch-title">

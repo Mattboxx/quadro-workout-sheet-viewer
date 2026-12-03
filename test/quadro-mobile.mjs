@@ -341,6 +341,7 @@ async function connectedGoogleTest() {
     for (const [cell,label] of [['B11','Serie 1'],['D11','Serie 2'],['D10','RIR finale'],['C3','Carico (kg)']]) {
       await editButton(live,cell).tap();
       assert.equal(await live.locator('#edit-title').innerText(),label);
+      if (cell === 'D10') assert.equal(await live.locator('#edit-value').getAttribute('inputmode'),'numeric');
       await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
       await live.locator('#edit-dialog').waitFor({state:'hidden'});
     }
@@ -356,9 +357,9 @@ async function connectedGoogleTest() {
         'Annulla e Conferma devono stare su lati e righe opposti a ' + width + ' px.');
       assert.ok(field && field.y - (cancel.y + cancel.height) >= 6,
         'Annulla deve avere un margine verticale dal campo di inserimento a ' + width + ' px.');
-      assert.ok(clear && clear.height >= 44 && clear.y >= confirm.y + confirm.height &&
+      assert.ok(clear && clear.height >= 44 && Math.abs(clear.y - field.y) <= 1 && clear.x + clear.width < field.x &&
         confirm.x - (clear.x + clear.width) >= 100,
-        'Svuota deve stare a sinistra su una riga separata dalla spunta a ' + width + ' px.');
+        'Svuota deve stare a sinistra del campo, sulla stessa riga e lontano dalla spunta a ' + width + ' px.');
       await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
       await live.locator('#edit-dialog').waitFor({state:'hidden'});
     }

@@ -1179,7 +1179,9 @@
       const type = cell.rule?.type;
       const isDate = type === 'date' || cell.style.date;
       if (!isDate && type !== 'list' && type !== 'textLength' && (type || !cell.inputLabel)) {
-        if (type === 'whole') numberMode = 'numeric';
+        if (type === 'whole' || /^(rir(?: finale| final)?|final rir|reps? in reserve|ripetizioni in riserva)$/i.test(context)) {
+          numberMode = 'numeric';
+        }
         else if (type === 'decimal' || typeof current === 'number' || (current === '' && cell.style.numeric)) numberMode = 'decimal';
       }
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: numberMode,
