@@ -473,12 +473,25 @@
     return max;
   }
   function locationHint(cell, tab = active) {
-    const isLabel = x => x && typeof x.value === 'string' && x.value && !mutable(x,tab) && !x.link;
-    const row = tab.rows.get(cell.row) || [];
-    const label = row.find(x => x.col < cell.col && isLabel(x));
-    const candidates = [cell.row - 1, cell.row - 2, cell.row - 3, cell.row - 4, cell.row - 5, cell.row - 6, cell.row - 7, cell.row - 8];
-    const above = candidates.map(y => tab.cells.get(W.colName(cell.col) + y)).find(isLabel);
-    return [label?.value, above?.value].filter(Boolean).join(' · ');
+    const labelText = candidate => {
+      if (!candidate || candidate.link || mutable(candidate,tab)) return '';
+      const value = currentValue(tab.name,candidate.name) ?? candidate.value;
+      return typeof value === 'string' && !/[\r\n]/.test(value.trim()) ? value.trim() : '';
+    };
+    const left = cell.col > 1 ? labelText(tab.cells.get(W.colName(cell.col-1) + cell.row)) : '';
+    if (left) return left;
+    const column = W.colName(cell.col);
+    for (let row = cell.row - 1; row >= Math.max(1,cell.row - 8); row--) {
+      const heading = tab.cells.get(column + row);
+      if (!heading?.style.bold || heading.formula || !labelText(heading)) continue;
+      // Only reuse a column label from a row of headers, not a value from a previous input row.
+      const peers = tab.rows.get(row) || [];
+      if (!peers.some(candidate => mutable(candidate,tab)) &&
+          peers.some(candidate => candidate !== heading && candidate.style.bold && !candidate.formula && labelText(candidate))) {
+        return labelText(heading);
+      }
+    }
+    return '';
   }
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');

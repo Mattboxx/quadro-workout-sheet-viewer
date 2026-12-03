@@ -338,6 +338,12 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
     await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
     await live.evaluate(() => { window.googleTest.readError = false; });
+    for (const [cell,label] of [['B11','Serie 1'],['D11','Serie 2'],['D10','RIR finale'],['C3','Carico (kg)']]) {
+      await editButton(live,cell).tap();
+      assert.equal(await live.locator('#edit-title').innerText(),label);
+      await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
+      await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    }
     const stage = async (cell,value) => {
       await editButton(live,cell).tap();
       assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
