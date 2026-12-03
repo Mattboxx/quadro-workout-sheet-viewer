@@ -9,16 +9,16 @@
   <title>Quadro · Lettore fogli</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=22">
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
   <script defer src="workbook.js"></script>
   <script defer src="charts.js"></script>
   <script defer src="../config.js"></script>
-  <script defer src="../google.js"></script>
-  <script defer src="google-live.js"></script>
-  <script defer src="timer.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="../google.js?v=22"></script>
+  <script defer src="google-live.js?v=22"></script>
+  <script defer src="timer.js?v=22"></script>
+  <script defer src="app.js?v=22"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -52,14 +52,19 @@
     <div class="empty-start"><button id="empty-open" class="button primary" type="button" aria-haspopup="dialog" disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button></div>
   </main>
   <div id="status" role="status" class="status" hidden></div>
-  <div id="google-session" class="connection-banner" hidden>
-    <p id="google-session-label" role="status"></p>
-    <button id="google-reconnect" class="button secondary" type="button">Ricollega Google</button>
+  <div id="top-bars">
+    <div id="google-session" class="connection-banner" hidden>
+      <p id="google-session-label" role="status"></p>
+      <button id="google-reconnect" class="button secondary" type="button">Ricollega Google</button>
+    </div>
+    <div id="batch-bar" class="batch-bar" role="region" aria-label="Salvataggio delle modifiche" hidden>
+      <button id="batch-review" class="button subtle" type="button" aria-haspopup="dialog">Rivedi le modifiche</button>
+      <button id="batch-save" class="button primary" type="button">Salva modifiche</button>
+    </div>
   </div>
   <div class="rest-timer" id="rest-timer" role="region" aria-label="Timer" hidden>
     <div><p id="timer-state" role="status">Timer</p><time id="timer-count">0:00</time></div>
     <button id="timer-toggle" type="button" class="timer-control" aria-label="Metti in pausa il timer" title="Metti in pausa il timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
-    <a id="timer-iphone" class="timer-control" aria-label="Avvia il tempo rimanente in Orologio" title="Avvia in Orologio" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"/></svg></a>
     <button id="timer-close" type="button" class="timer-control" aria-label="Chiudi timer" title="Chiudi timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="floating">
@@ -69,8 +74,10 @@
   </div>
   <dialog id="menu-dialog" class="panel" aria-labelledby="menu-title">
     <div class="dialog-head">
-      <span id="menu-sheet-icon" class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
-      <button id="order-tabs" class="dialog-icon order-button" type="button" aria-label="Riordina" title="Riordina" aria-controls="tabs" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-order"/></svg></button>
+      <div class="menu-mark">
+        <span id="menu-sheet-icon" class="dialog-icon" aria-hidden="true"><svg class="ui-icon"><use href="#i-grid"/></svg></span>
+        <button id="order-tabs" class="dialog-icon order-button" type="button" aria-label="Riordina" title="Riordina" aria-controls="tabs" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-order"/></svg></button>
+      </div>
       <div class="dialog-heading"><h2 id="menu-title">Fogli</h2><p id="file-name"></p><p id="file-info" class="muted"></p></div>
       <button class="close" type="button" data-close aria-label="Chiudi" autofocus><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
@@ -151,21 +158,18 @@
         <label for="timer-mode">Timer delle pause</label>
         <select id="timer-mode" aria-describedby="iphone-timer-hint">
           <option value="quadro">Timer di Quadro</option>
-          <option value="iphone">Timer di Quadro + pulsante Orologio</option>
-          <option value="iphone-direct">Orologio al tocco</option>
+          <option value="iphone">Timer iPhone</option>
         </select>
-        <p id="iphone-timer-hint" class="muted help">Il timer di Quadro resta sulla scheda. Orologio avvisa anche a schermo bloccato e passa da Comandi Rapidi. Puoi avviarlo dalla durata o dall’icona nel timer di Quadro.</p>
+        <p id="iphone-timer-hint" class="muted help">Il timer di Quadro resta sulla scheda. Il timer iPhone passa da Comandi Rapidi e avvisa anche a schermo bloccato.</p>
         <details id="iphone-timer-setup" hidden>
           <summary>Configura il timer iPhone</summary>
           <p class="muted help">Aggiungi il comando <strong>Timer Quadro</strong> una volta. Se l’hai già aggiunto, passa alla prova.</p>
           <div class="shortcut-actions">
-            <a class="button secondary" href="https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
+            <a class="button secondary" href="https://www.icloud.com/shortcuts/064c0a6e859e48c399854a5f3477d307" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
             <a class="button secondary" id="iphone-timer-test">Prova 5 secondi</a>
           </div>
           <p id="iphone-timer-status" class="notice" role="status" hidden></p>
-          <p id="iphone-return-browser" class="muted help">Se usi Safari e iOS resta in Comandi Rapidi, aggiungi <strong>Apri URL</strong> dopo <strong>Avvia timer</strong> nel comando Timer Quadro. Incolla questo indirizzo per ritrovare la scheda.</p>
-          <p id="iphone-return-web-app" class="muted help" hidden><strong>Prova 5 secondi</strong> tenta il ritorno alla web app. Se resti in Comandi Rapidi, aggiungi <strong>Apri URL</strong> dopo <strong>Avvia timer</strong> nel comando Timer Quadro e incolla l’indirizzo qui sotto. Il rientro dipende dalla versione di iOS.</p>
-          <code id="iphone-return-address" class="return-address"></code>
+          <p class="muted help">Il comando condiviso include il rientro nella web app di Quadro.</p>
         </details>
       </div>
       <label for="mode">Campi modificabili</label>
@@ -203,9 +207,20 @@
       <button id="edit-reconnect" class="button secondary" type="button" hidden>Ricollega Google</button>
       <div class="edit-actions">
         <button class="button subtle" id="clear" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-erase"/></svg>Svuota</button>
-        <button class="button primary" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>Salva</button>
+        <button class="button primary" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg><span id="edit-submit-label">Salva</span></button>
       </div>
     </form>
+  </dialog>
+  <dialog id="batch-dialog" class="panel" aria-labelledby="batch-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-edit"/></svg></span>
+      <h2 class="dialog-heading" id="batch-title">Modifiche da salvare</h2>
+      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="batch-status" class="notice" role="status" hidden></p>
+    <ul id="batch-list" class="batch-list"></ul>
+    <button id="batch-reconnect" class="button secondary" type="button" hidden>Ricollega Google</button>
+    <button id="batch-confirm" class="button primary" type="button">Salva modifiche</button>
   </dialog>
 </body>
 </html>

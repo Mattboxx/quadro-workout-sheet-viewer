@@ -166,12 +166,14 @@
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
       const bearer = token.value;
       let response;
+      const payload = body === undefined ? undefined : JSON.stringify(body);
       try {
         response = await env.fetch(url, {
           method: body === undefined ? 'GET' : 'POST',
           cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
           headers: { Authorization: 'Bearer ' + bearer, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-          body: body === undefined ? undefined : JSON.stringify(body)
+          body: payload,
+          keepalive: !!(writing && payload && new TextEncoder().encode(payload).length <= 60000)
         });
       } catch { throw new GoogleError(errorMessage(0)); }
       if (!response.ok) {

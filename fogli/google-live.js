@@ -71,47 +71,81 @@
       canEdit: meta.capabilities?.canEdit === true, gids, bounds, theme: grid.properties?.spreadsheetTheme,
       url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
   }
-  async function write(source, sheet, cell, value, expected, policy) {
-    if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
-    const range = a1(sheet, cell.name);
-    const labelled = cell.inputLabel && cell.col > 1;
-    const inspectedRange = labelled ? a1(sheet,W.colName(cell.col-1)+cell.row+':'+cell.name) : range;
-    const grid = await client.grid(source.id, [inspectedRange], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
-      + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation', { protection:true });
-    const fetched = grid.sheets?.find(tab => tab.properties.title === sheet);
-    if (!fetched) throw new Error('Google non trova più il foglio. Aggiorna i dati.');
-    const cells = fetched.data?.[0]?.rowData?.[0]?.values || [];
-    const data = cells[labelled ? 1 : 0] || {};
-    const validation = checkCell(data,fetched,grid.properties?.spreadsheetTheme,cell,policy,labelled ? raw(cells[0]?.userEnteredValue) : '');
-    const latest = editorRule(validation, cell.rule);
-    if (value !== '' && latest?.strict) {
-      const wrongChoice = latest.picks && !latest.picks.includes(String(value));
-      const numeric = ['whole','decimal','date'].includes(latest.type);
-      if (wrongChoice || numeric && (typeof value !== 'number' || latest.operator && !W.includesRange(latest, value))) {
-        const text = wrongChoice ? 'Il menu è cambiato. Scegli una delle opzioni aggiornate.' :
-          'Il valore non rispetta i limiti impostati in Google Fogli.';
-        const error = new Error(latest.message ? text + ' ' + latest.message : text);
-        error.validation = validation;
-        throw error;
-      }
+  const guardFields = 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
+    + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation';
+  const gridKey = (row,col) => row + ':' + col;
+  function indexedCells(sheet) {
+    const cells = new Map();
+    for (const block of sheet.data || []) {
+      (block.rowData || []).forEach((row,i) => (row.values || []).forEach((cell,j) => {
+        cells.set(gridKey((block.startRow || 0)+i+1,(block.startColumn || 0)+j+1),cell);
+      }));
     }
-    const current = raw(data.userEnteredValue);
-    if (!Object.is(current, expected)) {
-      if (Object.is(current, value)) return current;
-      const error = new Error('La cella è cambiata in Google Fogli. Il valore attuale è ' + (current === '' ? 'vuoto' : String(current)) + '. Chiudi e riapri il campo per decidere cosa scrivere.');
-      error.current = current;
+    return cells;
+  }
+  function checkValue(validation, cell, value) {
+    const latest = editorRule(validation,cell.rule);
+    if (!latest?.strict) return;
+    if (value === '') {
+      if (!latest.ignoreBlank) throw new Error('Questa cella richiede un valore.');
+      return;
+    }
+    const wrongChoice = latest.picks && !latest.picks.includes(String(value));
+    const numeric = ['whole','decimal','date'].includes(latest.type);
+    const wrongNumber = numeric && (typeof value !== 'number' || !W.includesRange(latest,value) ||
+      latest.type === 'whole' && !Number.isInteger(value));
+    if (wrongChoice || wrongNumber) {
+      const text = wrongChoice ? 'Il menu è cambiato. Scegli una delle opzioni aggiornate.' :
+        'Il valore non rispetta i limiti impostati in Google Fogli.';
+      const error = new Error(latest.message ? text + ' ' + latest.message : text);
+      error.validation = validation;
       throw error;
     }
-    if (Object.is(current, value)) return current;
-    try {
-      if (value === '') await client.clear(source.id, range);
-      else await client.write(source.id, [{ ref: range, value }], 'RAW');
-    } catch (error) {
-      if (error.status !== 400) throw error;
-      const message = validation?.inputMessage;
-      throw new Error(sheet + ' · ' + cell.name + '. ' + error.message + (message ? ' ' + message : ''));
+  }
+  function inspectionRange(entry) {
+    const { sheet, cell } = entry;
+    return a1(sheet,cell.inputLabel && cell.col > 1 ? W.colName(cell.col-1)+cell.row+':'+cell.name : cell.name);
+  }
+  async function writeBatch(source, entries, policy) {
+    if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
+    const writes = [], issues = [];
+    // Limit the size of the range queries while keeping a single atomic write.
+    for (let i=0; i<entries.length; i+=35) {
+      const group = entries.slice(i,i+35);
+      const ranges = group.filter(entry => entry.cell).map(inspectionRange);
+      const grid = ranges.length ? await client.grid(source.id,ranges,guardFields,{ protection:true }) : {};
+      const tabs = new Map((grid.sheets || []).map(sheet => [sheet.properties.title,{ sheet,cells:indexedCells(sheet) }]));
+      for (const entry of group) {
+        const { sheet, name, cell, value, expected } = entry;
+        try {
+          const tab = tabs.get(sheet);
+          if (!cell || !tab) throw new Error('Cella non trovata. Aggiorna il foglio e verifica la posizione.');
+          const data = tab.cells.get(gridKey(cell.row,cell.col)) || {};
+          const label = raw(tab.cells.get(gridKey(cell.row,cell.col-1))?.userEnteredValue);
+          const validation = checkCell(data,tab.sheet,grid.properties?.spreadsheetTheme,cell,policy,label);
+          const current = raw(data.userEnteredValue);
+          if (Object.is(current,value)) continue;
+          checkValue(validation,cell,value);
+          if (!Object.is(current,expected)) {
+            const error = new Error('La cella è cambiata in Google Fogli. Ora contiene ' + (current === '' ? 'un valore vuoto' : String(current)) + '. Rivedi la bozza.');
+            error.current = current;
+            throw error;
+          }
+          writes.push({ ref:a1(sheet,name),value });
+        } catch (error) {
+          issues.push({ sheet,name,message:error.message,current:error.current,validation:error.validation });
+        }
+      }
     }
-    return value;
+    if (issues.length) {
+      const error = new Error('Rivedi le celle segnalate e riprova. La bozza è ancora da salvare.');
+      error.issues = issues;
+      throw error;
+    }
+    if (writes.length) {
+      const ack = await client.write(source.id,writes,'RAW');
+      if (ack.totalUpdatedCells !== writes.length) throw new Error('Google ha restituito una conferma incompleta. Riprova per verificare le celle.');
+    }
   }
   async function read(source, sheet, rows, left, right) {
     const bounds = source.bounds?.[sheet];
@@ -164,6 +198,6 @@
     authorize: (silent = false) => client.signIn('fogli', silent), disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
-    loadFile, checkCell, editorRule, read, write
+    loadFile, editorRule, read, writeBatch
   };
 })();

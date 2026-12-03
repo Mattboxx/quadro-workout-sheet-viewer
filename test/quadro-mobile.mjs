@@ -82,7 +82,7 @@ async function iPhoneTimerTest() {
   try {
     await ctx.addInitScript({path:fixtureScript});
     await ctx.addInitScript(() => document.addEventListener('click', event => {
-      const anchor = event.target.closest('a.quick-timer,#timer-iphone,#iphone-timer-test');
+      const anchor = event.target.closest('a.quick-timer,#iphone-timer-test');
       if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
     }));
     const phone = await ctx.newPage();
@@ -118,7 +118,7 @@ async function iPhoneTimerTest() {
     assert.equal(setupURL.searchParams.get('text'),'5');
     assert.equal(new URL(setupURL.searchParams.get('x-success')).hash,'#ritorno-timer');
     assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
-      'https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973');
+      'https://www.icloud.com/shortcuts/064c0a6e859e48c399854a5f3477d307');
     await testLink.tap();
     const testURL = new URL(await phone.evaluate(() => window.timerLaunch));
     const testReturn = await ctx.newPage();
@@ -134,17 +134,11 @@ async function iPhoneTimerTest() {
     });
     assert.equal(chromeReturn,'googlechromes://example.com/fogli/');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
-    const link = phone.getByRole('link',{name:'Avvia il tempo rimanente in Orologio',exact:true});
+    const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
     const countdown = phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true});
     await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).click();
     await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
     await phone.locator('.target[data-cell=A1]').waitFor();
-    await phone.clock.setFixedTime(new Date());
-    await phone.evaluate(() => { delete window.timerLaunch; });
-    await countdown.tap();
-    assert.equal(await phone.locator('#rest-timer').isVisible(),true);
-    assert.equal(await phone.evaluate(() => window.timerLaunch),undefined);
-    assert.equal(await phone.locator('#timer-count').textContent(),'0:04');
     const beforeTap = await link.getAttribute('href');
     await link.tap();
     assert.equal(await phone.evaluate(() => window.timerLaunch),beforeTap);
@@ -167,7 +161,7 @@ async function iPhoneTimerTest() {
     assert.equal(new URL(returned.url()).hash,'');
     assert.equal(new URL(returned.url()).searchParams.has('result'),false);
     await returned.close();
-    assert.equal(await phone.locator('#rest-timer').isVisible(),true);
+    assert.equal(await phone.locator('#rest-timer').isVisible(),false);
     assert.equal(await phone.evaluate(() => new URL(window.QuadroTimer.clockURL(210)).searchParams.get('text')),'210');
     await phone.getByRole('button',{name:'Torna al link precedente',exact:true}).click();
     await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
@@ -176,30 +170,15 @@ async function iPhoneTimerTest() {
     await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).tap();
     await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).tap();
     await phone.locator('.target[data-cell=A1]').waitFor();
-    await countdown.tap();
     await link.tap();
     const standaloneURL = new URL(await phone.evaluate(() => window.timerLaunch));
-    const publicPage = new URL(origin), webAppURL = 'webapp://' + publicPage.host + publicPage.pathname;
     assert.equal(standaloneURL.searchParams.get('text'),'4');
-    assert.equal(standaloneURL.searchParams.get('x-success'),webAppURL);
-    const installed = await ctx.newPage();
-    await installed.goto(origin);
-    await installed.locator('.target[data-cell=A1]').waitFor();
-    assert.equal(await installed.getByRole('button',{name:'Torna al link precedente',exact:true}).isVisible(),true);
-    await installed.close();
+    assert.equal(standaloneURL.searchParams.has('x-success'),false);
     await menuAction(phone,'Impostazioni');
     await phone.locator('#iphone-timer-setup summary').click();
-    assert.equal(await phone.locator('#iphone-return-address').textContent(),webAppURL);
-    assert.equal(await phone.locator('#iphone-return-web-app').isVisible(),true);
+    assert.equal(await phone.locator('#iphone-return-address').isVisible(),false);
     assert.equal(await phone.locator('#iphone-return-browser').isVisible(),false);
-    await phone.getByLabel('Timer delle pause').selectOption('iphone-direct');
-    await phone.getByRole('button',{name:'Applica',exact:true}).click();
-    const direct = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
-    await direct.tap();
-    const directURL = new URL(await phone.evaluate(() => window.timerLaunch));
-    assert.equal(directURL.searchParams.get('text'),'4');
-    assert.equal(directURL.searchParams.get('x-success'),webAppURL);
-    await menuAction(phone,'Impostazioni');
+    assert.deepEqual(await phone.locator('#timer-mode option').allTextContents(),['Timer di Quadro','Timer iPhone']);
     await phone.getByLabel('Timer delle pause').selectOption('quadro');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
     await countdown.waitFor();
@@ -219,11 +198,11 @@ async function connectedGoogleTest() {
       'ViewId:{SPREADSHEETS:1},Response:{ACTION:"action",DOCUMENTS:"docs"},Action:{PICKED:"picked",CANCEL:"cancel",ERROR:"error"},Document:{ID:"id",NAME:"name"}}};' }));
     await ctx.addInitScript(() => {
       if (navigator.serviceWorker) navigator.serviceWorker.register = async () => ({});
-      sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
+      sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+3600000 }));
       const request = window.fetch.bind(window);
       let mock;
-      const observed = window.googleTest = { reads:0, guardReads:0, metaReads:0, writes:[], clears:[], guarded:false,
-        conflict:false, pickerError:false, inactive:false, readError:false, writeError:false, newMenu:false, unauthorized:false, protected:false };
+      const observed = window.googleTest = { reads:0, guardReads:0, metaReads:0, writes:[], guarded:false,
+        conflict:false, pickerError:false, inactive:false, readError:false, writeError:false, lostReply:false, newMenu:false, unauthorized:false, protected:false };
       const changed = new Map();
       const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
@@ -240,67 +219,70 @@ async function connectedGoogleTest() {
         ] }));
         if (path.startsWith('/drive/')) return Promise.resolve(json({ name:'Copia Google collegata', capabilities:{ canEdit:true } }));
         if (observed.unauthorized) return Promise.resolve(json({ error:{ message:'Invalid credentials' } },401));
-        const sheet = { properties: { title: 'Allenamento A',sheetId:0,gridProperties:{rowCount:50,columnCount:18} } };
+        const names = { 'Allenamento A':0,'Allenamento B':9001,'Riepilogo':5 };
+        const sheet = title => ({ properties:{ title,sheetId:names[title],gridProperties:{rowCount:50,columnCount:18} } });
         const ranges = url.searchParams.getAll('ranges');
         if (path.endsWith('values:batchUpdate')) {
           if (observed.writeError) return Promise.resolve(json({error:{message:'Number failed validation'}},400));
           const body = JSON.parse(config.body);
           observed.writes.push(body);
-          for (const e of body.data) changed.set(e.range.split('!')[1], e.values[0][0]);
-          changed.set('B7',10);
-          return Promise.resolve(json({ totalUpdatedCells:1 }));
+          for (const e of body.data) changed.set(e.range,e.values[0][0]);
+          changed.set("'Allenamento A'!B7",10);
+          if (observed.lostReply) return Promise.reject(new TypeError('Connection lost after write'));
+          return Promise.resolve(json({ totalUpdatedCells:body.data.length }));
         }
-        if (path.endsWith('values:batchClear')) {
-          const { ranges } = JSON.parse(config.body);
-          observed.clears.push(...ranges);
-          for (const range of ranges) changed.set(range.split('!')[1],'');
-          return Promise.resolve(json({ clearedRanges:ranges }));
-        }
-        mock ??= window.QuadroBook.open(window.QuadroDemo()).sheet('Allenamento A');
-        const get = name => changed.has(name) ? changed.get(name) : mock.cells.get(name)?.value ?? '';
+        mock ??= window.QuadroBook.open(window.QuadroDemo());
+        const get = (name,ref) => changed.get("'" + name + "'!" + ref) ?? mock.sheet(name).cells.get(ref)?.value ?? '';
         const asValue = value => value === '' ? undefined :
           typeof value === 'number' ? { numberValue:value } : { stringValue:value };
-        if (ranges.length && url.searchParams.get('fields')?.includes('formattedValue')) {
-          observed.reads++;
-          if (observed.readError) return Promise.resolve(json({ error:{ message:'Unable to parse range' } },400));
-          return Promise.resolve(json({ sheets:[{ ...sheet, data:ranges.map(range => {
-            const [a,b] = range.split('!')[1].split(':').map(window.QuadroBook.address);
-            return { startRow:a.row-1, startColumn:a.col-1, rowData:Array.from({ length:b.row-a.row+1 }, (_,i) =>
-              ({ values:Array.from({ length:b.col-a.col+1 }, (_,j) => {
-                const ref = window.QuadroBook.colName(a.col+j)+(a.row+i), value = get(ref);
-                const hyperlink = { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
-                  D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref];
-                return { userEnteredValue:ref === 'B7' ? { formulaValue:'=SUM(B3:B6)' } : asValue(value),
-                  effectiveValue:asValue(value), formattedValue:ref === 'A8' ? 'Riepilogo aggiornato' : String(value), hyperlink,
-                  dataValidation:['C3','C4','E7','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
-                  { effectiveFormat:{ backgroundColorStyle:{ themeColor:'ACCENT1' } } } : {}) };
-              }) })) };
-          }) }] }));
-        }
         if (ranges.length) {
-          if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => url.searchParams.get('fields')?.includes(field))) {
-            return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
+          const fields = url.searchParams.get('fields');
+          const appearance = fields?.includes('formattedValue');
+          if (appearance) {
+            observed.reads++;
+            if (observed.readError) return Promise.resolve(json({error:{message:'Unable to parse range'}},400));
+          } else {
+            observed.guardReads++;
+            if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => fields?.includes(field))) {
+              return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
+            }
           }
-          observed.guardReads++;
-          const [left,right] = ranges[0].split('!')[1].split(':'), name = right || left;
-          const value = observed.conflict && name === 'C4' ? 77 : get(name);
-          const cell = { userEnteredValue: observed.guarded && name === 'C3' ? { formulaValue:'=40+22.5' } :
-            asValue(value),
-          dataValidation:nativeRule(name),
-          ...(observed.inactive && name === 'C4' ? { effectiveFormat:{ backgroundColorStyle:{
-            rgbColor:{ red:238/255,green:242/255,blue:245/255 } } } } : {}),
-          userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
-          const values = right ? [{ userEnteredValue:asValue(get(left)) },cell] : [cell];
-          const protectedRanges = observed.protected ? [{ range:{ startRowIndex:3,endRowIndex:4,startColumnIndex:2,endColumnIndex:3 } }] : [];
-          return Promise.resolve(json({ sheets:[{ ...sheet, protectedRanges,data:[{ rowData:[{ values }] }] }] }));
+          const tabs = new Map();
+          for (const range of ranges) {
+            const [tabName,refs] = range.match(/^'(.+)'!(.+)$/).slice(1);
+            const [a,b = a] = refs.split(':').map(window.QuadroBook.address);
+            const tab = tabs.get(tabName) || { ...sheet(tabName), data:[],
+              protectedRanges:observed.protected && tabName === 'Allenamento A' ?
+                [{range:{startRowIndex:3,endRowIndex:4,startColumnIndex:2,endColumnIndex:3}}] : [] };
+            tab.data.push({ startRow:a.row-1,startColumn:a.col-1,rowData:Array.from({ length:b.row-a.row+1 },(_,i) =>
+              ({ values:Array.from({ length:b.col-a.col+1 },(_,j) => {
+                const ref = window.QuadroBook.colName(a.col+j)+(a.row+i);
+                const isA = tabName === 'Allenamento A';
+                const value = !appearance && isA && observed.conflict && ref === 'C4' ? 77 : get(tabName,ref);
+                const formula = ref === 'B7' && tabName !== 'Riepilogo' || !appearance && isA && observed.guarded && ref === 'C3';
+                const userEnteredValue = formula ? {formulaValue:'=40+22.5'} : asValue(value);
+                if (appearance) {
+                  const hyperlink = isA ? { A8:'https://docs.google.com/spreadsheets/u/1/d/fake-book/edit?gid=5&range=%24A%2412',
+                    D8:'https://docs.google.com/spreadsheets/d/fake-book/edit#gid=9001&range=A1' }[ref] : undefined;
+                  return { userEnteredValue,effectiveValue:asValue(value),formattedValue:hyperlink && ref === 'A8' ? 'Riepilogo aggiornato' : String(value),hyperlink,
+                    dataValidation:['C3','C4','E7','F5'].includes(ref) ? nativeRule(ref) : undefined, ...(ref === 'B7' ?
+                    { effectiveFormat:{backgroundColorStyle:{themeColor:'ACCENT1'}} } : {}) };
+                }
+                return { userEnteredValue,dataValidation:nativeRule(ref),
+                  ...(observed.inactive && isA && ref === 'C4' ? { effectiveFormat:{backgroundColorStyle:{
+                    rgbColor:{red:238/255,green:242/255,blue:245/255}}} } : {}),
+                  userEnteredFormat:{backgroundColorStyle:{rgbColor:{red:1,green:.945,blue:.74}}} };
+              }) })) });
+            tabs.set(tabName,tab);
+          }
+          return Promise.resolve(json({sheets:[...tabs.values()]}));
         }
         if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
           return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
         }
         observed.metaReads++;
         return Promise.resolve(json({ properties:{ spreadsheetTheme:{ themeColors:[{ colorType:'ACCENT1',
-          color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:[sheet,
-          { properties:{title:'Riepilogo',sheetId:5,gridProperties:{rowCount:20,columnCount:10}} }] }));
+          color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:Object.keys(names).map(sheet) }));
       };
     });
     const live = await ctx.newPage();
@@ -336,105 +318,148 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
     await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
     await live.evaluate(() => { window.googleTest.readError = false; });
+    const stage = async (cell,value) => {
+      await live.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).click();
+      await live.locator('#edit-value').fill(value);
+      await live.getByRole('button',{name:'Conferma',exact:true}).click();
+      await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    };
+    const manual = () => live.locator('#batch-save').click();
+    const seenWrites = () => live.evaluate(() => window.googleTest.writes);
+    const sortedWrites = values => [...values].sort((a,b) => a.range.localeCompare(b.range));
+    const checkWrites = (actual,expected) => assert.deepEqual(sortedWrites(actual),sortedWrites(expected));
+    const saved = count => live.getByText(count + (count === 1 ? ' modifica salvata in Google Fogli.' : ' modifiche salvate in Google Fogli.'),{exact:true}).waitFor();
+    const review = live.getByRole('dialog',{name:'Modifiche da salvare',exact:true});
+    const drop = async () => {
+      await review.getByRole('button',{name:'Rimuovi dalla bozza',exact:true}).click();
+      await review.waitFor({state:'hidden'});
+    };
     const metadataBefore = await live.evaluate(() => window.googleTest.metaReads);
-    await live.getByRole('button', { name:/^Modifica C3/ }).click();
-    await live.locator('#edit-value').fill('64,5');
-    await live.getByRole('button', { name:'Salva', exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
+    await stage('C3','64,5');
+    await stage('C4','55');
+    await stage('B9','012');
+    assert.equal((await seenWrites()).length,0);
+    assert.equal(await live.locator('[data-cell=C3]').innerText(),'64,5');
+    await manual();
+    await saved(3);
     await live.waitForFunction(() => document.querySelector('[data-cell=B7]').textContent === '10');
-    assert.equal(await live.locator('[data-cell=B7]').evaluate(el => el.style.getPropertyValue('--fill')), '#80bf40');
-    const sent = await live.evaluate(() => window.googleTest.writes);
-    assert.deepEqual(sent, [{ valueInputOption:'RAW', data:[{ range:"'Allenamento A'!C3", values:[[64.5]] }] }]);
+    assert.equal(await live.locator('[data-cell=B7]').evaluate(el => el.style.getPropertyValue('--fill')),'#80bf40');
+    const first = await seenWrites();
+    assert.equal(first.length,1);
+    assert.equal(first[0].valueInputOption,'RAW');
+    checkWrites(first[0].data,[
+      {range:"'Allenamento A'!C3",values:[[64.5]]}, {range:"'Allenamento A'!C4",values:[[55]]},
+      {range:"'Allenamento A'!B9",values:[['012']]}
+    ]);
     assert.deepEqual(await live.evaluate(() => [window.googleTest.guardReads,window.googleTest.metaReads]),[1,metadataBefore]);
-    assert.equal(await live.locator('.coordinates,.row-number').count(),0,'Le letture e i salvataggi devono funzionare senza intestazioni');
-    await live.evaluate(() => { window.googleTest.guarded = true; });
-    await live.getByRole('button', { name:/^Modifica C3/ }).click();
-    await live.locator('#edit-value').fill('65');
-    await live.getByRole('button', { name:'Salva', exact:true }).click();
-    await live.getByText(/La cella appartiene a un calcolo/).waitFor();
-    await live.getByRole('button', { name:'Chiudi' }).click();
-    await live.evaluate(() => { window.googleTest.conflict = true; });
-    await live.getByRole('button', { name:/^Modifica C4/ }).click();
-    await live.locator('#edit-value').fill('55');
-    await live.getByRole('button', { name:'Salva', exact:true }).click();
-    await live.getByText(/La cella è cambiata in Google Fogli/).waitFor();
-    assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
-    await live.getByRole('button', { name:'Chiudi' }).click();
-    await live.evaluate(() => { window.googleTest.protected = true; });
-    await live.getByRole('button',{name:/^Modifica C4/}).click();
-    await live.locator('#edit-value').fill('56');
-    await live.getByRole('button',{name:'Salva',exact:true}).click();
-    await live.getByText(/La cella è protetta o il foglio è stato spostato/).waitFor();
+    assert.equal(await live.locator('.coordinates,.row-number').count(),0);
+    const setFlag = (name,value) => live.evaluate(({name,value}) => { window.googleTest[name] = value; },{name,value});
+    const blocked = async (name,cell,value,pattern) => {
+      await setFlag(name,true);
+      const writes = (await seenWrites()).length;
+      await stage(cell,value);
+      await manual();
+      await review.getByText(pattern).waitFor();
+      assert.equal((await seenWrites()).length,writes);
+      await drop();
+      await setFlag(name,false);
+    };
+    await blocked('guarded','C3','65',/La cella appartiene a un calcolo/);
+    await setFlag('conflict',true);
+    await stage('C4','56');
+    await manual();
+    await review.getByText(/La cella è cambiata in Google Fogli/).waitFor();
+    assert.equal((await seenWrites()).length,1);
+    await review.getByRole('button',{name:'Rivedi C4',exact:true}).click();
+    await live.locator('#edit-dialog').getByText(/Ora contiene 77/).waitFor();
+    assert.equal(await live.locator('#edit-value').inputValue(),'56');
+    await live.getByRole('button',{name:'Conferma',exact:true}).click();
+    await manual();
+    await saved(1);
+    await setFlag('conflict',false);
+    await blocked('protected','C4','57',/La cella è protetta o il foglio è stato spostato/);
+    await blocked('inactive','C4','57',/Il foglio ha disattivato questa cella/);
+    await setFlag('writeError',true);
+    await stage('C3','66,5');
+    await manual();
+    await live.getByText(/ha respinto il salvataggio.*Number failed validation/).waitFor();
+    assert.equal(await live.locator('[data-cell=C3]').innerText(),'66,5');
+    await live.locator('#batch-review').click();
+    await drop();
+    await setFlag('writeError',false);
+    await live.getByRole('button',{name:/^Modifica F5/}).click();
+    await setFlag('newMenu',true);
+    await live.getByRole('button',{name:'Parziale',exact:true}).click();
+    await manual();
+    await review.getByText(/Il menu è cambiato/).waitFor();
+    await review.getByRole('button',{name:'Rivedi F5',exact:true}).click();
+    await live.getByRole('button',{name:'Nota aggiornata',exact:true}).click();
+    await manual();
+    await saved(1);
+    await live.getByRole('button',{name:/^Modifica F5/}).click();
+    await live.getByRole('button',{name:'Svuota',exact:true}).click();
+    await stage('E7','12');
+    await manual();
+    await saved(2);
+    checkWrites((await seenWrites()).at(-1).data,[
+      {range:"'Allenamento A'!F5",values:[['']]}, {range:"'Allenamento A'!E7",values:[[12]]}
+    ]);
+    await setFlag('lostReply',true);
+    await stage('C3','70');
+    await manual();
+    await live.getByText(/Connessione a Google non disponibile/).waitFor();
+    const afterLostReply = (await seenWrites()).length;
+    await setFlag('lostReply',false);
+    await manual();
+    await saved(1);
+    assert.equal((await seenWrites()).length,afterLostReply,'Un invio già applicato non viene duplicato');
+    await setFlag('pickerError',true);
+    await menuAction(live,'Apri foglio');
+    await live.getByRole('button',{name:/Scegli un foglio Google/}).click();
+    await live.getByRole('button',{name:'Scegli da Drive',exact:true}).click();
+    await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.',{exact:true}).waitFor();
+    await live.getByRole('button',{name:'Copia indirizzo di Quadro',exact:true}).waitFor();
     await live.getByRole('button',{name:'Chiudi',exact:true}).click();
-    await live.evaluate(() => { window.googleTest.protected = false; });
-    await live.evaluate(() => { window.googleTest.inactive = true; });
-    await live.getByRole('button', { name:/^Modifica C4/ }).click();
-    await live.locator('#edit-value').fill('56');
-    await live.getByRole('button', { name:'Salva', exact:true }).click();
-    await live.getByText(/Il foglio ha disattivato questa cella/).waitFor();
-    assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
-    await live.getByRole('button', { name:'Chiudi' }).click();
-    await live.evaluate(() => { window.googleTest.guarded = false; window.googleTest.writeError = true; });
-    await live.getByRole('button', { name:/^Modifica C3/ }).click();
-    await live.locator('#edit-value').fill('66,5');
-    await live.getByRole('button', { name:'Salva', exact:true }).click();
-    await live.getByText(/Allenamento A · C3.*ha respinto il salvataggio.*Number failed validation/).waitFor();
-    assert.equal(await live.locator('#edit-value').inputValue(), '66,5');
-    await live.getByRole('button', { name:'Chiudi' }).click();
-    await live.evaluate(() => { window.googleTest.writeError = false; });
-    await live.getByRole('button', { name:/^Modifica F5/ }).click();
-    await live.evaluate(() => { window.googleTest.newMenu = true; });
-    await live.getByRole('button', { name:'Parziale',exact:true }).click();
-    await live.getByText(/Il menu è cambiato/).waitFor();
-    await live.getByRole('button', { name:'Nota aggiornata',exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
-    assert.equal(await live.locator('[data-cell=F5]').innerText(), 'Nota aggiornata');
-    await live.getByRole('button', { name:/^Modifica F5/ }).click();
-    await live.getByRole('button', { name:'Svuota',exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
-    assert.deepEqual(await live.evaluate(() => window.googleTest.clears), ["'Allenamento A'!F5"]);
-    await live.getByRole('button', { name:/^Modifica E7/ }).click();
-    await live.locator('#edit-value').fill('12');
-    await live.getByRole('button', { name:'Salva',exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
-    await live.getByRole('button', { name:/^Modifica B9/ }).click();
-    await live.locator('#edit-value').fill('012');
-    await live.getByRole('button', { name:'Salva',exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
-    assert.deepEqual(await live.evaluate(() => window.googleTest.writes.at(-1).data[0].values), [['012']]);
-    await live.evaluate(() => { window.googleTest.pickerError = true; });
-    await menuAction(live, 'Apri foglio');
-    await live.getByRole('button', { name:/Scegli un foglio Google/ }).click();
-    await live.getByRole('button', { name:'Scegli da Drive', exact:true }).click();
-    await live.getByText('Google non è riuscito ad aprire il selettore dei fogli.', { exact:true }).waitFor();
-    await live.getByRole('button', { name:'Copia indirizzo di Quadro', exact:true }).waitFor();
-    await live.getByRole('button',{ name:'Chiudi',exact:true }).click();
-    await ctx.route('https://accounts.google.com/o/oauth2/v2/auth**', route => {
-      const auth = new URL(route.request().url()), redirect = new URL('../',origin);
-      redirect.hash = new URLSearchParams({ access_token:'renewed-sample', expires_in:'3600',
-        state:auth.searchParams.get('state'), scope:'https://www.googleapis.com/auth/drive.file' });
-      return route.fulfill({ contentType:'text/html', body:'<script>location.replace(' + JSON.stringify(redirect.href) + ')</script>' });
+    await live.locator('#open-dialog').waitFor({state:'hidden'});
+    await live.evaluate(() => {
+      Object.defineProperty(navigator,'onLine',{ configurable:true,value:false });
+      window.dispatchEvent(new Event('offline'));
     });
-    await live.getByRole('button', { name:/^Modifica C5/ }).click();
-    await live.locator('#edit-value').fill('10,25');
-    await live.evaluate(() => { window.googleTest.unauthorized = true; });
-    await live.getByRole('button', { name:'Salva',exact:true }).click();
-    await live.locator('#google-session').getByText('Google scollegato',{ exact:true }).waitFor();
-    assert.equal(await live.locator('#edit-value').inputValue(), '10,25');
-    assert.equal(await live.getByRole('button', { name:'Salva',exact:true }).isDisabled(), true);
-    await live.locator('#edit-reconnect').click();
-    await live.getByText(/Bozza recuperata/).waitFor();
-    assert.equal(await live.locator('#edit-value').inputValue(), '10,25');
-    assert.equal(await live.evaluate(() => window.googleTest.writes.length), 0);
-    await live.getByRole('button', { name:'Salva',exact:true }).click();
-    await live.getByText('Salvato in Google Fogli.').waitFor();
-    assert.deepEqual(await live.evaluate(() => window.googleTest.writes[0].data), [{range:"'Allenamento A'!C5", values:[[10.25]]}]);
+    await stage('C6','11,25');
+    await live.getByRole('button',{name:/^Modifica D5/}).click();
+    await live.locator('#edit-value').fill('13');
+    await live.reload();
+    await live.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await live.getByText('2 da salvare',{exact:true}).waitFor();
+    assert.equal(await live.locator('[data-cell=C6]').innerText(),'11,25');
+    assert.equal(await live.locator('[data-cell=D5]').innerText(),'13');
+    await saved(2);
+    checkWrites((await seenWrites())[0].data,[
+      {range:"'Allenamento A'!C6",values:[[11.25]]}, {range:"'Allenamento A'!D5",values:[[13]]}
+    ]);
+    await ctx.route('https://accounts.google.com/o/oauth2/v2/auth**',route => {
+      const auth = new URL(route.request().url()), redirect = new URL('../',origin);
+      redirect.hash = new URLSearchParams({access_token:'renewed-sample',expires_in:'3600',
+        state:auth.searchParams.get('state'),scope:'https://www.googleapis.com/auth/drive.file'});
+      return route.fulfill({ contentType:'text/html',body:'<script>location.replace(' + JSON.stringify(redirect.href) + ')</script>' });
+    });
+    await stage('C5','10,25');
+    await setFlag('unauthorized',true);
+    await manual();
+    await live.locator('#google-session').getByText('Google scollegato',{exact:true}).waitFor();
+    assert.equal(await live.locator('#batch-save').isDisabled(),true);
+    await stage('D6','9');
+    await live.locator('#google-reconnect').click();
+    await saved(2);
+    checkWrites((await seenWrites())[0].data,[
+      {range:"'Allenamento A'!C5",values:[[10.25]]}, {range:"'Allenamento A'!D6",values:[[9]]}
+    ]);
     await menuAction(live,'Disconnetti Google');
-    await live.getByRole('heading',{ name:'Riepilogo',exact:true }).waitFor();
-    assert.match(await live.locator('#file-info').textContent(),/sola lettura/);
-    return { writes:5, clears:1, resumedDraft:true, nativeOnlyValidation:true, labelledNote:true,
-      internalGoogleLinks:true, readError:true, writeError:true, changedMenu:true,
-      officialFormula:true, blockedFormula:true, blockedConflict:true, blockedInactive:true, authorizedWithoutPicker:true, pickerErrorRecovery:true };
+    await live.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
+    assert.match(await live.locator('#file-info').textContent(),/bozza locale/);
+    return { batch:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
+      atomicPrecheck:true,clearAndWrite:true,formulaProtection:true,conflictReview:true,blockedInactive:true,nativeOnlyValidation:true,
+      labelledNote:true,updatedMenu:true,internalGoogleLinks:true,pickerErrorRecovery:true };
   } finally { await ctx.close(); }
 }
 async function callbackTest() {
@@ -664,7 +689,11 @@ try {
     await checkDialog(page,'Fogli','menu-scheda-320');
     const compact = await page.locator('#menu-dialog').evaluate(dialog => {
       const head = dialog.querySelector('.dialog-head'), list = dialog.querySelector('#tabs');
-      return head.contains(dialog.querySelector('#order-tabs')) && list.clientHeight > innerHeight * .4;
+      const order = head.querySelector('#order-tabs')?.getBoundingClientRect();
+      const title = head.querySelector('.dialog-heading').getBoundingClientRect();
+      const x = head.querySelector('[data-close]').getBoundingClientRect();
+      return order && order.right <= title.left && title.right <= x.left &&
+        Math.abs((x.top + x.bottom) - (order.top + order.bottom)) < 2 && list.clientHeight > innerHeight * .4;
     });
     assert.equal(compact,true,'Il riordino lascia almeno il 40% dello schermo all’elenco delle schede');
     const search = page.getByRole('searchbox',{ name:'Cerca scheda',exact:true });
