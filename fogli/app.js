@@ -60,9 +60,9 @@
   const quickEditing = () => $('edit-dialog').open && $('edit-dialog').classList.contains('quick-edit');
   const typedEditorValue = () => $('edit-value')?.value?.trim();
   const valueOf = cell => pendingEntry(active.name,cell.name)?.value ?? currentValue(active.name,cell.name) ?? cell.value;
-  const mutable = cell => {
-    if (!cell || active.hidden || source.kind === 'google' && !source.canEdit) return false;
-    const original = active.cells.get(cell.name);
+  const mutable = (cell, tab = active) => {
+    if (!cell || tab.hidden || source.kind === 'google' && !source.canEdit) return false;
+    const original = tab.cells.get(cell.name);
     return W.editable(original && original !== cell ? { ...cell,style:original.style } : cell,rule);
   };
   const meaningful = cell => cell.value !== '' || cell.formula || cell.link || mutable(cell) ||
@@ -441,13 +441,13 @@
     }
     return max;
   }
-  function locationHint(cell) {
-    const row = active.rows.get(cell.row) || [];
-    const label = row.find(x => x.col < cell.col && typeof x.value === 'string' && x.value && !mutable(x) && !x.link);
+  function locationHint(cell, tab = active) {
+    const isLabel = x => x && typeof x.value === 'string' && x.value && !mutable(x,tab) && !x.link;
+    const row = tab.rows.get(cell.row) || [];
+    const label = row.find(x => x.col < cell.col && isLabel(x));
     const candidates = [cell.row - 1, cell.row - 2, cell.row - 3, cell.row - 4, cell.row - 5, cell.row - 6, cell.row - 7, cell.row - 8];
-    const above = candidates.map(y => active.cells.get(W.colName(cell.col) + y))
-      .find(x => x && typeof x.value === 'string' && x.value && !mutable(x) && !x.link);
-    return [label?.value, above?.value].filter(Boolean).join(' · ') || 'Cella ' + cell.name;
+    const above = candidates.map(y => tab.cells.get(W.colName(cell.col) + y)).find(isLabel);
+    return [label?.value, above?.value].filter(Boolean).join(' · ');
   }
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
@@ -463,7 +463,8 @@
     }
     if (mutable(cell)) return node('button', {
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
-      'aria-label': 'Modifica ' + cell.name + (text ? ', ' + text : ''), click: event => edit(cell,event.detail === 0)
+      'aria-label': 'Modifica ' + (showCoordinates ? cell.name : locationHint(cell) || 'valore') + (text ? ', ' + text : ''),
+      click: event => edit(cell,event.detail === 0)
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
   }
@@ -868,11 +869,13 @@
     if (!dialog.open) return;
     $('batch-list').replaceChildren(...[...pending.values()].map(entry => {
       const issue = batchIssues.get(entryKey(entry.sheet,entry.name));
-      const heading = node('strong',null,entry.sheet + ' · ' + entry.name);
+      const tab = book.sheet(entry.sheet), cell = tab?.cells.get(entry.name);
+      const label = showCoordinates ? entry.name : cell && locationHint(cell,tab);
+      const heading = node('strong',null,[entry.sheet,label].filter(Boolean).join(' · '));
       const value = node('p',{ class:'muted' },entry.value === '' ? 'Svuota la cella' : String(entry.value));
       return node('li',{ class:'batch-item' },heading,value,issue ? node('p',{ class:'batch-problem' },issue.message) : null,
         node('div',{ class:'batch-item-actions' },
-          node('button',{ class:'button secondary',type:'button',disabled:saving,click:() => openPendingCell(entry,issue) },'Rivedi ' + entry.name),
+          node('button',{ class:'button secondary',type:'button',disabled:saving,click:() => openPendingCell(entry,issue) },'Rivedi'),
           node('button',{ class:'button subtle',type:'button',disabled:saving,click:() => {
             try {
               removePending(entry);
@@ -1073,8 +1076,11 @@
     editorSheet = active.name;
     editorFrame = null;
     rawDirty = false;
-    $('edit-address').textContent = quick ? cell.name : active.name + ' · ' + cell.name;
-    $('edit-title').textContent = quick ? locationHint(cell) : cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
+    const address = $('edit-address');
+    address.hidden = !showCoordinates;
+    address.textContent = showCoordinates ? (quick ? cell.name : active.name + ' · ' + cell.name) : '';
+    const context = locationHint(cell);
+    $('edit-title').textContent = quick && context ? context : cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
     const current = valueOf(cell), picks = options(cell);
     const staged = pendingEntry(active.name,cell.name);
     editExpected = issue?.current ?? staged?.expected ?? current;
@@ -1083,8 +1089,7 @@
     submitLabel.classList.toggle('sr-only',quick);
     $('edit-submit').title = quick ? 'Conferma e chiudi' : '';
     dialog.querySelector('[data-close]').setAttribute('aria-label',quick ? 'Annulla modifica' : 'Chiudi');
-    const context = quick ? $('edit-title').textContent : locationHint(cell);
-    $('edit-label').textContent = context;
+    $('edit-label').textContent = context || 'Valore';
     $('edit-context').textContent = context;
     $('edit-context').hidden = true;
     const hint = $('edit-hint');
@@ -1100,7 +1105,7 @@
           node('span', null, pick), String(current) === pick ? icon('check', 'selection-icon') : null)));
       message(hint, [source.kind === 'google' ? 'Tocca una voce per confermarla.' : 'Tocca una voce per salvarla.',cell.rule.message].filter(Boolean).join(' '));
       $('edit-label').hidden = true;
-      $('edit-context').hidden = context === 'Cella ' + cell.name;
+      $('edit-context').hidden = !context;
       $('edit-form').querySelector('[type=submit]').hidden = true;
     } else if (picks.length) {
       input = node('select', { id: 'edit-value', required:true, 'aria-describedby':'edit-hint edit-error' }, node('option', { value: '' }, 'Scegli'),

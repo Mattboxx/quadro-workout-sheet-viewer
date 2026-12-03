@@ -57,8 +57,9 @@ async function setCoordinates(tab, enabled) {
   await tab.getByRole('button',{name:'Applica',exact:true}).click();
   await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
 }
+const editButton = (tab, cell) => tab.locator('[data-cell="' + cell + '"] [data-edit-cell]');
 async function checkNumericKeyboard(tab, cell, mode, value) {
-  await tab.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).tap();
+  await editButton(tab,cell).tap();
   const field = tab.locator('#edit-value');
   assert.equal(await field.getAttribute('inputmode'),mode);
   assert.equal(await field.evaluate(input => input === document.activeElement),true);
@@ -327,7 +328,7 @@ async function connectedGoogleTest() {
     await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
     await live.evaluate(() => { window.googleTest.readError = false; });
     const stage = async (cell,value) => {
-      await live.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).tap();
+      await editButton(live,cell).tap();
       assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
       await live.locator('#edit-value').fill(value);
     };
@@ -347,7 +348,9 @@ async function connectedGoogleTest() {
     assert.deepEqual(await live.locator('.cell.is-editing').evaluateAll(cells => cells.map(cell => cell.dataset.cell)),['C3']);
     await stage('C4','55');
     assert.deepEqual(await live.locator('.cell.is-editing').evaluateAll(cells => cells.map(cell => cell.dataset.cell)),['C4']);
-    assert.equal(await live.locator('#edit-address').innerText(),'C4');
+    assert.equal(await live.locator('#edit-address').isVisible(),false);
+    assert.equal(await live.locator('#edit-address').textContent(),'');
+    assert.doesNotMatch(await editButton(live,'C4').getAttribute('aria-label'),/\bC4\b/);
     assert.equal(await live.getByRole('button',{name:'Tastiera completa',exact:true}).locator('use').getAttribute('href'),'#i-keyboard');
     if (dialogShots) await live.screenshot({path:join(dialogShots,'compilazione-rapida.png')});
     await stage('B9','012');
@@ -396,7 +399,8 @@ async function connectedGoogleTest() {
     await manual();
     await review.getByText(/La cella è cambiata in Google Fogli/).waitFor();
     assert.equal((await seenWrites()).length,1);
-    await review.getByRole('button',{name:'Rivedi C4',exact:true}).click();
+    assert.doesNotMatch(await review.locator('.batch-item strong').innerText(),/\bC4\b/);
+    await review.getByRole('button',{name:'Rivedi',exact:true}).click();
     await live.locator('#edit-dialog').getByText(/Ora contiene 77/).waitFor();
     assert.equal(await live.locator('#edit-value').inputValue(),'56');
     await live.getByRole('button',{name:'Conferma',exact:true}).click();
@@ -413,16 +417,16 @@ async function connectedGoogleTest() {
     await live.locator('#batch-review').click();
     await drop();
     await setFlag('writeError',false);
-    await live.getByRole('button',{name:/^Modifica F5/}).click();
+    await editButton(live,'F5').click();
     await setFlag('newMenu',true);
     await live.getByRole('button',{name:'Parziale',exact:true}).click();
     await manual();
     await review.getByText(/Il menu è cambiato/).waitFor();
-    await review.getByRole('button',{name:'Rivedi F5',exact:true}).click();
+    await review.getByRole('button',{name:'Rivedi',exact:true}).click();
     await live.getByRole('button',{name:'Nota aggiornata',exact:true}).click();
     await manual();
     await saved(1);
-    await live.getByRole('button',{name:/^Modifica F5/}).click();
+    await editButton(live,'F5').click();
     await live.getByRole('button',{name:'Svuota',exact:true}).click();
     await stage('E7','12');
     await manual();
@@ -452,7 +456,7 @@ async function connectedGoogleTest() {
       window.dispatchEvent(new Event('offline'));
     });
     await stage('C6','11,25');
-    await live.getByRole('button',{name:/^Modifica D5/}).click();
+    await editButton(live,'D5').click();
     await live.locator('#edit-value').fill('13');
     await live.reload();
     await live.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
@@ -481,7 +485,7 @@ async function connectedGoogleTest() {
       {range:"'Allenamento A'!C5",values:[[10.25]]}, {range:"'Allenamento A'!D6",values:[[9]]}
     ]);
     await stage('D4','abc');
-    await live.getByRole('button',{name:/^Modifica E4/}).click();
+    await editButton(live,'E4').click();
     await live.getByText('Inserisci un numero valido.',{exact:true}).waitFor();
     assert.equal(await live.locator('#edit-value').inputValue(),'abc');
     assert.equal(await live.locator('#edit-value').getAttribute('aria-invalid'),'true');
@@ -516,14 +520,14 @@ async function connectedGoogleTest() {
     await check.tap();
     await live.locator('#edit-dialog').waitFor({state:'hidden'});
     assert.equal(await live.locator('[data-cell=D4]').innerText(),'9');
-    await live.getByRole('button',{name:/^Modifica B9/}).tap();
+    await editButton(live,'B9').tap();
     assert.equal(await live.locator('#edit-value').inputValue(),'');
     await check.tap();
     await live.locator('#edit-dialog').waitFor({state:'hidden'});
     assert.equal(await live.locator('#batch-bar').isVisible(),false);
     assert.equal((await seenWrites()).length,writesBeforeIdle + 1,'Una cella lasciata vuota non viene inviata');
 
-    await live.getByRole('button',{name:/^Modifica D4/}).tap();
+    await editButton(live,'D4').tap();
     await live.getByRole('button',{name:'Svuota',exact:true}).tap();
     await stage('E4','0');
     await manual();
@@ -614,6 +618,12 @@ try {
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
   await setCoordinates(page,true);
   assert.ok(await page.locator('.row-number').count());
+  const coordinateCell = editButton(page,'F5');
+  assert.match(await coordinateCell.getAttribute('aria-label'),/^Modifica F5/);
+  await coordinateCell.click();
+  assert.equal(await page.locator('#edit-address').isVisible(),true);
+  assert.match(await page.locator('#edit-address').innerText(),/ · F5$/);
+  await page.getByRole('button',{name:'Chiudi',exact:true}).click();
   await setCoordinates(page,false);
   assert.equal(await page.locator('.coordinates,.row-number').count(),0);
   await showMenu(page);
@@ -664,8 +674,9 @@ try {
   assert.equal(await page.locator('[data-cell=B7] button').count(), 0, 'Una formula gialla resta protetta');
   assert.equal(await page.locator('[data-cell=B3] button').count(), 0, 'Una cella grigia resta protetta');
   const clickAt = performance.now();
-  await page.getByRole('button', { name: 'Modifica F5' }).click();
+  await editButton(page,'F5').click();
   await checkDialog(page,'Scegli un valore','selettore-mobile');
+  assert.equal(await page.locator('#edit-address').isVisible(),false);
   assert.equal(await page.getByRole('button',{ name:'Svuota',exact:true }).isVisible(),false);
   await page.getByRole('button', { name: 'Parziale', exact: true }).click();
   await page.locator('#edit-dialog').waitFor({ state:'hidden' });
@@ -675,7 +686,7 @@ try {
   await checkNumericKeyboard(page,'E6','numeric','12');
   await page.getByRole('button',{name:'Chiudi',exact:true}).click();
   await page.locator('#edit-dialog').waitFor({state:'hidden'});
-  await page.getByRole('button',{name:/^Modifica B9/}).tap();
+  await editButton(page,'B9').tap();
   assert.equal(await page.locator('#edit-value').getAttribute('inputmode'),null);
   assert.equal(await page.locator('#edit-keyboard').isVisible(),false);
   await page.getByRole('button',{name:'Chiudi',exact:true}).click();
@@ -840,7 +851,7 @@ try {
     await anonymous.getByRole('button', { name: 'Apri', exact: true }).click();
     await anonymous.getByText('Incolla un link di condivisione Google Fogli da docs.google.com.').waitFor();
     if (process.env.QUADRO_PUBLIC_TEST === '1') {
-      await anonymous.locator('#url').fill('https://docs.google.com/spreadsheets/d/1XWJLkAwch5GXAt_7zOFDcg8Wm8Xv29_8PWuuW15qmAE/edit');
+      await anonymous.locator('#url').fill('https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit');
       await anonymous.getByRole('button', { name: 'Apri', exact: true }).click();
       await anonymous.waitForFunction(() => document.getElementById('file-info').textContent.includes('Copia dal link'), null, { timeout:18000 });
     }

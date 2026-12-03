@@ -1,33 +1,30 @@
-# Configurazione del lettore
+# Google Sheets and deployment configuration
 
-Il sito è statico. Per il collaudo locale, da `app/` esegui `python -m http.server 8765 --bind 127.0.0.1` e apri `http://localhost:8765/fogli/`. Al primo avvio usa **Apri foglio**. Usa una copia privata del foglio per verificare il collegamento.
-
-Il collegamento a Google si attiva quando `config.js` contiene gli identificatori di un progetto configurato con i passaggi seguenti.
+Quadro needs no Google Cloud configuration to open local Excel files or import public Google Sheets links. To connect Google Sheets for live reads and writes in your own deployment, use a Google Cloud project you control.
 
 ## Google Cloud
 
-1. Nella Google Cloud Console crea un progetto e annota il **numero del progetto**. Abilita Google Sheets API, Google Drive API e Google Picker API.
-2. In Google Auth Platform configura il nome dell’app e il contatto. Scegli audience esterna, mantieni modalità **Test** e aggiungi come tester l’account che aprirà il foglio. Aggiungi l’ambito `https://www.googleapis.com/auth/drive.file`. L’app chiede l’accesso per i file selezionati nel Picker.
-3. Crea un client OAuth **Applicazione web**. Origini JavaScript autorizzate `https://mattboxx.github.io` e `http://localhost:8765`. URI di reindirizzamento autorizzati `https://mattboxx.github.io/scheda-palestra/` e `http://localhost:8765/`. Il percorso e lo slash finale dell’URI devono combaciare. GitHub identifica l’account attuale come `Mattboxx`.
-4. Crea una chiave API. Limita la chiave a **Siti web** con i referrer `https://mattboxx.github.io/*`, `https://docs.google.com/*` per il selettore incorporato e `http://localhost:8765/*` per il collaudo locale. Limita le API a **Google Picker API**.
-5. In `config.js` inserisci `clientId`, `pickerKey` e `projectNumber`. Il client secret rimane fuori dal sito. Mantieni gli stessi identificatori per i tre servizi.
-6. Su una copia apri **⋯ → Apri foglio → Collega Google Fogli**. Scegli il foglio nel selettore, salva un valore e rileggilo nell’originale. L’accesso per altri utenti dipende dalle impostazioni di pubblicazione di Google Auth Platform.
+1. Enable the Google Sheets API, Google Drive API, and Google Picker API. Note the project number.
+2. Set up Google Auth Platform. Add the `https://www.googleapis.com/auth/drive.file` scope. File access is granted through the Picker. While the app is in testing, add the Google accounts that will use it as test users.
+3. Create an OAuth client of type **Web application**. For the official deployment, the JavaScript origin is `https://mattboxx.github.io` and the redirect URI is `https://mattboxx.github.io/quadro-workout-sheet-viewer/`. For a fork, use your own host and project path. The redirect URI includes the trailing slash.
+4. For local OAuth testing, add `http://localhost:8769` as a JavaScript origin and `http://localhost:8769/` as a redirect URI. Open the viewer on that exact hostname and port.
+5. Create a restricted API key for Google Picker. Restrict its API to Google Picker API and its website referrers to your viewer, `https://docs.google.com/*` for the embedded Picker, and any local preview origins you use.
+6. Put the OAuth client ID, Picker API key, and project number in `config.js` as `clientId`, `pickerKey`, and `projectNumber`. Use the same Cloud project for all three. Keep client secrets out of the static site and the repository.
+7. Test on a workbook copy. In Quadro, choose **⋯ → Apri foglio → Collega Google Fogli**, select the copy, edit an allowed value, and confirm the result in Google Sheets.
 
-La pagina di consenso Google si apre nella stessa scheda del browser. La pagina alla radice elabora la risposta OAuth e apre Quadro. Il frammento viene rimosso subito. Il token temporaneo si riusa nello stesso browser fino alla scadenza stabilita da Google. Quadro tenta un rinnovo senza interazione. Se Google chiede di intervenire, usa **Ricollega Google** dal menu.
+Google returns to the project root. Quadro checks the response, removes the temporary authorization fragment, and opens `fogli/`. Google controls access-token lifetime, and the app attempts to renew the session when appropriate. If Google requires interaction, use **Ricollega Google**.
 
-[OAuth per web app statiche](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow), [modello GIS](https://developers.google.com/identity/oauth2/web/guides/use-token-model), [Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker)
+[OAuth for client-side web apps](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow) · [Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker)
 
 ## GitHub Pages
 
-1. Il repository è `Mattboxx/scheda-palestra`. La sorgente Pages è il ramo `main`, cartella `/`.
-2. Pubblica i file statici, le icone, il manifest, `sw.js` e `.nojekyll`. Le istruzioni originali, le cartelle `privato/`, gli Excel e qualsiasi esportazione personale restano fuori. Non inserire ID del foglio o token nei file.
-3. La pagina è `https://mattboxx.github.io/scheda-palestra/fogli/`. La radice apre lo stesso lettore. In Safari su iPhone puoi usare **Condividi → Aggiungi alla schermata Home → Apri come app web** e ripetere la verifica su una copia.
+Configure Pages to publish from `main`, folder `/`. Keep `.nojekyll`, the static assets, the manifest, and the service worker at their current relative paths. Keep personal workout data, workbook exports, and credentials out of the public branch. The example template linked in the README is the public blank workbook.
 
-[Uso come app web su iPhone](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
+If the project URL changes, register the new root as an authorized Google redirect before publishing. Open the viewer at `fogli/`, then verify the Home Screen installation and update the optional iPhone Shortcut return URL.
 
-## Riprovare una sincronizzazione
+## Recover a pending sync
 
-- **Offline** conserva i dati già letti e le modifiche in attesa. Quando torna la rete il tentativo riparte se l’app è aperta.
-- **Accesso Google scaduto** richiede di autorizzare il browser. Le modifiche in attesa si mantengono nello stesso contesto e foglio.
-- **Cella bloccata** mostra la destinazione. Usa **Collegamento → Rileggi struttura** se la scheda è stata spostata. Se la cella ora contiene una formula o è priva di convalida, la modifica può essere rimossa dalla coda con **Scarta modifiche bloccate**.
-- Per cambiare foglio o dispositivo attendi **Salvato nel foglio ✓**. Il foglio contiene i dati confermati e la coda locale contiene solo quelli ancora in attesa.
+- **Offline**. Reopen Quadro in the same browser and workbook when the connection returns.
+- **Google session expired**. Choose **Ricollega Google** to reauthorize. Pending edits stay with that workbook in the current browser.
+- **Conflict or blocked cell**. Open the review dialog, check the destination, update or remove the affected entry, and retry. A cell protected by the source workbook stays read-only.
+- Before switching devices or clearing browser data, wait for the save confirmation and verify critical entries in Google Sheets.
