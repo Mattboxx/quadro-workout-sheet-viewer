@@ -188,7 +188,7 @@ async function iPhoneTimerTest() {
 }
 
 async function connectedGoogleTest() {
-  const ctx = await browser.newContext({ viewport: { width:390, height:844 }, isMobile: true, serviceWorkers:'block' });
+  const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true,hasTouch:true,serviceWorkers:'block' });
   try {
     await ctx.addInitScript({ path:fixtureScript });
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
@@ -319,10 +319,9 @@ async function connectedGoogleTest() {
     await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
     await live.evaluate(() => { window.googleTest.readError = false; });
     const stage = async (cell,value) => {
-      await live.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).click();
+      await live.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).tap();
+      assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
       await live.locator('#edit-value').fill(value);
-      await live.getByRole('button',{name:'Conferma',exact:true}).click();
-      await live.locator('#edit-dialog').waitFor({state:'hidden'});
     };
     const manual = () => live.locator('#batch-save').click();
     const seenWrites = () => live.evaluate(() => window.googleTest.writes);
@@ -336,7 +335,9 @@ async function connectedGoogleTest() {
     };
     const metadataBefore = await live.evaluate(() => window.googleTest.metaReads);
     await stage('C3','64,5');
+    assert.equal(await live.locator('#edit-dialog:modal').count(),0,'La griglia deve restare accessibile durante la compilazione');
     await stage('C4','55');
+    if (dialogShots) await live.screenshot({path:join(dialogShots,'compilazione-rapida.png')});
     await stage('B9','012');
     assert.equal((await seenWrites()).length,0);
     assert.equal(await live.locator('[data-cell=C3]').innerText(),'64,5');
@@ -454,10 +455,27 @@ async function connectedGoogleTest() {
     checkWrites((await seenWrites())[0].data,[
       {range:"'Allenamento A'!C5",values:[[10.25]]}, {range:"'Allenamento A'!D6",values:[[9]]}
     ]);
+    await stage('D4','abc');
+    await live.getByRole('button',{name:/^Modifica E4/}).click();
+    await live.getByText('Inserisci un numero valido.',{exact:true}).waitFor();
+    assert.equal(await live.locator('#edit-value').inputValue(),'abc');
+    assert.equal(await live.locator('#edit-value').getAttribute('aria-invalid'),'true');
+    await live.locator('#edit-value').fill('9');
+    await live.getByRole('button',{name:'Avanti',exact:true}).click();
+    assert.match(await live.locator('#edit-value').inputValue(),/^[0-9]+$/);
+    const writesBeforeIdle = (await seenWrites()).length;
+    await live.locator('#edit-value').fill('3');
+    await live.waitForFunction(count => window.googleTest.writes.length > count,writesBeforeIdle);
+    await live.locator('#batch-bar').waitFor({state:'hidden'});
+    checkWrites((await seenWrites()).at(-1).data,[
+      {range:"'Allenamento A'!D4",values:[[9]]}, {range:"'Allenamento A'!E4",values:[[3]]}
+    ]);
+    assert.equal(await live.locator('#edit-dialog').isVisible(),true,'L’invio automatico non chiude il campo');
+    assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
     await menuAction(live,'Disconnetti Google');
     await live.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
     assert.match(await live.locator('#file-info').textContent(),/bozza locale/);
-    return { batch:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
+    return { batch:true,directCellSwitch:true,idleWhileEditing:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
       atomicPrecheck:true,clearAndWrite:true,formulaProtection:true,conflictReview:true,blockedInactive:true,nativeOnlyValidation:true,
       labelledNote:true,updatedMenu:true,internalGoogleLinks:true,pickerErrorRecovery:true };
   } finally { await ctx.close(); }

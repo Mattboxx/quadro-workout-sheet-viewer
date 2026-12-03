@@ -24,6 +24,7 @@
   let pending = new Map(), batchIssues = new Map();
   let sending = new Map();
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
+  let editorText = '';
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
   let orderingTabs = false, tabDrag;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
@@ -56,6 +57,7 @@
   };
   const entryKey = (sheet,name) => JSON.stringify([sheet,name]);
   const pendingEntry = (sheet,name) => pending.get(entryKey(sheet,name));
+  const quickEditing = () => $('edit-dialog').open && $('edit-dialog').classList.contains('quick-edit');
   const valueOf = cell => pendingEntry(active.name,cell.name)?.value ?? currentValue(active.name,cell.name) ?? cell.value;
   const mutable = cell => {
     if (!cell || active.hidden || source.kind === 'google' && !source.canEdit) return false;
@@ -234,17 +236,20 @@
   }
   function syncEditConnection() {
     if (!$('edit-dialog').open || source?.kind !== 'google' || !edited || saving) return;
-    $('edit-reconnect').hidden = googleConnected || !navigator.onLine;
+    $('edit-reconnect').hidden = quickEditing() || googleConnected || !navigator.onLine;
+    if (quickEditing()) return;
     if (!googleConnected && !$('edit-error').textContent) {
       message($('edit-error'), 'Puoi confermare nella bozza. L’invio sarà disponibile quando Google sarà collegato.');
     }
   }
   function updateBatchBar() {
-    const count = pending.size;
+    const activeDraft = quickEditing() && rawDirty && edited;
+    const count = pending.size + (activeDraft && !pendingEntry(active.name,edited.name) ? 1 : 0);
     const review = $('batch-review');
     $('batch-bar').hidden = source?.kind !== 'google' || !count;
     review.textContent = count + (batchIssues.size || batchPaused ? ' da rivedere' : ' da salvare');
     review.setAttribute('aria-label',review.textContent + '. Rivedi le modifiche');
+    review.disabled = !pending.size && !activeDraft;
     $('batch-save').disabled = saving || opening || !googleConnected || !source?.canEdit;
     $('batch-save').textContent = saving ? 'Salvataggio…' : 'Salva modifiche';
     $('batch-confirm').disabled = $('batch-save').disabled || !count;
@@ -452,7 +457,7 @@
       return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || 'Apri collegamento');
     }
     if (mutable(cell)) return node('button', {
-      type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''),
+      type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
       'aria-label': 'Modifica ' + cell.name + (text ? ', ' + text : ''), click: event => edit(cell,event.detail === 0)
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
@@ -866,10 +871,16 @@
   function scheduleBatch(delay = 2000) {
     clearTimeout(batchTimer);
     batchTimer = 0;
-    if (!pending.size || !googleConnected || !source?.canEdit || saving || opening || batchPaused || batchIssues.size) return;
+    if ((!pending.size && !(quickEditing() && rawDirty)) || !googleConnected || !source?.canEdit || saving || opening || batchPaused || batchIssues.size) return;
     batchTimer = setTimeout(() => {
       batchTimer = 0;
-      if (!$('edit-dialog').open) savePendingBatch(true);
+      if (quickEditing() && rawDirty) {
+        const input = $('edit-value');
+        // Wait for explicit navigation before treating a temporarily empty input as a clear.
+        if (!input.value.trim() || !stageOpenEditor()) return;
+        paint(null,true);
+      }
+      if (!$('edit-dialog').open || quickEditing()) savePendingBatch(true);
     },delay);
   }
   async function savePendingBatch(automatic = false) {
@@ -931,19 +942,67 @@
       else refreshVisible();
     }
   }
-  function stageOpenEditor() {
+  function stageOpenEditor(reportError = false) {
     if (source?.kind !== 'google' || !edited || !rawDirty) return;
     const input = $('edit-value');
     if (!input || input.readOnly || typeof input.value !== 'string') return;
     try {
-      stageCell(edited,parseValue(edited,input.value));
+      let value;
+      try { value = parseValue(edited,input.value); }
+      catch (error) {
+        if (reportError) {
+          input.setAttribute('aria-invalid','true');
+          message($('edit-error'),error.message,true);
+          $('edit-discard').hidden = !quickEditing();
+          fitEditToViewport();
+        }
+        return;
+      }
+      stageCell(edited,value);
+      editorText = input.value;
       rawDirty = false;
+      input.removeAttribute('aria-invalid');
       clearGoogleDraft(active.name,edited.name);
       updateBatchBar();
       return true;
     } catch {
-      // The raw editor draft remains recoverable if validation or local storage rejects it.
+      if (reportError) {
+        message($('edit-error'),'Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.',true);
+        $('edit-discard').hidden = !quickEditing();
+        fitEditToViewport();
+      }
     }
+  }
+  function leaveQuickEditor() {
+    if (!quickEditing()) return true;
+    if (rawDirty && !stageOpenEditor(true)) return false;
+    $('edit-dialog').close();
+    edited = null;
+    updateBatchBar(); scheduleBatch();
+    requestAnimationFrame(() => { if (active) paint(null,true); });
+    return true;
+  }
+  function advanceEditor(direction = 1) {
+    if (!edited || !quickEditing()) return;
+    const current = edited;
+    const rowIndex = rows.indexOf(current.row), colIndex = columns.indexOf(current.col);
+    for (let r = rowIndex; r >= 0 && r < rows.length; r += direction) {
+      const start = r === rowIndex ? colIndex + direction : direction === 1 ? 0 : columns.length - 1;
+      for (let c = start; c >= 0 && c < columns.length; c += direction) {
+        const cell = presentCell(active.cells.get(W.colName(columns[c]) + rows[r]));
+        if (!mutable(cell)) continue;
+        if (rawDirty && !stageOpenEditor(true)) return;
+        paint(null,true);
+        const visible = $('content').querySelector('[data-cell="' + cell.name + '"]');
+        const bounds = visible?.getBoundingClientRect();
+        const limit = $('edit-dialog').getBoundingClientRect().top;
+        if (!bounds || bounds.top < $('top-bars').getBoundingClientRect().bottom || bounds.bottom > limit ||
+          bounds.left < 0 || bounds.right > innerWidth) draw({target:cell});
+        edit(cell);
+        return;
+      }
+    }
+    leaveQuickEditor();
   }
   async function saveCell(value) {
     if (!edited || !mutable(edited) || (saving && source.kind !== 'google')) return;
@@ -981,16 +1040,28 @@
   function edit(cell, fromKeyboard = false, issue) {
     if (!mutable(cell) || (saving && source.kind !== 'google')) return;
     if (opening) { status('Attendi che il foglio finisca di aggiornarsi.'); return; }
-    if (!$('edit-dialog').open) returnEditorFocus = fromKeyboard;
+    const dialog = $('edit-dialog'), wasQuick = quickEditing();
+    if (wasQuick && edited?.name === cell.name) { $('edit-value').focus({preventScroll:true}); return; }
+    if (wasQuick && rawDirty) {
+      if (!stageOpenEditor(true)) { $('edit-value').focus({preventScroll:true}); return; }
+      paint(null,true); scheduleBatch();
+    }
+    const quick = source.kind === 'google' && !issue && cell.rule?.type !== 'list';
+    if (wasQuick && !quick) {
+      dialog.close();
+      document.body.style.removeProperty('--editor-space');
+    }
+    dialog.classList.toggle('quick-edit',quick);
+    if (!dialog.open) returnEditorFocus = fromKeyboard;
     edited = cell;
     rawDirty = false;
     $('edit-address').textContent = active.name + ' · ' + cell.name;
-    $('edit-title').textContent = cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
+    $('edit-title').textContent = quick ? locationHint(cell) : cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
     const current = valueOf(cell), picks = options(cell);
     const staged = pendingEntry(active.name,cell.name);
     editExpected = issue?.current ?? staged?.expected ?? current;
-    $('edit-submit-label').textContent = source.kind === 'google' ? 'Conferma' : 'Salva';
-    const context = locationHint(cell);
+    $('edit-submit-label').textContent = quick ? 'Avanti' : source.kind === 'google' ? 'Conferma' : 'Salva';
+    const context = quick ? $('edit-title').textContent : locationHint(cell);
     $('edit-label').textContent = context;
     $('edit-context').textContent = context;
     $('edit-context').hidden = true;
@@ -998,6 +1069,7 @@
     let input;
     let numberMode;
     message($('edit-error'), '');
+    $('edit-discard').hidden = true;
     $('clear').hidden = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
     $('edit-label').hidden = false;
     $('edit-form').querySelector('[type=submit]').hidden = false;
@@ -1014,6 +1086,7 @@
         picks.map(pick => node('option', { value: pick }, pick)));
       input.value = String(current);
       message(hint, cell.rule.message || '');
+      if (source.kind === 'google' && !issue) $('edit-form').querySelector('[type=submit]').hidden = true;
     } else {
       const type = cell.rule?.type;
       const isDate = type === 'date' || cell.style.date;
@@ -1022,7 +1095,7 @@
         else if (type === 'decimal' || typeof current === 'number' || (current === '' && cell.style.numeric)) numberMode = 'decimal';
       }
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: numberMode,
-        'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: 'done',
+        'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: quick ? 'next' : 'done',
         'aria-describedby':'edit-hint edit-error' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
       else if (isDate && datePattern.test(current)) input.value = current;
@@ -1036,14 +1109,20 @@
       message(hint, cell.rule?.message || notice);
     }
     $('edit-field').replaceChildren(input);
+    editorText = input.value;
     const keyboard = $('edit-keyboard');
     keyboard.hidden = !numberMode || !matchMedia('(any-pointer: coarse)').matches;
     keyboard.textContent = 'Tastiera completa';
-    toggleDialog('edit-dialog');
+    if (quick) {
+      if (!dialog.open) dialog.show();
+      input.focus({preventScroll:true});
+      if (input.type === 'text') input.select();
+    } else toggleDialog('edit-dialog');
     fitEditToViewport();
     $('edit-reconnect').hidden = true;
     if (issue) message($('edit-error'),issue.message,true);
     syncEditConnection();
+    updateBatchBar();
   }
   function fitEditToViewport() {
     const dialog = $('edit-dialog'), viewport = window.visualViewport;
@@ -1054,6 +1133,10 @@
     if (covered) {
       dialog.style.setProperty('--keyboard-inset',inset + 'px');
       dialog.style.setProperty('--keyboard-space',viewport.height + 'px');
+    }
+    if (quickEditing()) {
+      const space = dialog.offsetHeight + (covered ? inset : 0);
+      document.body.style.setProperty('--editor-space',space + 'px');
     }
   }
   function options(cell) {
@@ -1386,7 +1469,7 @@
   $('google-reconnect').addEventListener('click',reconnectGoogle);
   $('edit-reconnect').addEventListener('click',reconnectGoogle);
   $('batch-reconnect').addEventListener('click',reconnectGoogle);
-  $('batch-save').addEventListener('click',() => savePendingBatch());
+  $('batch-save').addEventListener('click',() => { if (leaveQuickEditor()) savePendingBatch(); });
   $('batch-confirm').addEventListener('click',() => savePendingBatch());
   $('batch-review').addEventListener('click',() => {
     const text = batchIssues.size ? 'Rivedi le celle segnalate e riprova.' :
@@ -1425,7 +1508,18 @@
     });
   });
   $('download').addEventListener('click', () => dismiss($('menu-dialog'),exportCopy));
-  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dismiss(button.closest('dialog'))));
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
+    const dialog = button.closest('dialog');
+    if (dialog.id === 'edit-dialog' && quickEditing()) leaveQuickEditor();
+    else dismiss(dialog);
+  }));
+  document.addEventListener('click',event => {
+    if (!quickEditing() || event.target.closest('#edit-dialog,[data-edit-cell],#batch-save')) return;
+    if (!leaveQuickEditor()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  },true);
   document.querySelectorAll('dialog').forEach(dialog => {
     const outside = event => {
       if (event.target !== dialog) return false;
@@ -1443,9 +1537,12 @@
     $('menu').classList.remove('opening');
   });
   $('edit-dialog').addEventListener('close',() => {
+    if ($('edit-dialog').open) return;
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
     edited = null;
     rawDirty = false;
+    document.body.style.removeProperty('--editor-space');
+    updateBatchBar();
     if (!batchTimer) scheduleBatch();
   });
   $('content').addEventListener('scroll', () => {
@@ -1568,13 +1665,41 @@
   });
   $('edit-form').addEventListener('input', event => {
     if (!edited || source.kind !== 'google' || event.target.id !== 'edit-value') return;
-    rawDirty = true;
-    try { rememberGoogleDraft(); }
-    catch { message($('edit-error'),'Il dispositivo non può conservare il valore mentre scrivi. Confermalo prima di chiudere.',true); }
+    rawDirty = event.target.value !== editorText;
+    try {
+      if (rawDirty) rememberGoogleDraft();
+      else clearGoogleDraft(active.name,edited.name);
+    } catch { message($('edit-error'),'Il dispositivo non può conservare il valore mentre scrivi. Verificalo prima di chiudere.',true); }
+    if (quickEditing()) {
+      if (event.target.hasAttribute('aria-invalid')) {
+        event.target.removeAttribute('aria-invalid');
+        $('edit-discard').hidden = true;
+        message($('edit-error'),'');
+        fitEditToViewport();
+      }
+      updateBatchBar();
+      scheduleBatch(3500);
+    }
+  });
+  $('edit-form').addEventListener('change',event => {
+    if (edited?.rule?.type === 'list' && source.kind === 'google' &&
+      event.target.id === 'edit-value' && event.target instanceof HTMLSelectElement) {
+      try { saveCell(parseValue(edited,event.target.value)); }
+      catch (error) { message($('edit-error'),error.message,true); }
+    }
+  });
+  $('edit-form').addEventListener('keydown',event => {
+    if (!quickEditing() || event.target.id !== 'edit-value' || event.key !== 'Tab') return;
+    event.preventDefault();
+    advanceEditor(event.shiftKey ? -1 : 1);
+  });
+  $('edit-discard').addEventListener('click',() => {
+    if (quickEditing()) $('edit-dialog').close();
   });
   $('edit-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!edited) return;
+    if (quickEditing()) { advanceEditor(); return; }
     try { saveCell(parseValue(edited, $('edit-value').value)); }
     catch (error) { message($('edit-error'), error.message, true); }
   });
