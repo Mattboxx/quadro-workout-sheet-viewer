@@ -191,11 +191,13 @@
       return q;
     }
     const book = id => SHEETS + encodeURIComponent(id);
+    const themeFields = 'spreadsheetTheme(themeColors(colorType,color))';
+    const protectionFields = 'protectedRanges(range,warningOnly,requestingUserCanEdit,unprotectedRanges)';
     function metadata(id) {
       return request(url(book(id), {
-        fields: 'spreadsheetId,properties(title,locale,timeZone,spreadsheetTheme(themeColors(colorType,color)))'
+        fields: 'spreadsheetId,properties(title,locale,timeZone,' + themeFields + ')'
           + ',sheets(properties(sheetId,title,gridProperties(rowCount,columnCount),hidden)'
-          + ',protectedRanges(range,warningOnly,requestingUserCanEdit,unprotectedRanges))'
+          + ',' + protectionFields + ')'
       }));
     }
     function driveMeta(id) {
@@ -214,9 +216,11 @@
     function account() {
       return request(url(DRIVE + 'about', { fields: 'user(displayName,emailAddress)' })).then(data => data.user);
     }
-    function grid(id, ranges, cellFields = 'userEnteredValue,effectiveValue') {
+    function grid(id, ranges, cellFields = 'userEnteredValue,effectiveValue', { protection = false } = {}) {
+      const sheetFields = protection ? 'properties(title,sheetId,hidden),' + protectionFields : 'properties(title,sheetId)';
       return request(url(book(id), {
-        fields: 'sheets(properties(title,sheetId),data(startRow,startColumn,rowData(values(' + cellFields + '))))'
+        fields: (protection ? 'properties(' + themeFields + '),' : '') +
+          'sheets(' + sheetFields + ',data(startRow,startColumn,rowData(values(' + cellFields + '))))'
       }, ranges));
     }
     function values(id, ranges, option = 'UNFORMATTED_VALUE') {

@@ -5,8 +5,8 @@
   const timer = window.QuadroTimer;
   const $ = id => document.getElementById(id);
   const coordinatesKey = 'quadro:view:coordinates';
-  let showCoordinates = true;
-  try { showCoordinates = localStorage.getItem(coordinatesKey) !== 'hidden'; } catch {}
+  let showCoordinates = false;
+  try { showCoordinates = localStorage.getItem(coordinatesKey) === 'shown'; } catch {}
   const indexWidth = () => showCoordinates ? 35 : 0;
   const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -15,12 +15,14 @@
   const renewLead = 2 * 60 * 1000;
   const timerReturnKey = 'quadro:timer:return';
   const timerReturnHash = '#timer-return-';
-  let book, source, bookBytes, active, focused, edited, editExpected;
+  let book, source, bookBytes, bookId, active, focused, edited, editExpected;
   let googleConnected = false;
+  let returnEditorFocus = false;
   let googleSessionTimer, pendingChoice, reconnecting = false;
   let rule = { mode: 'auto', color: '' };
   let changes = new Map(), remote = new Map(), appearance = new Map(), linkHistory = [], reading, saving = false;
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
+  let orderingTabs = false, tabDrag;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
 
@@ -58,6 +60,8 @@
   const meaningful = cell => cell.value !== '' || cell.formula || cell.link || mutable(cell) || changes.get(active.name)?.has(cell.name);
   const changeCount = () => [...changes.values()].reduce((sum, group) => sum + group.size, 0);
   const homeKey = target => 'quadro:view:home:' + (target.id ? 'google:' + target.id : 'file:' + target.name);
+  const orderKey = target => homeKey(target).replace(':home:', ':order:');
+  const lastSheetKey = target => homeKey(target).replace(':home:', ':last:');
   function localDay() {
     const now = new Date();
     return [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
@@ -71,8 +75,13 @@
       const preference = homePreference(target);
       if (preference?.name && preference.last !== name) {
         localStorage.setItem(homeKey(target),JSON.stringify({ ...preference,last:name }));
+      } else if (!preference?.name && localStorage.getItem(lastSheetKey(target)) !== name) {
+        localStorage.setItem(lastSheetKey(target),name);
       }
     } catch {}
+  }
+  function lastSheet(target) {
+    try { return localStorage.getItem(lastSheetKey(target)); } catch { return null; }
   }
   function markHomeDay(target, name, day) {
     try {
@@ -83,31 +92,100 @@
   function toggleDialog(id) {
     const dialog = $(id);
     if (dialog.open) return;
-    if (id === 'menu-dialog') renderSheetList();
+    if (id === 'menu-dialog') {
+      orderingTabs = false;
+      renderSheetList();
+    }
     dialog.showModal();
     if (id === 'menu-dialog') {
       $('menu').setAttribute('aria-expanded', 'true');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const mobile = matchMedia('(max-width: 610px) and (orientation: portrait)').matches;
+      dialog.animate(reduced ? [{ opacity:.3 },{ opacity:1 }] : [
+        { opacity:.15, transform:mobile ? 'translateY(50px)' : 'translateY(18px) scale(.97)' },
+        { opacity:1, transform:'none' }
+      ], { id:'menu-enter',duration:reduced ? 150 : 360,easing:'cubic-bezier(.2,.72,.25,1)',fill:'backwards' });
       const list = $('tabs'), current = list.querySelector('[aria-current]');
       if (current && current.offsetTop + current.offsetHeight > list.clientHeight) {
         list.scrollTop = current.offsetTop - Math.floor(list.clientHeight / 3);
       }
     }
   }
+  function orderedSheets() {
+    const visible = new Map(book.sheets.filter(sheet => !sheet.hidden).map(sheet => [sheet.name,sheet]));
+    let order;
+    try { order = JSON.parse(localStorage.getItem(orderKey(source))); } catch {}
+    const sheets = [];
+    for (const name of Array.isArray(order) ? order : []) {
+      if (!visible.has(name)) continue;
+      sheets.push(visible.get(name)); visible.delete(name);
+    }
+    return [...sheets,...visible.values()];
+  }
   function renderSheetList() {
-    const visible = book.sheets.filter(sheet => !sheet.hidden);
+    const visible = orderedSheets(), list = $('tabs'), order = $('order-tabs');
     const home = homeName(source);
-    $('sheet-search').hidden = visible.length < 8;
+    order.hidden = visible.length < 2;
+    order.textContent = orderingTabs ? 'Fatto' : 'Riordina';
+    $('order-hint').hidden = !orderingTabs;
+    $('sheet-search').hidden = orderingTabs || visible.length < 8;
     $('find-sheet').value = '';
     $('sheet-no-results').hidden = true;
-    $('tabs').replaceChildren(...visible.map(sheet => {
+    $('order-status').textContent = '';
+    list.classList.toggle('ordering',orderingTabs);
+    list.replaceChildren(...visible.map(sheet => {
       const isCurrent = sheet.name === active.name;
       const isHome = sheet.name === home;
+      if (orderingTabs) {
+        const move = (direction,label) => node('button', { type:'button', 'aria-label':'Sposta ' + sheet.name + ' ' + label,
+          'data-order-step': direction },icon(direction === -1 ? 'arrow-up' : 'arrow-down'));
+        return node('div',{ class:'tab-order-row','data-tab':sheet.name },
+          node('span',{ class:'order-grip','data-order-grip':true },icon('grip')),
+          node('span',{ class:'order-name' },sheet.name),move(-1,'in alto'),move(1,'in basso'));
+      }
       return node('button', { type:'button', 'aria-current':isCurrent ? 'page' : null,
         'aria-description':isHome ? 'Scheda iniziale' : null, title:isHome ? 'Scheda iniziale' : null,
         click:() => dismiss($('menu-dialog'),() => { if (!isCurrent) switchSheet(sheet.name); }) },
       icon(isHome ? 'home' : 'sheet', 'tab-icon'), node('span', null, sheet.name), isCurrent ? icon('check', 'selection-icon') : null);
     }));
-    $('tabs').scrollTop = 0;
+    list.scrollTop = 0;
+    if (orderingTabs) updateOrderButtons();
+  }
+  function updateOrderButtons() {
+    for (const row of $('tabs').children) {
+      row.querySelector('[data-order-step="-1"]').disabled = !row.previousElementSibling;
+      row.querySelector('[data-order-step="1"]').disabled = !row.nextElementSibling;
+    }
+  }
+  function saveTabOrder(row) {
+    const names = [...$('tabs').children].map(item => item.dataset.tab);
+    try {
+      localStorage.setItem(orderKey(source),JSON.stringify(names));
+      $('order-status').textContent = row.dataset.tab + ' in posizione ' + (names.indexOf(row.dataset.tab)+1) + ' di ' + names.length + '.';
+    } catch { $('order-status').textContent = 'Il browser non ha conservato il nuovo ordine.'; }
+    updateOrderButtons();
+  }
+  function dragTabs() {
+    if (!tabDrag) return;
+    const list = $('tabs'), rect = list.getBoundingClientRect();
+    const y = Math.max(rect.top+1,Math.min(rect.bottom-1,tabDrag.y));
+    const scroll = y < rect.top+26 ? -7 : y > rect.bottom-26 ? 7 : 0;
+    if (scroll) list.scrollTop += scroll;
+    const other = document.elementFromPoint(rect.left+rect.width/2,y)?.closest('.tab-order-row');
+    if (other && other !== tabDrag.row) {
+      const bounds = other.getBoundingClientRect();
+      const after = y > bounds.top+bounds.height/2;
+      const before = after ? other.nextElementSibling : other;
+      if (before !== tabDrag.row && before !== tabDrag.row.nextElementSibling) list.insertBefore(tabDrag.row,before);
+    }
+    tabDrag.frame = scroll ? requestAnimationFrame(dragTabs) : 0;
+  }
+  function finishTabDrag(event) {
+    if (tabDrag?.pointer !== event.pointerId) return;
+    cancelAnimationFrame(tabDrag.frame);
+    tabDrag.row.classList.remove('dragging');
+    saveTabOrder(tabDrag.row);
+    tabDrag = null;
   }
   const searchKey = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
   function filterSheetList() {
@@ -121,6 +199,7 @@
     const style = getComputedStyle(dialog);
     dialog.style.setProperty('--exit-opacity',style.opacity);
     dialog.style.setProperty('--exit-transform',style.transform);
+    dialog.getAnimations?.().find(animation => animation.id === 'menu-enter')?.cancel();
     dialog.classList.add('closing');
     const finish = () => {
       dialog.close();
@@ -193,20 +272,34 @@
   async function lastSession() {
     const db = await database();
     return new Promise((resolve,reject) => {
-      const request = db.transaction('session').objectStore('session').get('current');
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      const tx = db.transaction('session'), store = tx.objectStore('session');
+      const request = store.get('current');
+      tx.onerror = tx.onabort = () => reject(tx.error);
+      request.onsuccess = () => {
+        const saved = request.result;
+        if (!saved || saved.bytes) { resolve(saved); return; }
+        const file = store.get('workbook');
+        file.onsuccess = () => resolve({ ...saved,bytes:file.result });
+      };
     });
   }
   async function persist() {
     if (!source) return false;
-    const item = { source, bytes: bookBytes, name: active.name, rule, changes, remote, appearance, changedCopy };
+    const bytes = bookBytes;
+    const item = { source, bookId, name: active.name, rule, changes, remote, appearance, changedCopy };
     if (!active.hidden) rememberSheet(source,active.name);
     try {
       const db = await database();
       await new Promise((resolve,reject) => {
         const tx = db.transaction('session', 'readwrite');
-        tx.objectStore('session').put(item, 'current');
+        const store = tx.objectStore('session'), currentBook = store.get('workbook-id');
+        currentBook.onsuccess = () => {
+          if (currentBook.result !== item.bookId) {
+            store.put(bytes,'workbook');
+            store.put(item.bookId,'workbook-id');
+          }
+          store.put(item,'current');
+        };
         tx.oncomplete = resolve;
         tx.onerror = tx.onabort = () => reject(tx.error);
       });
@@ -221,10 +314,12 @@
     const visible = next.sheets.filter(sheet => !sheet.hidden);
     const today = localDay(), home = view ? null : homePreference(meta);
     const dailyHome = home?.day !== today && !document.hidden && visible.find(sheet => sheet.name === home?.name);
-    const known = dailyHome || visible.find(sheet => sheet.name === home?.last) || visible.find(sheet => sheet.name === saved?.name) ||
+    const last = view ? saved?.name : home?.last || lastSheet(meta);
+    const known = dailyHome || visible.find(sheet => sheet.name === last) || visible.find(sheet => sheet.name === saved?.name) ||
       visible.find(sheet => sheet.name === home?.name) || visible[0];
     const nextSheet = next.sheet(known.name);
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
+    bookId = saved?.bookId || (crypto.randomUUID?.() ?? Date.now() + '-' + Math.random());
     changes = saved?.changes instanceof Map ? saved.changes : new Map();
     remote = saved?.remote instanceof Map ? saved.remote : new Map();
     appearance = saved?.appearance instanceof Map ? saved.appearance : new Map();
@@ -334,7 +429,7 @@
     }
     if (mutable(cell)) return node('button', {
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''),
-      'aria-label': 'Modifica ' + cell.name + (text ? ', ' + text : ''), click: () => edit(cell)
+      'aria-label': 'Modifica ' + cell.name + (text ? ', ' + text : ''), click: event => edit(cell,event.detail === 0)
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
   }
@@ -360,31 +455,43 @@
     return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
       click:() => timer.start(seconds) }, icon('timer'), duration);
   }
-  function prepareTimerReturn() {
-    if (!timer.canReturnToSafari() || !crypto.randomUUID) return null;
+  function prepareTimerReturn(test = false) {
+    if (!crypto.randomUUID) return null;
     const address = new URL(location.pathname + location.search,location.origin);
     address.hash = timerReturnHash + crypto.randomUUID();
+    const callback = timer.callbackURL(address);
+    if (!callback) return null;
     try {
       localStorage.setItem(timerReturnKey,JSON.stringify({
         hash:address.hash, key:homeKey(source), name:active.name, anchor:gridAnchor(),
-        focused, history:linkHistory, at:Date.now()
+        focused, history:linkHistory, test, at:Date.now()
       }));
-      return address.href;
+      return callback;
     } catch { return null; }
   }
   function takeTimerReturn() {
     if (!location.hash.startsWith(timerReturnHash)) return null;
     const hash = location.hash.split(/[?&]/,1)[0];
     const address = new URL(location.href);
+    const outcome = address.searchParams.get('timer-esito');
     address.searchParams.delete('result');
+    address.searchParams.delete('timer-esito');
+    address.searchParams.delete('errorMessage');
     history.replaceState(null,'',address.pathname + address.search);
     try {
       const request = JSON.parse(localStorage.getItem(timerReturnKey));
       if (request?.hash !== hash) return null;
       localStorage.removeItem(timerReturnKey);
-      if (Date.now() - request.at <= 5 * 60 * 1000) return request;
+      if (Date.now() - request.at <= 5 * 60 * 1000) return { ...request,outcome };
     } catch {}
     return null;
+  }
+  function finishTimerReturn(request) {
+    if (!request || !source || request.key !== homeKey(source)) return;
+    if (request.test && !$('settings-dialog').open) showSettings(true);
+    const text = request.outcome === 'annullato' ? 'Timer iPhone annullato.' : request.outcome === 'errore' ?
+      'Il timer iPhone non è partito. Puoi usare il timer di Quadro dalle impostazioni.' : '';
+    if (text) status(text,true);
   }
   function styleCell(el, cell) {
     if (!cell) return;
@@ -400,7 +507,6 @@
     el.classList.toggle('is-editable', canEdit);
     el.classList.toggle('is-formula', cell.formula && !cell.link);
     el.classList.toggle('is-number', typeof valueOf(cell) === 'number');
-    el.classList.toggle('edited', changes.get(active.name)?.has(cell.name) === true);
   }
   function titleSpans(pageRows) {
     const first = columns[0];
@@ -555,7 +661,6 @@
     $('sheet-name').textContent = active.name;
     const home = homeName(source);
     $('go-home').hidden = home === active.name || !book.sheets.some(tab => !tab.hidden && tab.name === home);
-    $('grid-coordinates').setAttribute('aria-checked', String(showCoordinates));
     $('content').classList.toggle('no-coordinates', !showCoordinates);
     $('link-back').hidden = !linkHistory.length;
     $('google-refresh').hidden = source.kind !== 'google';
@@ -663,7 +768,7 @@
         appearance.get(active.name)?.delete(field.name);
         $('edit-dialog').close(); edited = null;
         status('Salvato in Google Fogli.');
-        redrawAtScroll(); persist();
+        paint(null,true); persist();
       } catch (error) {
         if (error.current !== undefined) {
           acceptRemote(active.name, [[field.name, error.current]]);
@@ -695,21 +800,23 @@
     if (Object.is(edited.value, value)) bucket.delete(edited.name);
     else bucket.set(edited.name, value);
     changedCopy = changeCount() > 0;
+    $('download').title = changedCopy ? changeCount() + ' modifiche nella copia' : 'Scarica la cartella di lavoro';
     setEditBusy(true);
     message($('edit-error'), 'Salvataggio della copia…');
     const stored = await persist();
     setEditBusy(false);
     $('edit-dialog').close(); edited = null;
-    redrawAtScroll();
-    $('content').querySelector('[data-cell="' + target + '"] button')?.focus({ preventScroll: true });
+    paint(null,true);
+    if (returnEditorFocus) $('content').querySelector('[data-cell="' + target + '"] button')?.focus({ preventScroll:true });
     if (stored) status(changedCopy ? changeCount() + (changeCount() === 1 ? ' modifica nella copia.' : ' modifiche nella copia.') + ' I risultati delle formule si aggiornano ricalcolando il file in Excel.' : '');
   }
-  function edit(cell) {
+  function edit(cell, fromKeyboard = false) {
     if (source.kind === 'google' && (!navigator.onLine || !google.valid())) {
       status('Ricollega Google per modificare le celle.', true); redrawAtScroll(); return;
     }
     if (!mutable(cell)) return;
     if (opening) { status('Attendi che il foglio finisca di aggiornarsi.'); return; }
+    if (!$('edit-dialog').open) returnEditorFocus = fromKeyboard;
     edited = cell;
     pendingChoice = undefined;
     $('edit-address').textContent = active.name + ' · ' + cell.name;
@@ -722,6 +829,7 @@
     $('edit-context').hidden = true;
     const hint = $('edit-hint');
     let input;
+    let numberMode;
     message($('edit-error'), '');
     $('clear').hidden = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
     $('edit-label').hidden = false;
@@ -740,10 +848,15 @@
       input.value = String(current);
       message(hint, cell.rule.message || '');
     } else {
-      const isDate = cell.rule?.type === 'date' || cell.style.date;
-      const number = typeof current === 'number' || ['whole', 'decimal'].includes(cell.rule?.type);
-      input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: !isDate && number ? 'decimal' : null,
-        autocomplete: 'off', enterkeyhint: 'done', 'aria-describedby':'edit-hint edit-error' });
+      const type = cell.rule?.type;
+      const isDate = type === 'date' || cell.style.date;
+      if (!isDate && type !== 'list' && type !== 'textLength' && (type || !cell.inputLabel)) {
+        if (type === 'whole') numberMode = 'numeric';
+        else if (type === 'decimal' || typeof current === 'number' || (current === '' && cell.style.numeric)) numberMode = 'decimal';
+      }
+      input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: numberMode,
+        'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: 'done',
+        'aria-describedby':'edit-hint edit-error' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
       else if (isDate && datePattern.test(current)) input.value = current;
       else if (!isDate) input.value = typeof current === 'number' ? String(current).replace('.', ',') : String(current ?? '');
@@ -756,8 +869,23 @@
       message(hint, cell.rule?.message || notice);
     }
     $('edit-field').replaceChildren(input);
+    const keyboard = $('edit-keyboard');
+    keyboard.hidden = !numberMode || !matchMedia('(any-pointer: coarse)').matches;
+    keyboard.textContent = 'Tastiera completa';
     toggleDialog('edit-dialog');
+    fitEditToViewport();
     $('edit-reconnect').hidden = true;
+  }
+  function fitEditToViewport() {
+    const dialog = $('edit-dialog'), viewport = window.visualViewport;
+    if (!dialog.open || !viewport) return;
+    const inset = Math.max(0, innerHeight - viewport.height - viewport.offsetTop);
+    const covered = viewport.scale === 1 && inset > 1;
+    dialog.classList.toggle('keyboard-open',covered);
+    if (covered) {
+      dialog.style.setProperty('--keyboard-inset',inset + 'px');
+      dialog.style.setProperty('--keyboard-space',viewport.height + 'px');
+    }
   }
   function options(cell) {
     return cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
@@ -994,21 +1122,42 @@
     finally { $('download').disabled = false; }
   }
 
-  $('menu').addEventListener('click', async () => {
+  $('menu').addEventListener('click', () => {
     const button = $('menu');
-    if (button.classList.contains('opening') || $('menu-dialog').open) return;
+    if ($('menu-dialog').open) return;
     button.classList.add('opening');
-    try {
-      await Promise.allSettled([...button.querySelectorAll('circle')].flatMap(dot => dot.getAnimations?.() || []).map(animation => animation.finished));
-    } finally {
-      button.classList.remove('opening');
-      toggleDialog('menu-dialog');
-    }
+    toggleDialog('menu-dialog');
   });
+  $('order-tabs').addEventListener('click', () => { orderingTabs = !orderingTabs; renderSheetList(); });
+  $('tabs').addEventListener('click', event => {
+    const button = event.target.closest('[data-order-step]');
+    if (!button) return;
+    const row = button.parentElement, up = Number(button.dataset.orderStep) < 0;
+    const other = up ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    $('tabs').insertBefore(row,up ? other : other.nextElementSibling);
+    saveTabOrder(row);
+    (button.disabled ? row.querySelector('button:not(:disabled)') : button)?.focus({ preventScroll:true });
+    row.scrollIntoView({ block:'nearest' });
+  });
+  $('tabs').addEventListener('pointerdown', event => {
+    const grip = event.target.closest('[data-order-grip]');
+    if (!grip || tabDrag || event.button !== 0) return;
+    const row = grip.parentElement;
+    row.classList.add('dragging');
+    tabDrag = { row,pointer:event.pointerId,y:event.clientY,frame:0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  $('tabs').addEventListener('pointermove', event => {
+    if (tabDrag?.pointer !== event.pointerId) return;
+    tabDrag.y = event.clientY;
+    if (!tabDrag.frame) tabDrag.frame = requestAnimationFrame(dragTabs);
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) $('tabs').addEventListener(type,finishTabDrag);
   $('grid-coordinates').addEventListener('click', () => {
-    showCoordinates = !showCoordinates;
-    try { localStorage.setItem(coordinatesKey, showCoordinates ? 'shown' : 'hidden'); } catch {}
-    reflowGrid();
+    const control = $('grid-coordinates');
+    control.setAttribute('aria-checked', String(control.getAttribute('aria-checked') !== 'true'));
   });
   $('find-sheet').addEventListener('input', filterSheetList);
   $('find-sheet').addEventListener('search', filterSheetList);
@@ -1091,7 +1240,10 @@
     dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(dialog); });
     dialog.addEventListener('close',checkDailyHome);
   });
-  $('menu-dialog').addEventListener('close', () => $('menu').setAttribute('aria-expanded', 'false'));
+  $('menu-dialog').addEventListener('close', () => {
+    $('menu').setAttribute('aria-expanded', 'false');
+    $('menu').classList.remove('opening');
+  });
   $('edit-dialog').addEventListener('close',() => {
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
     edited = null;
@@ -1119,18 +1271,20 @@
   document.addEventListener('visibilitychange',checkDailyHome);
   window.addEventListener('focus',checkDailyHome);
   window.addEventListener('pageshow',checkDailyHome);
-  window.addEventListener('hashchange',() => { if (active) takeTimerReturn(); });
-  $('rules').addEventListener('click', () => dismiss($('menu-dialog'),() => {
+  window.addEventListener('hashchange',() => { if (active) finishTimerReturn(takeTimerReturn()); });
+  $('rules').addEventListener('click', () => dismiss($('menu-dialog'),() => showSettings()));
+  function showSettings(timerTest = false) {
     const visible = book.sheets.filter(sheet => !sheet.hidden);
+    $('grid-coordinates').setAttribute('aria-checked',String(showCoordinates));
     $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
       ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
     $('home-sheet').value = visible.some(sheet => sheet.name === homeName(source)) ? homeName(source) : '';
     $('iphone-timer-settings').hidden = !timer?.isIPhone;
     if (timer?.isIPhone) {
-      $('timer-mode').value = timer.mode();
+      $('timer-mode').value = timerTest ? 'iphone' : timer.mode();
       $('iphone-timer-test').href = timer.shortcutURL(5);
-      $('iphone-timer-setup').hidden = timer.mode() !== 'iphone';
-      $('iphone-timer-setup').open = false;
+      $('iphone-timer-setup').hidden = $('timer-mode').value !== 'iphone';
+      $('iphone-timer-setup').open = timerTest;
     }
     $('mode').value = rule.mode;
     const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
@@ -1140,7 +1294,10 @@
     $('color').value = rule.color && available.some(([color]) => color === rule.color) ? rule.color : 'custom';
     $('color-settings').hidden = rule.mode !== 'color';
     toggleDialog('settings-dialog');
-  }));
+  }
+  $('iphone-timer-test').addEventListener('click',event => {
+    event.currentTarget.href = timer.shortcutURL(5,prepareTimerReturn(true));
+  });
   $('mode').addEventListener('change', () => { $('color-settings').hidden = $('mode').value !== 'color'; });
   $('timer-mode').addEventListener('change', () => {
     const enabled = $('timer-mode').value === 'iphone';
@@ -1161,8 +1318,26 @@
     if (timer?.isIPhone && $('timer-mode').value !== timer.mode() && !timer.setMode($('timer-mode').value)) {
       status('Il browser non ha conservato la preferenza del timer.',true);
     }
+    const coordinates = $('grid-coordinates').getAttribute('aria-checked') === 'true';
+    if (coordinates !== showCoordinates) {
+      showCoordinates = coordinates;
+      try { localStorage.setItem(coordinatesKey,showCoordinates ? 'shown' : 'hidden'); } catch {}
+    }
     rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
     $('settings-dialog').close(); reflowGrid(); persist();
+  });
+  window.visualViewport?.addEventListener('resize',fitEditToViewport);
+  window.visualViewport?.addEventListener('scroll',fitEditToViewport);
+  $('edit-keyboard').addEventListener('click', event => {
+    const input = $('edit-value'), mode = input.dataset.numberMode;
+    if (!mode) return;
+    const full = input.inputMode !== 'text';
+    const { selectionStart, selectionEnd, selectionDirection } = input;
+    input.blur();
+    input.inputMode = full ? 'text' : mode;
+    event.currentTarget.textContent = full ? 'Tastierino numerico' : 'Tastiera completa';
+    input.focus({ preventScroll:true });
+    input.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
   });
   $('edit-form').addEventListener('input', event => {
     if (!edited || source.kind !== 'google' || event.target.id !== 'edit-value') return;
@@ -1216,7 +1391,8 @@
       }
     } else if (source && (timerReturn || !resumeGoogle())) {
       await activateGoogleView();
-      if (!timerReturn) restoreGoogleDraft();
+      if (timerReturn) finishTimerReturn(timerReturn);
+      else restoreGoogleDraft();
     }
   }
   $('empty-open').disabled = false;

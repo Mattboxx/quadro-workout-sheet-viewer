@@ -21,6 +21,7 @@ page.on('pageerror', err => runtime.push(err.message));
 try {
   await page.goto(origin);
   await page.locator('#empty-open').waitFor();
+  if (!hideCoordinates) await page.evaluate(() => localStorage.setItem('quadro:view:coordinates','shown'));
   const audit = await page.evaluate(async ({ fixture, ground }) => {
     const raw = await (await fetch(fixture)).arrayBuffer();
     const W = window.QuadroBook, gids = Object.fromEntries(ground.tabs.map(tab => [String(tab.sheetId),tab.title]));
@@ -107,11 +108,6 @@ try {
   assert.ok(audit.totals.disabledInputs>0);
   await page.reload();
   await page.getByRole('heading', { name:tabs[0].title,exact:true }).waitFor();
-  if (hideCoordinates) {
-    await page.getByRole('button',{ name:'Menu foglio',exact:true }).click();
-    await page.getByRole('switch',{ name:'Coordinate della griglia',exact:true }).click();
-    await page.getByRole('button',{ name:'Chiudi',exact:true }).click();
-  }
   const layouts = [];
   for (const [width,height] of [[320,740],[390,844],[430,932],[844,390]]) {
     await page.setViewportSize({ width,height });

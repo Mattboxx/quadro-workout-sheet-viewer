@@ -43,14 +43,12 @@
     return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
   }
   const bg = (format, theme) => hex(format?.backgroundColorStyle, format?.backgroundColor, theme);
-  function checkCell(cell, meta, name, pos, policy, label) {
-    const sheet = meta.sheets?.find(tab => tab.properties.title === name);
-    if (!sheet || sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
+  function checkCell(cell, sheet, theme, pos, policy, label) {
+    if (sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
     if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || (!cell.userEnteredValue && cell.effectiveValue)) {
       throw new Error('La cella appartiene a un calcolo. Aggiorna il foglio per rivedere i campi.');
     }
     if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error('La cella è un collegamento.');
-    const theme = meta.properties?.spreadsheetTheme;
     const original = bg(cell.userEnteredFormat, theme);
     const effective = bg(cell.effectiveFormat, theme);
     if (W.inactiveFill(original,effective) || pos.placeholder && W.inactiveFill('',effective || original)) {
@@ -78,16 +76,13 @@
     const range = a1(sheet, cell.name);
     const labelled = cell.inputLabel && cell.col > 1;
     const inspectedRange = labelled ? a1(sheet,W.colName(cell.col-1)+cell.row+':'+cell.name) : range;
-    const [meta, grid] = await Promise.all([
-      client.metadata(source.id),
-      client.grid(source.id, [inspectedRange], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
-        + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation')
-    ]);
+    const grid = await client.grid(source.id, [inspectedRange], 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
+      + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation', { protection:true });
     const fetched = grid.sheets?.find(tab => tab.properties.title === sheet);
     if (!fetched) throw new Error('Google non trova più il foglio. Aggiorna i dati.');
     const cells = fetched.data?.[0]?.rowData?.[0]?.values || [];
     const data = cells[labelled ? 1 : 0] || {};
-    const validation = checkCell(data,meta,sheet,cell,policy,labelled ? raw(cells[0]?.userEnteredValue) : '');
+    const validation = checkCell(data,fetched,grid.properties?.spreadsheetTheme,cell,policy,labelled ? raw(cells[0]?.userEnteredValue) : '');
     const latest = editorRule(validation, cell.rule);
     if (value !== '' && latest?.strict) {
       const wrongChoice = latest.picks && !latest.picks.includes(String(value));

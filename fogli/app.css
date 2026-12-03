@@ -36,8 +36,6 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .first-column { position: sticky; left: var(--index); z-index: 1; }
 .coordinates .first-column { z-index: 4; }
 .cell { background: var(--fill, #fff); color: var(--cell-color, var(--ink)); }
-.cell.edited { box-shadow: inset 0 -2px #609c73; }
-.cell.target { outline: 2px solid #358e70; outline-offset: -2px; scroll-margin-top: var(--head); }
 .cell-content { padding: .38rem .36rem; min-height: 34px; overflow-wrap: break-word; hyphens: auto; white-space: pre-wrap; display: block; font-size: var(--cell-font, inherit); line-height: 1.32; text-align: var(--cell-align, start); }
 .merged .cell-content { position: sticky; left: var(--index); width: var(--merged-width); max-width: 100%; }
 .is-number .cell-content { text-align: var(--cell-align, right); font-variant-numeric: tabular-nums; hyphens: none; }
@@ -92,7 +90,7 @@ body:has(.rest-timer:not([hidden])) .status { bottom: calc(max(.65rem, env(safe-
 .panel { padding: 1.2rem; border: 1px solid #d5e0d8; border-radius: 24px; width: min(500px, calc(100% - 1.5rem)); max-height: calc(100dvh - 2rem); background: #fff; color: var(--ink); box-shadow: 0 20px 72px #0e2d214d; overscroll-behavior: contain; }
 .panel[open] { animation: panel-in var(--motion) both; }
 .panel::backdrop { background: #13251b82; animation: backdrop-in var(--motion) both; }
-#menu-dialog[open] { animation-duration: 260ms; animation-timing-function: cubic-bezier(.2,.72,.25,1); }
+#menu-dialog[open]:not(.closing) { animation: none; }
 #menu-dialog::backdrop { animation-duration: 220ms; }
 .panel[open].closing { animation: panel-out 160ms ease-in both; pointer-events: none; }
 .panel[open].closing::backdrop { animation: backdrop-out 160ms ease-in both; }
@@ -134,6 +132,16 @@ body:has(.rest-timer:not([hidden])) .status { bottom: calc(max(.65rem, env(safe-
 .sheet-list button { display: grid; grid-template-columns: auto minmax(0, 1fr) 1rem; align-items: center; gap: .65rem; width: 100%; min-height: 44px; padding: .45rem .65rem; text-align: left; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
 .sheet-list button .ui-icon { color: var(--accent); }
 .sheet-list button[aria-current], .button[aria-pressed=true] { color: var(--accent-hover); background: var(--tint); border-color: #a4c6b0; }
+.sheet-picker-tools { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; margin-bottom: .35rem; }
+.sheet-picker-tools:has(#order-tabs[hidden]) { display: none; }
+#order-tabs { flex: 0 0 auto; min-height: 44px; margin-left: auto; }
+#order-hint { font-size: .82rem; }
+.tab-order-row { display: grid; grid-template-columns: 44px minmax(0,1fr) repeat(2,44px); align-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; }
+.tab-order-row.dragging { background: var(--tint); border-color: #a4c6b0; }
+.order-grip { display: grid; place-items: center; height: 44px; touch-action: none; user-select: none; cursor: grab; color: var(--accent); }
+.dragging .order-grip { cursor: grabbing; }
+.order-name { padding: .3rem .25rem; overflow-wrap: anywhere; font-size: .9rem; font-weight: 650; }
+.sheet-list .tab-order-row button { display: grid; grid-template-columns: 1fr; place-items: center; padding: 0; }
 #sheet-no-results { padding: .6rem .15rem; }
 .selection-icon { color: var(--accent); width: 1rem; height: 1rem; animation: icon-in 220ms ease-out both; }
 .view-switch { display: flex; width: 100%; min-height: 50px; margin-top: .65rem; padding: .55rem .65rem; align-items: center; justify-content: space-between; gap: .6rem; border: 1px solid var(--line); border-radius: 12px; text-align: left; color: var(--ink); background: var(--surface); }
@@ -182,6 +190,9 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .open-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .5rem; }
 .privacy-link { margin-left: auto; padding: .55rem 0; text-underline-offset: .15em; }
 #color-settings, .pick-list { display: grid; gap: .4rem; }
+.edit-entry { display: flex; align-items: flex-start; gap: .45rem; }
+#edit-field { flex: 1; min-width: 0; }
+#edit-keyboard { min-height: 48px; max-width: 50%; padding-inline: .62rem; font-size: .82rem; }
 .edit-actions { display: flex; gap: .5rem; margin-top: .25rem; }
 .edit-actions:not(:has(> :not([hidden]))) { display: none; }
 .edit-actions .primary { flex: 1; }
@@ -197,10 +208,8 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 @media (max-width: 610px) and (orientation: portrait) {
   .panel, #edit-dialog, #settings-dialog { margin: auto auto 0; width: 100%; max-width: none; max-height: calc(100dvh - max(14px, env(safe-area-inset-top))); border-radius: 24px 24px 0 0; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); }
   .panel[open] { animation-name: sheet-in; }
-  #menu-dialog[open] { animation-name: menu-sheet-in; }
   .panel[open].closing, #menu-dialog[open].closing { animation-name: sheet-out; }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes menu-sheet-in { from { opacity: .35; transform: translateY(32px); } to { opacity: 1; transform: none; } }
   @keyframes sheet-out { from { opacity: var(--exit-opacity,1); transform: var(--exit-transform,none); } to { opacity: 0; transform: translateY(32px); } }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -209,11 +218,15 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
   .tabs { max-height: 42dvh; }
   .sheet-list { max-height: 29dvh; }
 }
+#edit-dialog.keyboard-open {
+  bottom: var(--keyboard-inset);
+  margin-block: auto 0;
+  max-height: calc(var(--keyboard-space) - .5rem);
+}
 @media (max-height: 500px) and (min-width: 600px) and (orientation: landscape) {
   #menu-dialog[open] { display: grid; width: min(660px, calc(100% - 1.5rem)); grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 1rem; align-items: start; }
   #menu-dialog .dialog-head { grid-column: 1 / -1; }
   #menu-dialog .sheet-list { max-height: calc(100dvh - 9rem); }
-  #menu-dialog .view-switch { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel[open], .panel::backdrop, #menu-dialog[open], #menu-dialog::backdrop, .panel[open] .dialog-icon .ui-icon, .selection-icon, #link-back:not([hidden]), #go-home:not([hidden]), #menu.opening circle,

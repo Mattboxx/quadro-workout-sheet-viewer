@@ -5,7 +5,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 
 const pw = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE) : 'playwright');
-const browser = await pw.webkit.launch();
+const engine = process.env.QUADRO_ENGINE || 'webkit';
+const browser = await pw[engine].launch({ channel:process.env.QUADRO_CHANNEL });
 const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/fogli/';
 const context = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true, acceptDownloads:true,
   userAgent:'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' });
@@ -48,12 +49,35 @@ async function setHome(tab, name) {
   await tab.getByRole('button',{name:'Applica',exact:true}).click();
   await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
 }
+async function setCoordinates(tab, enabled) {
+  await menuAction(tab,'Impostazioni');
+  const control = coordinates(tab);
+  if (await control.getAttribute('aria-checked') !== String(enabled)) await control.click();
+  assert.equal(await control.getAttribute('aria-checked'),String(enabled));
+  await tab.getByRole('button',{name:'Applica',exact:true}).click();
+  await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
+}
+async function checkNumericKeyboard(tab, cell, mode, value) {
+  await tab.getByRole('button',{name:new RegExp('^Modifica ' + cell + '(,|$)')}).tap();
+  const field = tab.locator('#edit-value');
+  assert.equal(await field.getAttribute('inputmode'),mode);
+  assert.equal(await field.evaluate(input => input === document.activeElement),true);
+  await field.fill(value);
+  await field.evaluate(input => input.setSelectionRange(1,2));
+  await tab.getByRole('button',{name:'Tastiera completa',exact:true}).tap();
+  assert.equal(await field.getAttribute('inputmode'),'text');
+  assert.equal(await field.inputValue(),value);
+  assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
+  await tab.getByRole('button',{name:'Tastierino numerico',exact:true}).tap();
+  assert.equal(await field.getAttribute('inputmode'),mode);
+  assert.equal(await field.inputValue(),value);
+}
 async function iPhoneTimerTest() {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
   try {
     await ctx.addInitScript({path:fixtureScript});
     await ctx.addInitScript(() => document.addEventListener('click', event => {
-      const anchor = event.target.closest('a.quick-timer');
+      const anchor = event.target.closest('a.quick-timer,#iphone-timer-test');
       if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
     }));
     const phone = await ctx.newPage();
@@ -64,6 +88,22 @@ async function iPhoneTimerTest() {
     await phone.locator('#file').setInputFiles({name:'iPhone.xlsx',
       mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture)});
     await phone.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await checkNumericKeyboard(phone,'C6','decimal','12,5');
+    const controls = await phone.evaluate(async () => {
+      const dialog = document.getElementById('edit-dialog'), viewport = window.visualViewport;
+      await Promise.all(dialog.getAnimations().map(anim => anim.finished));
+      const visibleBottom = innerHeight - 280;
+      Object.defineProperty(viewport,'height',{ configurable:true, value:visibleBottom });
+      viewport.dispatchEvent(new Event('resize'));
+      const inside = [document.getElementById('edit-keyboard'),dialog.querySelector('[type=submit]')]
+        .every(element => element.getBoundingClientRect().bottom <= visibleBottom);
+      delete viewport.height;
+      viewport.dispatchEvent(new Event('resize'));
+      return inside;
+    });
+    assert.equal(controls,true,'Il cambio tastiera e Salva restano sopra la tastiera');
+    await phone.getByRole('button',{name:'Chiudi',exact:true}).click();
+    await phone.locator('#edit-dialog').waitFor({state:'hidden'});
     await phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).waitFor();
     await menuAction(phone,'Impostazioni');
     await phone.getByLabel('Timer delle pause').selectOption('iphone');
@@ -72,6 +112,20 @@ async function iPhoneTimerTest() {
     assert.equal(await testLink.getAttribute('href'),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=5');
     assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
       'https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973');
+    await testLink.tap();
+    const testURL = new URL(await phone.evaluate(() => window.timerLaunch));
+    const testReturn = await ctx.newPage();
+    await testReturn.goto(testURL.searchParams.get('x-success'));
+    await testReturn.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor();
+    assert.equal(await testReturn.getByLabel('Timer delle pause').inputValue(),'iphone');
+    await testReturn.close();
+    const chromeReturn = await phone.evaluate(() => {
+      Object.defineProperty(navigator,'userAgent',{ configurable:true,value:navigator.userAgent.replace('Version/','CriOS/') });
+      const url = window.QuadroTimer.callbackURL(new URL('https://example.com/fogli/'));
+      delete navigator.userAgent;
+      return url;
+    });
+    assert.equal(chromeReturn,'googlechromes://example.com/fogli/');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
     const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
     await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).click();
@@ -86,6 +140,8 @@ async function iPhoneTimerTest() {
     const callback = new URL(request.searchParams.get('x-success'));
     assert.equal(callback.origin,new URL(origin).origin);
     assert.match(callback.hash,/^#timer-return-[0-9a-f-]+$/);
+    assert.equal(new URL(request.searchParams.get('x-cancel')).searchParams.get('timer-esito'),'annullato');
+    assert.equal(new URL(request.searchParams.get('x-error')).searchParams.get('timer-esito'),'errore');
     callback.searchParams.set('result','4');
     const returned = await ctx.newPage();
     await returned.goto(callback.href);
@@ -125,8 +181,8 @@ async function connectedGoogleTest() {
       sessionStorage.setItem('scheda:oauth:token', JSON.stringify({ value: 'sample', until: Date.now()+60000 }));
       const request = window.fetch.bind(window);
       let mock;
-      const observed = window.googleTest = { reads:0, writes:[], clears:[], guarded:false, conflict:false, pickerError:false,
-        inactive:false, readError:false, writeError:false, newMenu:false, unauthorized:false };
+      const observed = window.googleTest = { reads:0, guardReads:0, metaReads:0, writes:[], clears:[], guarded:false,
+        conflict:false, pickerError:false, inactive:false, readError:false, writeError:false, newMenu:false, unauthorized:false, protected:false };
       const changed = new Map();
       const json = (body,status=200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       const nativeRule = ref => ['A9','B9'].includes(ref) ? undefined : ref === 'F5' ? { strict:true, condition:{ type:'ONE_OF_LIST',
@@ -181,6 +237,10 @@ async function connectedGoogleTest() {
           }) }] }));
         }
         if (ranges.length) {
+          if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => url.searchParams.get('fields')?.includes(field))) {
+            return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
+          }
+          observed.guardReads++;
           const [left,right] = ranges[0].split('!')[1].split(':'), name = right || left;
           const value = observed.conflict && name === 'C4' ? 77 : get(name);
           const cell = { userEnteredValue: observed.guarded && name === 'C3' ? { formulaValue:'=40+22.5' } :
@@ -190,11 +250,13 @@ async function connectedGoogleTest() {
             rgbColor:{ red:238/255,green:242/255,blue:245/255 } } } } : {}),
           userEnteredFormat:{ backgroundColorStyle:{ rgbColor:{ red:1,green:.945,blue:.74 } } } };
           const values = right ? [{ userEnteredValue:asValue(get(left)) },cell] : [cell];
-          return Promise.resolve(json({ sheets:[{ ...sheet, data:[{ rowData:[{ values }] }] }] }));
+          const protectedRanges = observed.protected ? [{ range:{ startRowIndex:3,endRowIndex:4,startColumnIndex:2,endColumnIndex:3 } }] : [];
+          return Promise.resolve(json({ sheets:[{ ...sheet, protectedRanges,data:[{ rowData:[{ values }] }] }] }));
         }
         if (!url.searchParams.get('fields')?.includes('themeColors(colorType,color)')) {
           return Promise.resolve(json({ error:{ message:'Request contains an invalid argument.' } },400));
         }
+        observed.metaReads++;
         return Promise.resolve(json({ properties:{ spreadsheetTheme:{ themeColors:[{ colorType:'ACCENT1',
           color:{ rgbColor:{ red:.5,green:.75,blue:.25 } } }] } }, sheets:[sheet,
           { properties:{title:'Riepilogo',sheetId:5,gridProperties:{rowCount:20,columnCount:10}} }] }));
@@ -220,10 +282,7 @@ async function connectedGoogleTest() {
     }));
     assert.equal(destination.target, 'A12', JSON.stringify(destination));
     await setHome(live,'Riepilogo');
-    await showMenu(live);
-    await coordinates(live).click();
-    assert.equal(await coordinates(live).getAttribute('aria-checked'),'false');
-    await live.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    await setCoordinates(live,false);
     assert.equal(await live.locator('.coordinates,.row-number').count(),0);
     const oldTarget = await live.locator('[data-cell=A12].target').elementHandle();
     await menuAction(live,'Aggiorna da Google');
@@ -236,6 +295,7 @@ async function connectedGoogleTest() {
     await live.getByRole('button', { name:'Torna al link precedente',exact:true }).click();
     await live.getByText(/Aggiornamento di «Allenamento A» non riuscito.*Unable to parse range/).waitFor();
     await live.evaluate(() => { window.googleTest.readError = false; });
+    const metadataBefore = await live.evaluate(() => window.googleTest.metaReads);
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
     await live.locator('#edit-value').fill('64,5');
     await live.getByRole('button', { name:'Salva', exact:true }).click();
@@ -244,6 +304,7 @@ async function connectedGoogleTest() {
     assert.equal(await live.locator('[data-cell=B7]').evaluate(el => el.style.getPropertyValue('--fill')), '#80bf40');
     const sent = await live.evaluate(() => window.googleTest.writes);
     assert.deepEqual(sent, [{ valueInputOption:'RAW', data:[{ range:"'Allenamento A'!C3", values:[[64.5]] }] }]);
+    assert.deepEqual(await live.evaluate(() => [window.googleTest.guardReads,window.googleTest.metaReads]),[1,metadataBefore]);
     assert.equal(await live.locator('.coordinates,.row-number').count(),0,'Le letture e i salvataggi devono funzionare senza intestazioni');
     await live.evaluate(() => { window.googleTest.guarded = true; });
     await live.getByRole('button', { name:/^Modifica C3/ }).click();
@@ -258,6 +319,13 @@ async function connectedGoogleTest() {
     await live.getByText(/La cella è cambiata in Google Fogli/).waitFor();
     assert.equal(await live.evaluate(() => window.googleTest.writes.length), 1);
     await live.getByRole('button', { name:'Chiudi' }).click();
+    await live.evaluate(() => { window.googleTest.protected = true; });
+    await live.getByRole('button',{name:/^Modifica C4/}).click();
+    await live.locator('#edit-value').fill('56');
+    await live.getByRole('button',{name:'Salva',exact:true}).click();
+    await live.getByText(/La cella è protetta o il foglio è stato spostato/).waitFor();
+    await live.getByRole('button',{name:'Chiudi',exact:true}).click();
+    await live.evaluate(() => { window.googleTest.protected = false; });
     await live.evaluate(() => { window.googleTest.inactive = true; });
     await live.getByRole('button', { name:/^Modifica C4/ }).click();
     await live.locator('#edit-value').fill('56');
@@ -378,23 +446,20 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Apri foglio', exact:true }).isVisible(), false);
   assert.equal(await page.getByRole('button', { name: 'Torna al link precedente', exact:true }).isVisible(), false);
   if (process.env.QUADRO_SCREEN) await page.screenshot({ path: process.env.QUADRO_SCREEN, fullPage: true });
-  const animatedDots = await page.locator('#menu').evaluate(button => {
+  const entryMotion = await page.locator('#menu').evaluate(button => {
     button.click();
-    return [...button.querySelectorAll('circle')].filter(dot => dot.getAnimations().length).length;
+    const dialog = document.getElementById('menu-dialog');
+    const entry = dialog.getAnimations().find(animation => animation.id === 'menu-enter');
+    return { dots:[...button.querySelectorAll('circle')].filter(dot => dot.getAnimations().length).length,
+      duration:entry?.effect.getTiming().duration, transform:entry?.effect.getKeyframes()[0].transform };
   });
-  assert.equal(animatedDots,3);
-  const menuPanel = await checkDialog(page,'Fogli','menu-mobile');
-  assert.equal(menuPanel.animation,'menu-sheet-in');
+  assert.deepEqual(entryMotion,{dots:3,duration:360,transform:'translateY(50px)'});
+  await checkDialog(page,'Fogli','menu-mobile');
   await page.getByRole('navigation').locator('[aria-current=page] svg.selection-icon').waitFor();
   assert.equal(await page.locator('#find-sheet').isVisible(),false);
-  assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
-  await coordinates(page).click();
-  assert.equal(await coordinates(page).getAttribute('aria-checked'),'false');
+  assert.equal(await coordinates(page).isVisible(),false);
   assert.equal(await page.locator('.coordinates,.row-number').count(),0);
   assert.equal((await page.locator('[data-cell=A3]').boundingBox()).x,0);
-  await coordinates(page).click();
-  assert.equal(await coordinates(page).getAttribute('aria-checked'),'true');
-  assert.ok(await page.locator('.row-number').count());
   assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'true');
   const closeAnimation = await page.getByRole('dialog',{name:'Fogli',exact:true}).evaluate(dialog => {
     dialog.querySelector('[data-close]').click();
@@ -402,7 +467,30 @@ try {
   });
   assert.deepEqual(closeAnimation,[true,'sheet-out',true]);
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
+  await setCoordinates(page,true);
+  assert.ok(await page.locator('.row-number').count());
+  await setCoordinates(page,false);
+  assert.equal(await page.locator('.coordinates,.row-number').count(),0);
   await showMenu(page);
+  await page.getByRole('button',{name:'Riordina',exact:true}).click();
+  await page.getByRole('button',{name:'Sposta Riepilogo in alto',exact:true}).click();
+  const ordered = () => page.locator('#tabs .order-name').allTextContents();
+  assert.deepEqual(await ordered(),['Allenamento A','Riepilogo','Allenamento B']);
+  const grip = await page.locator('[data-tab="Allenamento A"] .order-grip').boundingBox();
+  const last = await page.locator('[data-tab="Allenamento B"]').boundingBox();
+  await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
+  await page.mouse.down();
+  await page.mouse.move(last.x+last.width/2,last.y+last.height*.8,{steps:5});
+  await page.waitForFunction(() => document.querySelector('#tabs').lastElementChild.dataset.tab === 'Allenamento A');
+  await page.mouse.up();
+  assert.deepEqual(await ordered(),['Riepilogo','Allenamento B','Allenamento A']);
+  await page.getByRole('button',{name:'Fatto',exact:true}).click();
+  await page.getByRole('button',{name:'Chiudi',exact:true}).click();
+  await page.locator('#menu-dialog').waitFor({state:'hidden'});
+  await page.reload();
+  await page.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+  await showMenu(page);
+  assert.deepEqual(await page.locator('#tabs button').allTextContents(),['Riepilogo','Allenamento B','Allenamento A']);
   await checkDialog(page,'Fogli');
   await page.mouse.click(10,10);
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
@@ -439,15 +527,34 @@ try {
   const pickerTime = performance.now() - clickAt;
   assert.equal(await page.locator('[data-cell=F5]').innerText(), 'Parziale');
 
-  await page.getByRole('button', { name: /^Modifica C3/ }).click();
+  await checkNumericKeyboard(page,'E6','numeric','12');
+  await page.getByRole('button',{name:'Chiudi',exact:true}).click();
+  await page.locator('#edit-dialog').waitFor({state:'hidden'});
+  await page.getByRole('button',{name:/^Modifica B9/}).tap();
+  assert.equal(await page.locator('#edit-value').getAttribute('inputmode'),null);
+  assert.equal(await page.locator('#edit-keyboard').isVisible(),false);
+  await page.getByRole('button',{name:'Chiudi',exact:true}).click();
+  await page.locator('#edit-dialog').waitFor({state:'hidden'});
+
+  await checkNumericKeyboard(page,'C3','decimal','64,5');
   await checkDialog(page,'Modifica valore','modifica-mobile');
   await page.locator('#edit-value').fill('900');
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await page.getByText('Il valore è fuori dai limiti del foglio.').waitFor();
   await page.locator('#edit-value').fill('65,5');
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.quadroStoredKeys = [];
+    IDBObjectStore.prototype.put = function (value,key) {
+      window.quadroStoredKeys.push(key);
+      return put.call(this,value,key);
+    };
+  });
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await page.locator('#edit-dialog').waitFor({ state:'hidden' });
   assert.equal(await page.locator('[data-cell=C3]').innerText(), '65,5');
+  assert.equal(await page.locator('[data-cell=C3]').evaluate(el => getComputedStyle(el).boxShadow),'none');
+  assert.deepEqual(await page.evaluate(() => window.quadroStoredKeys),['current']);
 
   const save = page.waitForEvent('download');
   await menuAction(page, 'Scarica copia');
@@ -539,11 +646,10 @@ try {
     await page.locator('#content').evaluate(el => { el.scrollTop = 0; });
     await page.getByRole('button', { name:'SETT. 24', exact:true }).click();
     await page.locator('[data-cell=A1741].target').waitFor();
+    assert.equal(await page.locator('[data-cell=A1741].target').evaluate(el => getComputedStyle(el).outlineStyle),'none');
     const scrollAfterJump = await page.locator('#content').evaluate(el => el.scrollTop);
     assert.ok(scrollAfterJump > 30000);
-    await showMenu(page);
-    await coordinates(page).click();
-    await page.getByRole('button',{ name:'Chiudi',exact:true }).click();
+    await setCoordinates(page,false);
     await page.locator('[data-cell=A1741].target').waitFor();
     assert.equal(await page.locator('.coordinates,.row-number').count(),0);
     await page.getByRole('button', { name:'Torna al link precedente', exact:true }).click();
@@ -603,7 +709,8 @@ try {
   await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
-    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, offline:true, viewport: '390x844', engine: 'WebKit' }));
+    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, offline:true,
+    numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
 } finally {
   await context.close();
   await browser.close();

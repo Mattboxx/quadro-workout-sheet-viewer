@@ -13,15 +13,24 @@
   let mode = 'quadro';
   try { if (isIPhone && localStorage.getItem(modeKey) === 'iphone') mode = 'iphone'; } catch {}
 
-  function canReturnToSafari() {
-    return isIPhone && /\bVersion\/[\d.]+\b.*\bSafari\//i.test(navigator.userAgent) &&
-      !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && window.top === window;
+  function callbackURL(address) {
+    if (!isIPhone || navigator.standalone || matchMedia('(display-mode: standalone)').matches || window.top !== window) return null;
+    if (/\bCriOS\//i.test(navigator.userAgent)) {
+      return address.href.replace(/^http(s?):/, 'googlechrome$1:');
+    }
+    return /\bVersion\/[\d.]+\b.*\bSafari\//i.test(navigator.userAgent) ? address.href : null;
   }
   function shortcutURL(seconds, returnURL) {
     if (!isIPhone || !Number.isInteger(seconds) || seconds < 1 || seconds > maxSeconds) return null;
     const command = 'run-shortcut?name=Timer%20Quadro&input=text&text=' + seconds;
     if (!returnURL) return 'shortcuts://' + command;
-    return 'shortcuts://x-callback-url/' + command + '&x-success=' + encodeURIComponent(returnURL);
+    const callback = outcome => {
+      const url = new URL(returnURL);
+      url.searchParams.set('timer-esito',outcome);
+      return encodeURIComponent(url.href);
+    };
+    return 'shortcuts://x-callback-url/' + command + '&x-success=' + encodeURIComponent(returnURL) +
+      '&x-cancel=' + callback('annullato') + '&x-error=' + callback('errore');
   }
   function setMode(value) {
     mode = isIPhone && value === 'iphone' ? 'iphone' : 'quadro';
@@ -106,5 +115,5 @@
     if (saved && Number.isFinite(saved.endsAt) && Number.isFinite(saved.remaining)) state = saved;
   } catch {}
   update();
-  window.QuadroTimer = { durationIn, format, start, isIPhone, mode:() => mode, setMode, shortcutURL, canReturnToSafari };
+  window.QuadroTimer = { durationIn, format, start, isIPhone, mode:() => mode, setMode, shortcutURL, callbackURL };
 })();
