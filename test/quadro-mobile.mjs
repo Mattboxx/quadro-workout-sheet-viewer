@@ -18,6 +18,18 @@ page.on('pageerror', err => errors.push(err.message));
 page.setDefaultTimeout(12000);
 const ready = performance.now();
 const showMenu = tab => tab.getByRole('button', { name:'Menu foglio', exact:true }).click();
+async function tapThroughSelector(tab, controlId) {
+  await tab.locator('[data-cell=F5] button.select').evaluate((selector,id) => {
+    const control = document.getElementById(id);
+    const { left, top, width, height } = control.getBoundingClientRect();
+    const tap = { bubbles:true, cancelable:true, clientX:left+width/2, clientY:top+height/2,
+      pointerId:1, pointerType:'touch', isPrimary:true, detail:1 };
+    // Reproduce a touch reported against the grid at the position of a floating control.
+    selector.dispatchEvent(new PointerEvent('pointerdown',tap));
+    selector.dispatchEvent(new PointerEvent('pointerup',tap));
+    selector.dispatchEvent(new MouseEvent('click',tap));
+  },controlId);
+}
 const coordinates = tab => tab.getByRole('switch', { name:'Coordinate della griglia',exact:true });
 const dialogShots = process.env.QUADRO_DIALOG_SHOTS;
 if (dialogShots) await mkdir(dialogShots, { recursive:true });
@@ -754,6 +766,11 @@ try {
   });
   assert.deepEqual(closeAnimation,[true,'sheet-out',true]);
   await page.getByRole('dialog',{ name:'Fogli',exact:true }).waitFor({ state:'hidden' });
+  await tapThroughSelector(page,'menu');
+  assert.equal(await page.locator('#menu-dialog').isVisible(),true,'Il tocco sui tre puntini apre solo Fogli');
+  assert.equal(await page.locator('#edit-dialog').isVisible(),false);
+  await page.getByRole('dialog',{name:'Fogli',exact:true}).getByRole('button',{name:'Chiudi',exact:true}).click();
+  await page.locator('#menu-dialog').waitFor({state:'hidden'});
   await setCoordinates(page,true);
   assert.ok(await page.locator('.row-number').count());
   const coordinateCell = editButton(page,'F5');
@@ -808,7 +825,9 @@ try {
   await page.reload();
   await page.getByRole('button',{name:'Riprendi timer',exact:true}).click();
   await page.getByText('Tempo scaduto',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'Chiudi timer',exact:true}).click();
+  await tapThroughSelector(page,'timer-close');
+  assert.equal(await page.locator('#rest-timer').isVisible(),false);
+  assert.equal(await page.locator('#edit-dialog').isVisible(),false);
   assert.equal(await page.locator('[data-cell=B7] button').count(), 0, 'Una formula gialla resta protetta');
   assert.equal(await page.locator('[data-cell=B3] button').count(), 0, 'Una cella grigia resta protetta');
   const clickAt = performance.now();
@@ -897,7 +916,8 @@ try {
   await page.getByRole('button', { name: 'Torna al link precedente',exact: true }).click();
   await page.getByRole('heading', { name: 'Allenamento A',exact: true }).waitFor();
   const homeButton = page.getByRole('button',{name:'Vai alla scheda iniziale',exact:true});
-  await homeButton.tap();
+  await tapThroughSelector(page,'go-home');
+  assert.equal(await page.locator('#edit-dialog').isVisible(),false);
   await page.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
   assert.equal(await homeButton.isVisible(),false);
   await showMenu(page);

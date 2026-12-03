@@ -1615,7 +1615,39 @@
     if (dialog.id === 'edit-dialog') cancelEditor();
     else dismiss(dialog);
   }));
+
+  const overlayButtons = [...document.querySelectorAll('#top-bars button, #rest-timer button, .floating button')].reverse();
+  const overlayButtonAt = (x,y) => overlayButtons.find(button => {
+    if (button.disabled) return false;
+    const { left, right, top, bottom } = button.getBoundingClientRect();
+    return x >= left && x < right && y >= top && y < bottom;
+  });
+  let overlayPress;
+  document.addEventListener('pointerdown',event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const { clientX:x, clientY:y, pointerId } = event;
+    const button = !document.querySelector('dialog:modal') && overlayButtonAt(x,y);
+    overlayPress = button ? { button,x,y,pointerId } : null;
+  },true);
+  document.addEventListener('pointercancel',event => {
+    if (event.pointerId === overlayPress?.pointerId) overlayPress = null;
+  },true);
   document.addEventListener('click',event => {
+    const press = overlayPress;
+    overlayPress = null;
+    if ((press || event.detail) && $('content').contains(event.target)) {
+      // The grid can receive a touch click from a control layered above it.
+      const modal = document.querySelector('dialog:modal');
+      const { clientX:x, clientY:y } = event;
+      const button = !modal && (press?.button || overlayButtonAt(x,y));
+      if (modal || button) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (button && (!press || Math.hypot(x-press.x,y-press.y) <= 24) &&
+            !button.disabled && button.getClientRects().length) button.click();
+        return;
+      }
+    }
     if (!quickEditing() || event.target.closest('#edit-dialog,[data-edit-cell],#batch-save')) return;
     if (!leaveQuickEditor()) {
       event.preventDefault();
