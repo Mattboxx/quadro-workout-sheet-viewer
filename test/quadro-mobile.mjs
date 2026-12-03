@@ -344,6 +344,17 @@ async function connectedGoogleTest() {
       await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
       await live.locator('#edit-dialog').waitFor({state:'hidden'});
     }
+    for (const width of [320,390]) {
+      await live.setViewportSize({width,height:844});
+      await editButton(live,'C3').tap();
+      const cancel = await live.getByRole('button',{name:'Annulla modifica',exact:true}).boundingBox();
+      const confirm = await live.getByRole('button',{name:'Conferma',exact:true}).boundingBox();
+      assert.ok(cancel && confirm && cancel.width >= 44 && cancel.height >= 44);
+      assert.ok(confirm.x - (cancel.x + cancel.width) >= 100 && cancel.y + cancel.height <= confirm.y,
+        'Annulla e Conferma devono stare su lati e righe opposti a ' + width + ' px.');
+      await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
+      await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    }
     const stage = async (cell,value) => {
       await editButton(live,cell).tap();
       assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
