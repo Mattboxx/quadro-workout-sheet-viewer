@@ -107,6 +107,7 @@ test('OAuth redirect limitato a drive.file, state e pulizia del frammento', () =
   const env = { sessionStorage: storage, location, crypto: globalThis.crypto, history: { replaceState: (a, b, url) => { cleaned = url; } } };
   G.makeClient(config, env).signIn('seduta/tirata/2');
   assert.equal(redirected.searchParams.get('scope'), G.SCOPE);
+  assert.equal(redirected.searchParams.get('prompt'), 'select_account');
   assert.equal(redirected.searchParams.get('redirect_uri'), 'https://test.github.io/prova/');
   location.hash = '#access_token=sample&expires_in=3600&scope=' + encodeURIComponent(G.SCOPE) + '&state=' + redirected.searchParams.get('state');
   const connected = G.makeClient(config, env);
@@ -117,15 +118,15 @@ test('OAuth redirect limitato a drive.file, state e pulizia del frammento', () =
   assert.equal(G.makeClient(config, env).valid(), false);
 });
 
-test('OAuth riusa il permesso temporaneo tra schede e rinnova con prompt none', () => {
+test('OAuth riusa il permesso temporaneo tra schede e rinnova senza imporre la scelta account', () => {
   const config = { clientId:'test.apps.googleusercontent.com' };
   const durable = fakeStorage(), storage = fakeStorage();
   const location = { href:'https://test.github.io/prova/', hash:'', pathname:'/prova/', search:'' };
   let redirect;
   location.assign = url => { redirect = new URL(url); };
   const env = { localStorage:durable, sessionStorage:storage, location, crypto:globalThis.crypto, history:{ replaceState() {} } };
-  G.makeClient(config,env).signIn('fogli',true);
-  assert.equal(redirect.searchParams.get('prompt'),'none');
+  G.makeClient(config,env).signIn('sheets','');
+  assert.equal(redirect.searchParams.has('prompt'),false);
   location.hash = '#access_token=sample&expires_in=3600&scope=' + encodeURIComponent(G.SCOPE) + '&state=' + redirect.searchParams.get('state');
   assert.equal(G.makeClient(config,env).valid(),true);
   location.hash = '';

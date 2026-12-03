@@ -1425,7 +1425,7 @@
       if (editing && rawDirty) rememberGoogleDraft();
       sessionStorage.setItem('quadro-google-refresh','reconnect');
       reconnecting = true;
-      google.authorize();
+      google.renew();
     } catch (error) {
       reconnecting = false;
       if (editing) message($('edit-error'), t('Ricollegamento non riuscito. Il valore resta da salvare.'),true);

@@ -15,12 +15,13 @@
 
   function redirectUri(location) { return new URL('./', location.href).href; }
 
-  function authorizationUrl(config, uri, state, silent = false) {
+  function authorizationUrl(config, uri, state, prompt) {
     const url = new URL(AUTH);
     url.search = new URLSearchParams({
       client_id: config.clientId, redirect_uri: uri, response_type: 'token',
-      scope: SCOPE, state, prompt: silent ? 'none' : 'select_account'
+      scope: SCOPE, state
     });
+    if (prompt) url.searchParams.set('prompt', prompt);
     return url.href;
   }
 
@@ -112,11 +113,11 @@
     }
     const callback = completeRedirect();
 
-    function signIn(route = 'dati', silent = false) {
+    function signIn(route = 'dati', prompt = 'select_account') {
       if (!configured) throw new GoogleError(t('Compila config.js con i tre identificatori Google Cloud.'));
       const state = Array.from(env.crypto.getRandomValues(new Uint8Array(24)), x => x.toString(16).padStart(2, '0')).join('');
-      session.setItem(STATE, JSON.stringify({ state, route, at: now(), silent }));
-      env.location.assign(authorizationUrl(config, uri, state, silent));
+      session.setItem(STATE, JSON.stringify({ state, route, at: now() }));
+      env.location.assign(authorizationUrl(config, uri, state, prompt));
     }
 
     function script(src) {

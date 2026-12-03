@@ -201,7 +201,9 @@
     supported: supports, valid: () => supports && client.valid(),
     expiresAt: () => supports ? client.expiresAt() : 0,
     onAuthChange: listener => client?.onAuthChange(listener),
-    authorize: (silent = false) => client.signIn('sheets', silent), disconnect: () => client.clearAuth(),
+    authorize: () => client.signIn('sheets'),
+    renew: () => client.signIn('sheets', ''),
+    disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
     loadFile, editorRule, read, writeBatch

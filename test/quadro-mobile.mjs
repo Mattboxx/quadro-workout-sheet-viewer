@@ -501,6 +501,7 @@ async function connectedGoogleTest() {
     await live.locator('#open-dialog').waitFor({state:'hidden'});
     await ctx.route('https://accounts.google.com/o/oauth2/v2/auth**',route => {
       const auth = new URL(route.request().url()), redirect = new URL('../',origin);
+      assert.equal(auth.searchParams.has('prompt'),false,'Il rinnovo non forza la scelta account');
       redirect.hash = new URLSearchParams({access_token:'renewed-sample',expires_in:'3600',
         state:auth.searchParams.get('state'),scope:'https://www.googleapis.com/auth/drive.file'});
       return route.fulfill({ contentType:'text/html',body:'<script>location.replace(' + JSON.stringify(redirect.href) + ')</script>' });
