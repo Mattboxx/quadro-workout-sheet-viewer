@@ -336,9 +336,25 @@ async function connectedGoogleTest() {
     const metadataBefore = await live.evaluate(() => window.googleTest.metaReads);
     await stage('C3','64,5');
     assert.equal(await live.locator('#edit-dialog:modal').count(),0,'La griglia deve restare accessibile durante la compilazione');
+    assert.deepEqual(await live.locator('.cell.is-editing').evaluateAll(cells => cells.map(cell => cell.dataset.cell)),['C3']);
     await stage('C4','55');
+    assert.deepEqual(await live.locator('.cell.is-editing').evaluateAll(cells => cells.map(cell => cell.dataset.cell)),['C4']);
+    assert.equal(await live.locator('#edit-address').innerText(),'C4');
     if (dialogShots) await live.screenshot({path:join(dialogShots,'compilazione-rapida.png')});
     await stage('B9','012');
+    await live.evaluate(() => {
+      const viewport = window.visualViewport;
+      Object.defineProperty(viewport,'height',{ configurable:true,value:viewport.height-350 });
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    await live.waitForFunction(() => {
+      const cell = document.querySelector('.cell.is-editing');
+      return cell?.dataset.cell === 'B9' && cell.getBoundingClientRect().bottom <= document.querySelector('#edit-dialog').getBoundingClientRect().top + 1;
+    });
+    await live.evaluate(() => {
+      delete window.visualViewport.height;
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    });
     assert.equal((await seenWrites()).length,0);
     assert.equal(await live.locator('[data-cell=C3]').innerText(),'64,5');
     await manual();
@@ -461,10 +477,17 @@ async function connectedGoogleTest() {
     assert.equal(await live.locator('#edit-value').inputValue(),'abc');
     assert.equal(await live.locator('#edit-value').getAttribute('aria-invalid'),'true');
     await live.locator('#edit-value').fill('9');
-    await live.getByRole('button',{name:'Avanti',exact:true}).click();
-    assert.match(await live.locator('#edit-value').inputValue(),/^[0-9]+$/);
     const writesBeforeIdle = (await seenWrites()).length;
-    await live.locator('#edit-value').fill('3');
+    const check = live.getByRole('button',{name:'Conferma',exact:true});
+    assert.equal(await live.getByRole('button',{name:'Avanti',exact:true}).count(),0);
+    assert.equal(await check.locator('use').getAttribute('href'),'#i-check');
+    assert.ok((await check.boundingBox()).width <= 48);
+    await check.tap();
+    await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    assert.equal(await live.locator('.cell.is-editing').count(),0);
+    assert.equal((await seenWrites()).length,writesBeforeIdle,'La spunta chiude e accoda localmente');
+    assert.equal(await live.locator('[data-cell=D4]').innerText(),'9');
+    await stage('E4','3');
     await live.waitForFunction(count => window.googleTest.writes.length > count,writesBeforeIdle);
     await live.locator('#batch-bar').waitFor({state:'hidden'});
     checkWrites((await seenWrites()).at(-1).data,[
@@ -475,7 +498,7 @@ async function connectedGoogleTest() {
     await menuAction(live,'Disconnetti Google');
     await live.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
     assert.match(await live.locator('#file-info').textContent(),/bozza locale/);
-    return { batch:true,directCellSwitch:true,idleWhileEditing:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
+    return { batch:true,directCellSwitch:true,activeCellFrame:true,checkClosesEditor:true,idleWhileEditing:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
       atomicPrecheck:true,clearAndWrite:true,formulaProtection:true,conflictReview:true,blockedInactive:true,nativeOnlyValidation:true,
       labelledNote:true,updatedMenu:true,internalGoogleLinks:true,pickerErrorRecovery:true };
   } finally { await ctx.close(); }

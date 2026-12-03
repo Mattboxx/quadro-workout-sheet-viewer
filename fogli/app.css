@@ -35,6 +35,7 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .coordinates .row-number { z-index: 5; }
 .first-column { position: sticky; left: var(--index); z-index: 1; }
 .coordinates .first-column { z-index: 4; }
+.cell.is-editing { outline: 2px solid #176681; outline-offset: -2px; }
 .cell { background: var(--fill, #fff); color: var(--cell-color, var(--ink)); }
 .cell-content { padding: .38rem .36rem; min-height: 34px; overflow-wrap: break-word; hyphens: auto; white-space: pre-wrap; display: block; font-size: var(--cell-font, inherit); line-height: 1.32; text-align: var(--cell-align, start); }
 .merged .cell-content { position: sticky; left: var(--index); width: var(--merged-width); max-width: 100%; }
@@ -240,14 +241,16 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 #edit-dialog.quick-edit.keyboard-open { bottom: var(--keyboard-inset); }
 .quick-edit .dialog-head { grid-template-columns: minmax(0,1fr) 44px; margin: 0 0 .1rem; }
 .quick-edit .dialog-head h2 { font-size: .92rem; overflow-wrap: anywhere; }
-.quick-edit .dialog-icon, .quick-edit #edit-address { display: none; }
+.quick-edit .dialog-icon { display: none; }
+.quick-edit .dialog-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .16rem .45rem; }
+.quick-edit #edit-address { margin: 0; padding: .12rem .36rem; border-radius: 6px; background: #e5f1f7; color: #15566d; font-weight: 700; }
 .quick-edit #edit-form { grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .35rem; }
 .quick-edit #edit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .quick-edit .edit-entry, .quick-edit .edit-actions { grid-row: 1; }
 .quick-edit .edit-entry { grid-column: 1; gap: .28rem; }
 .quick-edit .edit-actions { grid-column: 2; gap: .25rem; margin: 0; }
 .quick-edit .edit-actions .button { min-width: 44px; min-height: 48px; padding: 0 .38rem; }
-.quick-edit #clear span, .quick-edit .edit-actions .primary .ui-icon { display: none; }
+.quick-edit #clear span { display: none; }
 .quick-edit #edit-hint, .quick-edit #edit-error, .quick-edit #edit-discard { grid-column: 1 / -1; }
 body:has(#edit-dialog.quick-edit[open]) :is(.floating,.rest-timer,.status) { bottom: calc(var(--editor-space,0px) + .65rem); }
 body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status { bottom: calc(var(--editor-space,0px) + 60px); }

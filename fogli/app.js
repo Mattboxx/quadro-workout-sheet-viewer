@@ -24,7 +24,7 @@
   let pending = new Map(), batchIssues = new Map();
   let sending = new Map();
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
-  let editorText = '';
+  let editorText = '', editorSheet, editorFrame;
   let changedCopy = false, opening = false, dbPromise, googleListRequest = 0;
   let orderingTabs = false, tabDrag;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
@@ -254,7 +254,11 @@
     $('batch-save').textContent = saving ? 'Salvataggio…' : 'Salva modifiche';
     $('batch-confirm').disabled = $('batch-save').disabled || !count;
     $('batch-reconnect').hidden = googleConnected || !navigator.onLine;
-    $('content').style.setProperty('--connection-space',$('top-bars').offsetHeight + 'px');
+    const grid = $('content'), space = $('top-bars').offsetHeight + 'px';
+    if (grid.style.getPropertyValue('--connection-space') !== space) {
+      grid.style.setProperty('--connection-space',space);
+      if (quickEditing()) requestAnimationFrame(revealEditedCell);
+    }
   }
   function syncGoogleSession(redraw = false) {
     clearTimeout(googleSessionTimer);
@@ -536,6 +540,34 @@
     el.classList.toggle('is-editable', canEdit);
     el.classList.toggle('is-formula', cell.formula && !cell.link);
     el.classList.toggle('is-number', typeof valueOf(cell) === 'number');
+    el.classList.toggle('is-editing', isEditedCell(cell.name));
+  }
+  function isEditedCell(name) {
+    return edited?.name === name && editorSheet === active?.name && $('edit-dialog').open;
+  }
+  function editedElement() {
+    return edited && isEditedCell(edited.name) ? $('content').querySelector('[data-cell="' + edited.name + '"]') : null;
+  }
+  function markEditedCell() {
+    const cell = editedElement();
+    const previous = $('content').querySelector('.cell.is-editing');
+    if (previous !== cell) previous?.classList.remove('is-editing');
+    cell?.classList.add('is-editing');
+  }
+  function revealEditedCell() {
+    const viewport = window.visualViewport;
+    if (!quickEditing() || (viewport && viewport.scale !== 1)) return;
+    const cell = editedElement();
+    if (!cell) return;
+    const grid = $('content'), bounds = grid.getBoundingClientRect(), box = cell.getBoundingClientRect();
+    const pinned = cell.parentElement.querySelector('.first-column');
+    const left = pinned && pinned !== cell ? pinned.getBoundingClientRect().right : bounds.left + indexWidth();
+    const top = Math.max(bounds.top,$('top-bars').getBoundingClientRect().bottom,viewport?.offsetTop || 0) + headerHeight();
+    const bottom = Math.min(bounds.bottom,$('edit-dialog').getBoundingClientRect().top);
+    if (bottom <= top) return;
+    const dx = box.width > bounds.right - left ? 0 : box.left < left ? box.left - left : Math.max(0,box.right - bounds.right);
+    const dy = box.height > bottom - top || box.top < top ? box.top - top : Math.max(0,box.bottom - bottom);
+    if (dx || dy) grid.scrollBy(dx,dy);
   }
   function titleSpans(pageRows) {
     const first = columns[0];
@@ -978,31 +1010,10 @@
     if (rawDirty && !stageOpenEditor(true)) return false;
     $('edit-dialog').close();
     edited = null;
+    markEditedCell();
     updateBatchBar(); scheduleBatch();
     requestAnimationFrame(() => { if (active) paint(null,true); });
     return true;
-  }
-  function advanceEditor(direction = 1) {
-    if (!edited || !quickEditing()) return;
-    const current = edited;
-    const rowIndex = rows.indexOf(current.row), colIndex = columns.indexOf(current.col);
-    for (let r = rowIndex; r >= 0 && r < rows.length; r += direction) {
-      const start = r === rowIndex ? colIndex + direction : direction === 1 ? 0 : columns.length - 1;
-      for (let c = start; c >= 0 && c < columns.length; c += direction) {
-        const cell = presentCell(active.cells.get(W.colName(columns[c]) + rows[r]));
-        if (!mutable(cell)) continue;
-        if (rawDirty && !stageOpenEditor(true)) return;
-        paint(null,true);
-        const visible = $('content').querySelector('[data-cell="' + cell.name + '"]');
-        const bounds = visible?.getBoundingClientRect();
-        const limit = $('edit-dialog').getBoundingClientRect().top;
-        if (!bounds || bounds.top < $('top-bars').getBoundingClientRect().bottom || bounds.bottom > limit ||
-          bounds.left < 0 || bounds.right > innerWidth) draw({target:cell});
-        edit(cell);
-        return;
-      }
-    }
-    leaveQuickEditor();
   }
   async function saveCell(value) {
     if (!edited || !mutable(edited) || (saving && source.kind !== 'google')) return;
@@ -1054,13 +1065,18 @@
     dialog.classList.toggle('quick-edit',quick);
     if (!dialog.open) returnEditorFocus = fromKeyboard;
     edited = cell;
+    editorSheet = active.name;
+    editorFrame = null;
     rawDirty = false;
-    $('edit-address').textContent = active.name + ' · ' + cell.name;
+    $('edit-address').textContent = quick ? cell.name : active.name + ' · ' + cell.name;
     $('edit-title').textContent = quick ? locationHint(cell) : cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
     const current = valueOf(cell), picks = options(cell);
     const staged = pendingEntry(active.name,cell.name);
     editExpected = issue?.current ?? staged?.expected ?? current;
-    $('edit-submit-label').textContent = quick ? 'Avanti' : source.kind === 'google' ? 'Conferma' : 'Salva';
+    const submitLabel = $('edit-submit-label');
+    submitLabel.textContent = source.kind === 'google' ? 'Conferma' : 'Salva';
+    submitLabel.classList.toggle('sr-only',quick);
+    $('edit-submit').title = quick ? 'Conferma e chiudi' : '';
     const context = quick ? $('edit-title').textContent : locationHint(cell);
     $('edit-label').textContent = context;
     $('edit-context').textContent = context;
@@ -1095,7 +1111,7 @@
         else if (type === 'decimal' || typeof current === 'number' || (current === '' && cell.style.numeric)) numberMode = 'decimal';
       }
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: numberMode,
-        'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: quick ? 'next' : 'done',
+        'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: 'done',
         'aria-describedby':'edit-hint edit-error' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
       else if (isDate && datePattern.test(current)) input.value = current;
@@ -1118,6 +1134,7 @@
       input.focus({preventScroll:true});
       if (input.type === 'text') input.select();
     } else toggleDialog('edit-dialog');
+    markEditedCell();
     fitEditToViewport();
     $('edit-reconnect').hidden = true;
     if (issue) message($('edit-error'),issue.message,true);
@@ -1137,6 +1154,12 @@
     if (quickEditing()) {
       const space = dialog.offsetHeight + (covered ? inset : 0);
       document.body.style.setProperty('--editor-space',space + 'px');
+      const bounds = dialog.getBoundingClientRect();
+      const frame = [bounds.top,viewport.offsetTop,viewport.width].join(':');
+      if (frame !== editorFrame) {
+        editorFrame = frame;
+        requestAnimationFrame(revealEditedCell);
+      }
     }
   }
   function options(cell) {
@@ -1540,6 +1563,8 @@
     if ($('edit-dialog').open) return;
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
     edited = null;
+    editorSheet = null;
+    markEditedCell();
     rawDirty = false;
     document.body.style.removeProperty('--editor-space');
     updateBatchBar();
@@ -1688,18 +1713,13 @@
       catch (error) { message($('edit-error'),error.message,true); }
     }
   });
-  $('edit-form').addEventListener('keydown',event => {
-    if (!quickEditing() || event.target.id !== 'edit-value' || event.key !== 'Tab') return;
-    event.preventDefault();
-    advanceEditor(event.shiftKey ? -1 : 1);
-  });
   $('edit-discard').addEventListener('click',() => {
     if (quickEditing()) $('edit-dialog').close();
   });
   $('edit-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!edited) return;
-    if (quickEditing()) { advanceEditor(); return; }
+    if (quickEditing()) { leaveQuickEditor(); return; }
     try { saveCell(parseValue(edited, $('edit-value').value)); }
     catch (error) { message($('edit-error'), error.message, true); }
   });
