@@ -206,10 +206,9 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 #edit-field { flex: 1; min-width: 0; }
 #edit-keyboard { flex: 0 0 44px; min-height: 48px; padding: 0; }
 #edit-keyboard .ui-icon { width: 23px; height: 23px; }
-.edit-actions { display: flex; gap: .5rem; margin-top: .25rem; }
+.edit-actions { display: flex; justify-content: flex-end; margin-top: .25rem; }
 .edit-actions:not(:has(> :not([hidden]))) { display: none; }
-.edit-actions .primary { flex: 1; }
-.edit-actions .subtle { min-width: 7rem; }
+#clear { justify-self: start; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(9px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes panel-out { from { opacity: var(--exit-opacity,1); transform: var(--exit-transform,none); } to { opacity: 0; transform: translateY(12px) scale(.985); } }
@@ -252,10 +251,9 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .quick-edit #edit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .quick-edit .edit-entry, .quick-edit .edit-actions { grid-row: 1; }
 .quick-edit .edit-entry { grid-column: 1; gap: .28rem; }
-.quick-edit .edit-actions { grid-column: 2; gap: .25rem; margin: 0; }
+.quick-edit .edit-actions { grid-column: 2; margin: 0; }
 .quick-edit .edit-actions .button { min-width: 44px; min-height: 48px; padding: 0 .38rem; }
-.quick-edit #clear span { display: none; }
-.quick-edit #edit-hint, .quick-edit #edit-error { grid-column: 1 / -1; }
+.quick-edit #clear, .quick-edit #edit-hint, .quick-edit #edit-error { grid-column: 1 / -1; }
 body:has(#edit-dialog.quick-edit[open]) :is(.floating,.rest-timer,.status) { bottom: calc(var(--editor-space,0px) + .65rem); }
 body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status { bottom: calc(var(--editor-space,0px) + 60px); }
 @media (max-height: 500px) and (min-width: 600px) and (orientation: landscape) {
