@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const { t } = window.QuadroLocale;
   const key = 'quadro:timer';
   const modeKey = 'quadro:timer:mode';
   const returnHash = '#ritorno-timer';
@@ -50,10 +51,10 @@
 
   function durationIn(value) {
     if (typeof value !== 'string') return 0;
-    for (const [, suffix] of value.matchAll(/\b(?:pausa|recupero|timer|cardio|cyclette a fine seduta)\s*[:·]?\s*(\d[^\r\n]*)/gi)) {
+    for (const [, suffix] of value.matchAll(/\b(?:pausa|recupero|rest(?: period| time)?|recovery|timer|cardio|cyclette a fine seduta)\s*[:·]?\s*(\d[^\r\n]*)/gi)) {
       const stamp = /^(\d{1,3}):([0-5]\d)(?![\d:])/.exec(suffix);
-      const minutes = /^(\d{1,3}(?:[.,]\d+)?)\s*(?:min(?:ut[oi])?\.?|[′’'])(?![\p{L}\d])(?:\s+(\d{1,2})\s*(?:second[oi]|sec\.?|s|[″”"])(?!\p{L}))?/iu.exec(suffix);
-      const secondsOnly = /^(\d{1,4})\s*(?:second[oi]|sec\.?|s)(?![\p{L}\d])/iu.exec(suffix);
+      const minutes = /^(\d{1,3}(?:[.,]\d+)?)\s*(?:min(?:ut[oi]|ute?s?)?\.?|[′’'])(?![\p{L}\d])(?:\s+(\d{1,2})\s*(?:second(?:[oi]|s)?|sec\.?|s|[″”"])(?!\p{L}))?/iu.exec(suffix);
+      const secondsOnly = /^(\d{1,4})\s*(?:second(?:[oi]|s)?|sec\.?|s)(?![\p{L}\d])/iu.exec(suffix);
       const match = stamp || minutes || secondsOnly;
       if (!match || /^\s*[-–—/]\s*\d/.test(suffix.slice(match[0].length))) continue;
       const seconds = stamp ? Number(stamp[1]) * 60 + Number(stamp[2]) :
@@ -94,13 +95,13 @@
       state = { endsAt:0, remaining:0 };
       store(); sound();
     }
-    const label = !remaining ? 'Tempo scaduto' : state.endsAt ? 'Timer' : 'In pausa';
+    const label = !remaining ? t('Tempo scaduto') : state.endsAt ? 'Timer' : t('In pausa');
     if (stateLabel.textContent !== label) stateLabel.textContent = label;
     count.textContent = format(seconds);
     count.dateTime = 'PT' + seconds + 'S';
     panel.classList.toggle('finished', !remaining);
     toggle.hidden = !remaining;
-    const action = state.endsAt ? 'Metti in pausa il timer' : 'Riprendi timer';
+    const action = state.endsAt ? t('Metti in pausa il timer') : t('Riprendi timer');
     toggle.setAttribute('aria-label',action); toggle.title = action;
     toggleIcon.setAttribute('href',state.endsAt ? '#i-pause' : '#i-play');
     if (state.endsAt) timeout = setTimeout(update, remaining%1000 || 1000);

@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const { t } = window.QuadroLocale;
   const W = window.QuadroBook;
   const client = window.SchedaGoogle?.makeClient(window.SchedaConfig || {}, window, new URL('../', location.href).href);
   const a1 = (name, cell) => "'" + name.replace(/'/g, "''") + "'!" + cell;
@@ -44,20 +45,20 @@
   }
   const bg = (format, theme) => hex(format?.backgroundColorStyle, format?.backgroundColor, theme);
   function checkCell(cell, sheet, theme, pos, policy, label) {
-    if (sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error('La cella è protetta o il foglio è stato spostato.');
+    if (sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error(t('La cella è protetta o il foglio è stato spostato.'));
     if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || (!cell.userEnteredValue && cell.effectiveValue)) {
-      throw new Error('La cella appartiene a un calcolo. Aggiorna il foglio per rivedere i campi.');
+      throw new Error(t('La cella appartiene a un calcolo. Aggiorna il foglio per rivedere i campi.'));
     }
-    if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error('La cella è un collegamento.');
+    if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error(t('La cella è un collegamento.'));
     const original = bg(cell.userEnteredFormat, theme);
     const effective = bg(cell.effectiveFormat, theme);
     if (W.inactiveFill(original,effective) || pos.placeholder && W.inactiveFill('',effective || original)) {
-      throw new Error('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.');
+      throw new Error(t('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.'));
     }
     const fill = original || effective;
     const gate = { style:{fill,locked:pos.style?.locked}, rule:cell.dataValidation,
       inputLabel:W.yellow(fill) && W.inputLabel(label) === pos.inputLabel ? pos.inputLabel : '' };
-    if (!W.editable(gate, policy)) throw new Error('Questa cella non rispetta più la regola di modifica. Aggiorna il foglio.');
+    if (!W.editable(gate, policy)) throw new Error(t('Questa cella non rispetta più la regola di modifica. Aggiorna il foglio.'));
     return cell.dataValidation;
   }
   async function loadFile(target) {
@@ -87,7 +88,7 @@
     const latest = editorRule(validation,cell.rule);
     if (!latest?.strict) return;
     if (value === '') {
-      if (!latest.ignoreBlank) throw new Error('Questa cella richiede un valore.');
+      if (!latest.ignoreBlank) throw new Error(t('Questa cella richiede un valore.'));
       return;
     }
     const wrongChoice = latest.picks && !latest.picks.includes(String(value));
@@ -95,8 +96,8 @@
     const wrongNumber = numeric && (typeof value !== 'number' || !W.includesRange(latest,value) ||
       latest.type === 'whole' && !Number.isInteger(value));
     if (wrongChoice || wrongNumber) {
-      const text = wrongChoice ? 'Il menu è cambiato. Scegli una delle opzioni aggiornate.' :
-        'Il valore non rispetta i limiti impostati in Google Fogli.';
+      const text = wrongChoice ? t('Il menu è cambiato. Scegli una delle opzioni aggiornate.') :
+        t('Il valore non rispetta i limiti impostati in Google Fogli.');
       const error = new Error(latest.message ? text + ' ' + latest.message : text);
       error.validation = validation;
       throw error;
@@ -107,7 +108,7 @@
     return a1(sheet,cell.inputLabel && cell.col > 1 ? W.colName(cell.col-1)+cell.row+':'+cell.name : cell.name);
   }
   async function writeBatch(source, entries, policy) {
-    if (!source.canEdit) throw new Error('Il tuo account ha accesso in sola lettura.');
+    if (!source.canEdit) throw new Error(t('Il tuo account ha accesso in sola lettura.'));
     const writes = [], issues = [];
     // Limit the size of the range queries while keeping a single atomic write.
     for (let i=0; i<entries.length; i+=35) {
@@ -119,7 +120,7 @@
         const { sheet, name, cell, value, expected } = entry;
         try {
           const tab = tabs.get(sheet);
-          if (!cell || !tab) throw new Error('Cella non trovata. Aggiorna il foglio e verifica la posizione.');
+          if (!cell || !tab) throw new Error(t('Cella non trovata. Aggiorna il foglio e verifica la posizione.'));
           const data = tab.cells.get(gridKey(cell.row,cell.col)) || {};
           const label = raw(tab.cells.get(gridKey(cell.row,cell.col-1))?.userEnteredValue);
           const validation = checkCell(data,tab.sheet,grid.properties?.spreadsheetTheme,cell,policy,label);
@@ -127,7 +128,8 @@
           if (Object.is(current,value)) continue;
           checkValue(validation,cell,value);
           if (!Object.is(current,expected)) {
-            const error = new Error('La cella è cambiata in Google Fogli. Ora contiene ' + (current === '' ? 'un valore vuoto' : String(current)) + '. Rivedi la bozza.');
+            const error = new Error(t('La cella è cambiata in Google Fogli. Ora contiene {value}. Rivedi la bozza.',
+              {value:current === '' ? t('un valore vuoto') : String(current)}));
             error.current = current;
             throw error;
           }
@@ -138,13 +140,13 @@
       }
     }
     if (issues.length) {
-      const error = new Error('Rivedi le celle segnalate e riprova. La bozza è ancora da salvare.');
+      const error = new Error(t('Rivedi le celle segnalate e riprova. La bozza è ancora da salvare.'));
       error.issues = issues;
       throw error;
     }
     if (writes.length) {
       const ack = await client.write(source.id,writes,'RAW');
-      if (ack.totalUpdatedCells !== writes.length) throw new Error('Google ha restituito una conferma incompleta. Riprova per verificare le celle.');
+      if (ack.totalUpdatedCells !== writes.length) throw new Error(t('Google ha restituito una conferma incompleta. Riprova per verificare le celle.'));
     }
   }
   async function read(source, sheet, rows, left, right) {
@@ -162,7 +164,7 @@
     const result = await client.grid(source.id, ranges, 'userEnteredValue,effectiveValue,formattedValue,hyperlink,dataValidation,dataSourceFormula,effectiveFormat(' +
       'backgroundColor,backgroundColorStyle,textFormat(foregroundColor,foregroundColorStyle,bold,italic,fontSize),horizontalAlignment,verticalAlignment)');
     const tab = result.sheets?.find(item => item.properties.title === sheet);
-    if (!tab) throw new Error('Il foglio è stato spostato. Aggiorna i dati da Google.');
+    if (!tab) throw new Error(t('Il foglio è stato spostato. Aggiorna i dati da Google.'));
     const values = new Map(), appearance = new Map();
     chunks.forEach(chunk => {
       for (let row = chunk.from; row <= chunk.to; row++) for (let col = left; col <= right; col++) {
@@ -195,7 +197,7 @@
     supported: supports, valid: () => supports && client.valid(),
     expiresAt: () => supports ? client.expiresAt() : 0,
     onAuthChange: listener => client?.onAuthChange(listener),
-    authorize: (silent = false) => client.signIn('fogli', silent), disconnect: () => client.clearAuth(),
+    authorize: (silent = false) => client.signIn('sheets', silent), disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
     loadFile, editorRule, read, writeBatch

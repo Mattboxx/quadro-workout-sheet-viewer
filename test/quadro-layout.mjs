@@ -5,9 +5,9 @@ import { pathToFileURL } from 'node:url';
 
 const pw = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE) : 'playwright');
 const browser = await pw.webkit.launch();
-const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true });
+const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true, locale:'it-IT' });
 const page = await ctx.newPage();
-const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/fogli/';
+const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/sheets/';
 const fixture = new URL('../privato/'+encodeURIComponent(basename(process.env.QUADRO_XLSX)),origin);
 assert.ok(['127.0.0.1','localhost'].includes(fixture.hostname),'Usa l’esportazione privata sul server locale.');
 const ground = JSON.parse((await readFile(process.env.QUADRO_NATIVE,'utf8')).replace(/^\uFEFF/,''));

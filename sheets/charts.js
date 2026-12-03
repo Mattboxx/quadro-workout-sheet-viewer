@@ -2,7 +2,8 @@
   'use strict';
   const ns = 'http://www.w3.org/2000/svg';
   const colors = ['#197bad','#286d47','#ad5d27','#7558a8','#a13d56','#566b77'];
-  const number = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+  const { t, formatLocale } = window.QuadroLocale;
+  const number = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 2 });
   const svgNode = (kind, attrs, value) => {
     const node = document.createElementNS(ns, kind);
     for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -23,7 +24,7 @@
     panel.append(title);
     if (!series.length) {
       const empty = document.createElement('p');
-      empty.className = 'muted'; empty.textContent = 'Nessun dato numerico da mostrare.';
+      empty.className = 'muted'; empty.textContent = t('Nessun dato numerico da mostrare.');
       panel.append(empty);
       return panel;
     }

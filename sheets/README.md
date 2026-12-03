@@ -1,6 +1,8 @@
 # Quadro · Lettore fogli
 
-Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout-sheet-viewer/fogli/). Apre file Excel, copie da link Google Fogli e fogli Google collegati tramite l'accesso facoltativo. Il sito è statico e il browser conserva l'ultima copia e le modifiche locali sul dispositivo.
+Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/). Apre file Excel, copie da link Google Fogli e fogli Google collegati tramite l'accesso facoltativo. Il sito è statico e il browser conserva l'ultima copia e le modifiche locali sul dispositivo.
+
+Quadro segue la lingua del dispositivo se è italiano o inglese. Per scegliere una lingua manualmente, apri **Impostazioni → Lingua** e tocca **Applica**. I dati e i nomi delle schede restano nella lingua del foglio originale.
 
 ## Utilizzo
 
@@ -23,6 +25,6 @@ Quadro riusa il permesso temporaneo nello stesso browser e prova a rinnovarlo al
 
 ## Avvio locale
 
-Dalla radice del repository avvia `python -m http.server 8769 --bind 127.0.0.1` e apri `http://127.0.0.1:8769/fogli/`. Il primo avvio mostra **Apri foglio**. I dati dei fogli caricati restano nel browser.
+Dalla radice del repository avvia `python -m http.server 8769 --bind 127.0.0.1` e apri `http://127.0.0.1:8769/sheets/`. Il primo avvio mostra **Apri foglio**. I dati dei fogli caricati restano nel browser.
 
 Il test `test/quadro-mobile.mjs` usa Playwright WebKit. Imposta `QUADRO_XLSX` per usare un modello di collaudo, `QUADRO_PUBLIC_TEST=1` per leggere un campione Google pubblico e `QUADRO_LIVE_TEST=1` per collaudare la scrittura con API simulate. Il test locale `test/quadro-layout.mjs` verifica una cartella privata, i riferimenti Google e tutte le schede in quattro dimensioni del viewport. Usa `QUADRO_XLSX` e `QUADRO_NATIVE` per indicare i dati di collaudo. Il pacchetto incluso `fflate` 0.8.2 è distribuito con la sua licenza.

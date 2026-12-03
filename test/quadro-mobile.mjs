@@ -7,8 +7,8 @@ import { performance } from 'node:perf_hooks';
 const pw = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE) : 'playwright');
 const engine = process.env.QUADRO_ENGINE || 'webkit';
 const browser = await pw[engine].launch({ channel:process.env.QUADRO_CHANNEL });
-const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/fogli/';
-const context = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true, acceptDownloads:true,
+const origin = process.env.QUADRO_URL || 'http://127.0.0.1:8769/sheets/';
+const context = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true, acceptDownloads:true, locale:'it-IT',
   userAgent:'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' });
 const page = await context.newPage();
 const fixtureScript = fileURLToPath(new URL('./quadro-fixture.js',import.meta.url));
@@ -87,7 +87,7 @@ async function checkNumericKeyboard(tab, cell, mode, value) {
   assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
 }
 async function iPhoneTimerTest() {
-  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
+  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale:'it-IT' });
   try {
     await ctx.addInitScript({path:fixtureScript});
     await ctx.addInitScript(() => document.addEventListener('click', event => {
@@ -127,7 +127,7 @@ async function iPhoneTimerTest() {
     assert.equal(setupURL.searchParams.get('text'),'5');
     assert.equal(new URL(setupURL.searchParams.get('x-success')).hash,'#ritorno-timer');
     assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
-      'https://www.icloud.com/shortcuts/c712a69c56534045a817f77669b4f0a6');
+      'https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185');
     assert.match(await phone.locator('#iphone-timer-setup').innerText(),/Aggiungi comando rapido/);
     await testLink.tap();
     const testURL = new URL(await phone.evaluate(() => window.timerLaunch));
@@ -138,11 +138,11 @@ async function iPhoneTimerTest() {
     await testReturn.close();
     const chromeReturn = await phone.evaluate(() => {
       Object.defineProperty(navigator,'userAgent',{ configurable:true,value:navigator.userAgent.replace('Version/','CriOS/') });
-      const url = window.QuadroTimer.callbackURL(new URL('https://example.com/fogli/'));
+      const url = window.QuadroTimer.callbackURL(new URL('https://example.com/sheets/'));
       delete navigator.userAgent;
       return url;
     });
-    assert.equal(chromeReturn,'googlechromes://example.com/fogli/');
+    assert.equal(chromeReturn,'googlechromes://example.com/sheets/');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
     const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
     const countdown = phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true});
@@ -198,7 +198,7 @@ async function iPhoneTimerTest() {
 }
 
 async function connectedGoogleTest() {
-  const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true,hasTouch:true,serviceWorkers:'block' });
+  const ctx = await browser.newContext({ viewport:{ width:390, height:844 }, isMobile:true,hasTouch:true,serviceWorkers:'block',locale:'it-IT' });
   try {
     await ctx.addInitScript({ path:fixtureScript });
     await ctx.route('https://apis.google.com/js/api.js', route => route.fulfill({ contentType: 'application/javascript', body:
@@ -556,7 +556,7 @@ async function connectedGoogleTest() {
   } finally { await ctx.close(); }
 }
 async function callbackTest() {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({locale:'it-IT'});
   try {
     const callback = await ctx.newPage();
     await callback.goto(origin);
@@ -575,6 +575,70 @@ async function callbackTest() {
     await reopened.goto(origin);
     await menuAction(reopened,'Apri foglio');
     await reopened.getByRole('button',{ name:/Scegli un foglio Google/ }).waitFor();
+    return true;
+  } finally { await ctx.close(); }
+}
+async function languageTest() {
+  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale:'en-GB' });
+  try {
+    await ctx.addInitScript({path:fixtureScript});
+    const viewer = await ctx.newPage();
+    const waitLanguage = language => viewer.waitForFunction(value =>
+      window.QuadroLocale?.language === value && document.documentElement.lang === value,language);
+    await viewer.goto(origin);
+    await waitLanguage('en');
+    await viewer.getByRole('button',{name:'Settings',exact:true}).tap();
+    const settings = viewer.locator('#settings-dialog');
+    await settings.waitFor();
+    assert.equal(await viewer.getByLabel('Language',{exact:true}).inputValue(),'system');
+    assert.equal(await viewer.getByLabel('Home sheet',{exact:true}).isVisible(),false);
+    await viewer.getByLabel('Language',{exact:true}).selectOption('it');
+    await settings.getByRole('button',{name:'Apply',exact:true}).click();
+    await waitLanguage('it');
+    await viewer.getByRole('button',{name:'Apri foglio',exact:true}).click();
+    const bytes = await viewer.evaluate(() => Array.from(window.QuadroDemo()));
+    await viewer.locator('#file').setInputFiles({name:'Copy.xlsx',
+      mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(bytes)});
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await editButton(viewer,'C3').tap();
+    await viewer.locator('#edit-value').fill('64,5');
+    await viewer.getByRole('button',{name:'Salva',exact:true}).tap();
+    await viewer.locator('#edit-dialog').waitFor({state:'hidden'});
+
+    await menuAction(viewer,'Impostazioni');
+    await settings.waitFor();
+    assert.equal(await viewer.getByLabel('Lingua',{exact:true}).inputValue(),'it');
+    await viewer.getByLabel('Lingua',{exact:true}).selectOption('en');
+    await settings.getByRole('button',{name:'Applica',exact:true}).click();
+    await waitLanguage('en');
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    assert.equal(await editButton(viewer,'C3').innerText(),'64.5');
+    await editButton(viewer,'C3').tap();
+    assert.equal(await viewer.locator('#edit-value').inputValue(),'64.5');
+    await viewer.locator('#edit-value').fill('900');
+    await viewer.getByRole('button',{name:'Save',exact:true}).click();
+    await viewer.getByText('The value is outside the range allowed by the spreadsheet.',{exact:true}).waitFor();
+    await viewer.getByRole('button',{name:'Close',exact:true}).click();
+    await viewer.locator('#edit-dialog').waitFor({state:'hidden'});
+    await editButton(viewer,'F5').tap();
+    await viewer.getByRole('dialog',{name:'Choose a value',exact:true}).waitFor();
+    await viewer.getByRole('button',{name:'Parziale',exact:true}).waitFor();
+    await viewer.getByRole('button',{name:'Close',exact:true}).click();
+    await viewer.locator('#edit-dialog').waitFor({state:'hidden'});
+    assert.deepEqual(await viewer.evaluate(() => ['Rest 3 minutes 30 seconds','Recovery: 45 seconds','Pausa 3:00']
+      .map(window.QuadroTimer.durationIn)),[210,45,180]);
+
+    await viewer.getByRole('button',{name:'Spreadsheet menu',exact:true}).tap();
+    await viewer.getByRole('button',{name:'Settings',exact:true}).click();
+    await checkDialog(viewer,'Settings','impostazioni-inglese');
+    await viewer.getByLabel('Language',{exact:true}).selectOption('system');
+    await settings.getByRole('button',{name:'Apply',exact:true}).click();
+    await settings.waitFor({state:'hidden'});
+    assert.equal(await viewer.evaluate(() => localStorage.getItem('quadro:language')),null);
+    const privacy = await ctx.newPage();
+    await privacy.goto(new URL('../privacy.html',origin).href);
+    await privacy.getByRole('heading',{name:'Privacy notice',exact:true}).waitFor();
+    assert.equal(await privacy.getByRole('link',{name:'Back to the spreadsheet'}).getAttribute('href'),'./sheets/');
     return true;
   } finally { await ctx.close(); }
 }
@@ -884,7 +948,7 @@ try {
     assert.deepEqual(after, ['In Spinta','list','INIZIA QUI']);
     real = { importMs, nativeLink: true, validation: true, restored: true, export: true, continuousScroll: true, distantLink: true };
   }
-  const anonymous = await browser.newPage({ viewport: { width:390, height:844 }, isMobile: true });
+  const anonymous = await browser.newPage({ viewport: { width:390, height:844 }, isMobile: true, locale:'it-IT' });
   try {
     await anonymous.goto(origin);
     await menuAction(anonymous, 'Apri foglio');
@@ -898,24 +962,33 @@ try {
     }
   } finally { await anonymous.context().close(); }
   assert.deepEqual(errors, []);
-  const entry = await browser.newPage();
+  const entry = await browser.newPage({locale:'fr-FR'});
   try {
     await entry.goto(new URL('../', origin).href);
     await entry.locator('#empty-open').waitFor();
     assert.equal(entry.url(), new URL(origin).href);
+    assert.equal(await entry.locator('html').getAttribute('lang'),'en');
     assert.equal(await entry.locator('header, aside').count(), 0);
+    const manifest = await (await entry.request.get(new URL('../manifest.webmanifest',origin).href)).json();
+    assert.deepEqual([manifest.id,manifest.scope,manifest.start_url],['./','./','./sheets/']);
   } finally { await entry.context().close(); }
   const live = process.env.QUADRO_LIVE_TEST === '1' ? await connectedGoogleTest() : null;
   const callback = live ? await callbackTest() : null;
   const iPhoneTimer = await iPhoneTimerTest();
+  const languages = await languageTest();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   const cachedSheet = await page.locator('#sheet-name').textContent();
   await context.setOffline(true);
   await page.reload({ waitUntil:'domcontentloaded' });
   await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
+  const oldAddress = new URL('../fogli/?source=legacy#bookmark',origin);
+  const newAddress = new URL('./?source=legacy#bookmark',origin);
+  await page.goto(oldAddress.href,{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading', { name:cachedSheet, exact:true }).waitFor();
+  assert.equal(page.url(),newAddress.href);
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
-    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, offline:true,
+    publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, callback, iPhoneTimer, languages, offline:true, legacyRedirect:true,
     numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
 } finally {
   await context.close();

@@ -1,15 +1,15 @@
 {
   "name": "Quadro",
   "short_name": "Quadro",
-  "description": "Lettore a schermo intero di cartelle Excel e Google Fogli.",
-  "lang": "it",
+  "description": "Full-screen Excel and Google Sheets viewer.",
+  "lang": "en",
   "id": "./",
-  "start_url": "./fogli/",
+  "start_url": "./sheets/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "fogli/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "sheets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

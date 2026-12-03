@@ -8,10 +8,11 @@
   const decoder = new TextDecoder();
   const parser = new DOMParser();
   const Expressions = window.QuadroExpressions;
-  const italian = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 8 });
+  const { t, formatLocale } = window.QuadroLocale;
+  const numberFormat = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 8 });
   const numberStyles = new Map();
   const commonNumber = { 1:'0', 2:'0.00', 3:'#,##0', 4:'#,##0.00', 9:'0%', 10:'0.00%' };
-  const dateFormat = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const dateFormat = new Intl.DateTimeFormat(formatLocale, { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
   const indexed = ['000000','ffffff','ff0000','00ff00','0000ff','ffff00','ff00ff','00ffff','000000','ffffff','ff0000','00ff00','0000ff','ffff00','ff00ff','00ffff',
     '800000','008000','000080','808000','800080','008080','c0c0c0','808080','9999ff','993366','ffffcc','ccffff','660066','ff8080','0066cc','ccccff',
     '000080','ff00ff','ffff00','00ffff','800080','800000','008080','0000ff','00ccff','ccffff','ccffcc','ffff99','99ccff','ff99cc','cc99ff','ffcc99',
@@ -29,9 +30,9 @@
   function xml(bytes, file) {
     if (!bytes) return null;
     const text = decoder.decode(bytes);
-    if (/<!DOCTYPE/i.test(text)) throw new Error('Il file contiene definizioni XML non supportate.');
+    if (/<!DOCTYPE/i.test(text)) throw new Error(t('Il file contiene definizioni XML non supportate.'));
     const doc = parser.parseFromString(text, 'application/xml');
-    if (first(doc, 'parsererror')) throw new Error('Struttura Excel illeggibile (' + file + ').');
+    if (first(doc, 'parsererror')) throw new Error(t('Struttura Excel illeggibile ({file}).',{file}));
     return doc;
   }
   function colName(number) {
@@ -156,7 +157,7 @@
     try { url = new URL(q(value)); } catch {}
     const id = googleSheetId(url);
     if (!id) {
-      throw new Error('Incolla un link di condivisione Google Fogli da docs.google.com.');
+      throw new Error(t('Incolla un link di condivisione Google Fogli da docs.google.com.'));
     }
     const base = 'https://docs.google.com/spreadsheets/d/' + id;
     const key = url.searchParams.get('resourcekey');
@@ -266,19 +267,19 @@
 
   function open(input, config = {}) {
     const bytes = bytesOf(input);
-    if (bytes.length > maxFile) throw new Error('Il file supera il limite di 20 MB.');
-    if (bytes[0] !== 80 || bytes[1] !== 75) throw new Error('Il file non è in formato .xlsx o .xlsm.');
+    if (bytes.length > maxFile) throw new Error(t('Il file supera il limite di 20 MB.'));
+    if (bytes[0] !== 80 || bytes[1] !== 75) throw new Error(t('Il file non è in formato .xlsx o .xlsm.'));
     let expanded = 0;
     const entries = fflate.unzipSync(bytes, { filter(entry) {
       expanded += entry.originalSize;
-      if (entry.originalSize > 40 * 1024 * 1024 || expanded > maxExpanded) throw new Error('Il foglio è troppo grande per la memoria del browser.');
+      if (entry.originalSize > 40 * 1024 * 1024 || expanded > maxExpanded) throw new Error(t('Il foglio è troppo grande per la memoria del browser.'));
       return true;
     } });
     const getXml = file => xml(entries[file], file);
     const rootParts = relations(getXml('_rels/.rels'));
     const bookPath = normalPath('', [...rootParts.values()].find(x => x.kind === 'officeDocument')?.target || 'xl/workbook.xml');
     const bookDoc = getXml(bookPath);
-    if (!bookDoc) throw new Error('Cartella Excel non riconosciuta.');
+    if (!bookDoc) throw new Error(t('Cartella Excel non riconosciuta.'));
     const parts = relations(getXml(relFile(bookPath)));
     const byKind = kind => normalPath(bookPath, [...parts.values()].find(x => x.kind === kind && !x.external)?.target);
     const { styles, conditional } = readStyles(getXml(byKind('styles')), getXml(byKind('theme')));
@@ -295,7 +296,7 @@
       const path = part?.kind === 'worksheet' && !part.external ? normalPath(bookPath, part.target) : '';
       return { name: el.getAttribute('name'), hidden: /hidden/i.test(el.getAttribute('state') || ''), path };
     }).filter(el => el.path && entries[el.path]);
-    if (!sheets.some(s => !s.hidden)) throw new Error('Il file non contiene fogli visibili.');
+    if (!sheets.some(s => !s.hidden)) throw new Error(t('Il file non contiene fogli visibili.'));
     const trainingLayout = ['Personalizza','Tirata','Spinta','Calcoli'].every(name => sheets.some(item => item.name === name));
     const title = plain(first(getXml('docProps/core.xml'), 'title'));
 
@@ -358,7 +359,7 @@
             row + (height > 0 ? Math.ceil(height / (defaultHeight * 4/3)) : 0);
           const chart = first(getXml(normalPath(drawPath, relation.target)), 'chart');
           if (!chart) continue;
-          const heading = all(child(chart, 'title'), 't').map(plain).join('') || 'Grafico';
+          const heading = all(child(chart, 'title'), 't').map(plain).join('') || t('Grafico');
           const plot = child(chart, 'plotArea');
           const series = Array.from(plot?.children || []).filter(part => ['lineChart','barChart'].includes(part.localName))
             .flatMap(part => all(part,'ser').map(line => {
@@ -378,7 +379,7 @@
 
     function inspect(item) {
       const doc = getXml(item.path);
-      if (!doc) throw new Error('Foglio illeggibile.');
+      if (!doc) throw new Error(t('Foglio illeggibile.'));
       const links = relations(getXml(relFile(item.path)));
       const charts = parseCharts(doc, item.path, links);
       const cells = new Map(), rows = new Map(), rowNodes = new Map();
@@ -471,13 +472,13 @@
     }
     function reference(input, active, pos, anchor, current, relative = false, skipErrors = false) {
       const m = /^(?:(?:'((?:[^']|'')+)'|([^!]+))!)?(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?$/i.exec(q(input));
-      if (!m) throw new Error('Riferimento Excel non supportato');
+      if (!m) throw new Error(t('Riferimento Excel non supportato'));
       const target = m[1] || m[2] ? sheet((m[1] || m[2]).replace(/''/g, "'")) : active;
-      if (!target) throw new Error('Foglio di destinazione non disponibile');
+      if (!target) throw new Error(t('Foglio di destinazione non disponibile'));
       function resolve(value) {
         const [_, col, row] = /^(\$?[A-Z]{1,3})(\$?\d+)$/i.exec(value);
         const parsed = address(value);
-        if (!parsed) throw new Error('Cella inesistente');
+        if (!parsed) throw new Error(t('Cella inesistente'));
         return {
           col: parsed.col + (relative && !col.startsWith('$') ? pos.col - anchor.col : 0),
           row: parsed.row + (relative && !row.startsWith('$') ? pos.row - anchor.row : 0)
@@ -490,14 +491,14 @@
         if (latest !== undefined) return latest;
         if (cell?.type === 'e') {
           if (skipErrors) return '';
-          throw new Error('Valore di errore nel foglio');
+          throw new Error(t('Valore di errore nel foglio'));
         }
         return cell?.value ?? '';
       };
-      if (a.row < 1 || a.col < 1 || a.row > 1048576 || a.col > 16384) throw new Error('Riferimento fuori dal foglio');
+      if (a.row < 1 || a.col < 1 || a.row > 1048576 || a.col > 16384) throw new Error(t('Riferimento fuori dal foglio'));
       if (!b) return value(a.row, a.col);
       if (b.row < a.row || b.col < a.col || (b.row - a.row + 1) * (b.col - a.col + 1) > 4000) {
-        throw new Error('Intervallo Excel troppo esteso');
+        throw new Error(t('Intervallo Excel troppo esteso'));
       }
       return Array.from({ length:b.row-a.row+1 }, (_,i) =>
         Array.from({ length:b.col-a.col+1 }, (_,j) => value(a.row+i, a.col+j)));
@@ -581,7 +582,7 @@
     function dateValue(value) { return (Date.parse(value + 'T00:00:00Z') - epoch) / 86400000; }
     function display(cell, value = cell?.value) {
       if (value === '' || value == null) return '';
-      if (typeof value === 'boolean') return value ? 'VERO' : 'FALSO';
+      if (typeof value === 'boolean') return value ? t('VERO') : t('FALSO');
       if (typeof value !== 'number') return String(value);
       if (cell?.style.date) {
         const day = serialDate(value);
@@ -591,10 +592,10 @@
         const day = serialDate(value);
         if (Number.isFinite(day.valueOf())) return day.toISOString().slice(11, 16);
       }
-      let formatter = italian;
+      let formatter = numberFormat;
       if (cell?.style.numeric) {
         const key = JSON.stringify(cell.style.numeric);
-        if (!numberStyles.has(key)) numberStyles.set(key,new Intl.NumberFormat('it-IT',cell.style.numeric));
+        if (!numberStyles.has(key)) numberStyles.set(key,new Intl.NumberFormat(formatLocale,cell.style.numeric));
         formatter = numberStyles.get(key);
       }
       if (cell?.style.percent) return formatter.format(value * 100) + '%';
@@ -610,7 +611,7 @@
         const rowNodes = new Map(all(sheetData, 'row').map(el => [Number(el.getAttribute('r')), el]));
         for (const [name, value] of edits) {
           const original = item.cells.get(name);
-          if (!original || original.formula || original.link || original.protected) throw new Error('La cella ' + name + ' è protetta.');
+          if (!original || original.formula || original.link || original.protected) throw new Error(t('La cella {cell} è protetta.',{cell:name}));
           let row = rowNodes.get(original.row);
           if (!row) {
             row = doc.createElementNS(ns, 'row');
@@ -624,7 +625,7 @@
             const after = Array.from(row.children).find(child => (address(child.getAttribute('r'))?.col || 0) > original.col);
             row.insertBefore(el, after || null);
           }
-          if (child(el, 'f')) throw new Error('Una formula è stata bloccata.');
+          if (child(el, 'f')) throw new Error(t('Una formula è stata bloccata.'));
           for (const old of Array.from(el.children)) if (old.localName === 'v' || old.localName === 'is') old.remove();
           el.removeAttribute('t');
           if (value === '') continue;

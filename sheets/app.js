@@ -3,6 +3,9 @@
   const W = window.QuadroBook;
   const google = window.QuadroGoogle;
   const timer = window.QuadroTimer;
+  const locale = window.QuadroLocale;
+  const { t } = locale;
+  const inputNumber = new Intl.NumberFormat(locale.formatLocale,{useGrouping:false,maximumSignificantDigits:21});
   const $ = id => document.getElementById(id);
   const coordinatesKey = 'quadro:view:coordinates';
   let showCoordinates = false;
@@ -136,7 +139,7 @@
     const home = homeName(source);
     order.hidden = visible.length < 2;
     $('menu-sheet-icon').hidden = !order.hidden;
-    order.title = orderingTabs ? 'Fatto' : 'Riordina';
+    order.title = orderingTabs ? t('Fatto') : t('Riordina');
     order.setAttribute('aria-label',order.title);
     order.querySelector('use')?.setAttribute('href',orderingTabs ? '#i-check' : '#i-order');
     order.classList.toggle('is-ordering',orderingTabs);
@@ -150,14 +153,15 @@
       const isCurrent = sheet.name === active.name;
       const isHome = sheet.name === home;
       if (orderingTabs) {
-        const move = (direction,label) => node('button', { type:'button', 'aria-label':'Sposta ' + sheet.name + ' ' + label,
+        const move = direction => node('button', { type:'button',
+          'aria-label':t(direction === -1 ? 'Sposta {sheet} in alto' : 'Sposta {sheet} in basso',{sheet:sheet.name}),
           'data-order-step': direction },icon(direction === -1 ? 'arrow-up' : 'arrow-down'));
         return node('div',{ class:'tab-order-row','data-tab':sheet.name },
           node('span',{ class:'order-grip','data-order-grip':true },icon('grip')),
-          node('span',{ class:'order-name' },sheet.name),move(-1,'in alto'),move(1,'in basso'));
+          node('span',{ class:'order-name' },sheet.name),move(-1),move(1));
       }
       return node('button', { type:'button', 'aria-current':isCurrent ? 'page' : null,
-        'aria-description':isHome ? 'Scheda iniziale' : null, title:isHome ? 'Scheda iniziale' : null,
+        'aria-description':isHome ? t('Scheda iniziale') : null, title:isHome ? t('Scheda iniziale') : null,
         click:() => dismiss($('menu-dialog'),() => { if (!isCurrent) switchSheet(sheet.name); }) },
       icon(isHome ? 'home' : 'sheet', 'tab-icon'), node('span', null, sheet.name), isCurrent ? icon('check', 'selection-icon') : null);
     }));
@@ -174,8 +178,10 @@
     const names = [...$('tabs').children].map(item => item.dataset.tab);
     try {
       localStorage.setItem(orderKey(source),JSON.stringify(names));
-      $('order-status').textContent = row.dataset.tab + ' in posizione ' + (names.indexOf(row.dataset.tab)+1) + ' di ' + names.length + '.';
-    } catch { $('order-status').textContent = 'Il browser non ha conservato il nuovo ordine.'; }
+      $('order-status').textContent = t('{sheet} in posizione {position} di {count}.',{
+        sheet:row.dataset.tab, position:names.indexOf(row.dataset.tab)+1, count:names.length
+      });
+    } catch { $('order-status').textContent = t('Il browser non ha conservato il nuovo ordine.'); }
     updateOrderButtons();
   }
   function dragTabs() {
@@ -240,7 +246,7 @@
     $('edit-reconnect').hidden = quickEditing() || googleConnected || !navigator.onLine;
     if (quickEditing()) return;
     if (!googleConnected && !$('edit-error').textContent) {
-      message($('edit-error'), 'Puoi confermare nella bozza. L’invio sarà disponibile quando Google sarà collegato.');
+      message($('edit-error'), t('Puoi confermare nella bozza. L’invio sarà disponibile quando Google sarà collegato.'));
     }
   }
   function updateBatchBar() {
@@ -248,11 +254,11 @@
     const count = pending.size + (activeDraft && !pendingEntry(active.name,edited.name) ? 1 : 0);
     const review = $('batch-review');
     $('batch-bar').hidden = source?.kind !== 'google' || !count;
-    review.textContent = count + (batchIssues.size || batchPaused ? ' da rivedere' : ' da salvare');
-    review.setAttribute('aria-label',review.textContent + '. Rivedi le modifiche');
+    review.textContent = t(batchIssues.size || batchPaused ? '{count} da rivedere' : '{count} da salvare',{count});
+    review.setAttribute('aria-label',t('{summary}. Rivedi le modifiche',{summary:review.textContent}));
     review.disabled = !pending.size && !activeDraft;
     $('batch-save').disabled = saving || opening || !googleConnected || !source?.canEdit;
-    $('batch-save').textContent = saving ? 'Salvataggio…' : 'Salva modifiche';
+    $('batch-save').textContent = saving ? t('Salvataggio…') : t('Salva modifiche');
     $('batch-confirm').disabled = $('batch-save').disabled || !count;
     $('batch-reconnect').hidden = googleConnected || !navigator.onLine;
     const grid = $('content'), space = $('top-bars').offsetHeight + 'px';
@@ -271,9 +277,9 @@
     const banner = $('google-session'), label = $('google-session-label');
     let text = '';
     if (googleSource) {
-      if (!navigator.onLine) text = 'Sei offline';
-      else if (!connected) text = 'Google scollegato';
-      else if (remaining <= renewLead) text = 'Accesso Google in scadenza';
+      if (!navigator.onLine) text = t('Sei offline');
+      else if (!connected) text = t('Google scollegato');
+      else if (remaining <= renewLead) text = t('Accesso Google in scadenza');
     }
     banner.hidden = !text;
     $('google-reconnect').hidden = !navigator.onLine;
@@ -335,7 +341,7 @@
       });
       return true;
     } catch {
-      status('Il browser non può conservare la copia. Scaricala prima di chiudere.', true);
+      status(t('Il browser non può conservare la copia. Scaricala prima di chiudere.'), true);
       return false;
     }
   }
@@ -363,10 +369,10 @@
     linkHistory = sameTab ? view.history.filter(entry => next.sheets.some(tab => tab.name === entry.name)) : [];
     reading = null; readSignature = '';
     measured = new Map();
-    const name = meta.kind === 'link' ? (book.title || 'Google Fogli') : meta.name;
+    const name = meta.kind === 'link' ? (book.title || t('Google Fogli')) : meta.name;
     $('file-name').textContent = name;
-    status(meta.kind === 'link' ? 'Copia da Google Fogli. Puoi aprire l’originale dal menu Apri foglio.' :
-      meta.kind === 'google' && !google?.valid() ? 'Ultima lettura disponibile. Ricollega Google per aggiornare i dati.' : '');
+    status(meta.kind === 'link' ? t('Copia da Google Fogli. Puoi aprire l’originale dal menu Apri foglio.') :
+      meta.kind === 'google' && !google?.valid() ? t('Ultima lettura disponibile. Ricollega Google per aggiornare i dati.') : '');
     draw({ anchor:sameTab ? view.anchor : null });
     scheduleBatch();
     const stored = persist();
@@ -376,7 +382,7 @@
   function switchSheet(name, fromLink = false) {
     const target = book.sheet(name);
     if (!target || target.hidden && !fromLink) {
-      status('Il collegamento punta a un foglio non disponibile.', true); return false;
+      status(t('Il collegamento punta a un foglio non disponibile.'), true); return false;
     }
     active = target; focused = null; measured = new Map();
     if (!fromLink) { draw(); persist(); refreshVisible(); }
@@ -454,19 +460,19 @@
     const value = valueOf(cell);
     const text = (pendingEntry(active.name,cell.name) ? null : cell.formatted) ?? book.display(cell,value);
     if (cell.link) {
-      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || 'Apri collegamento');
+      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || t('Apri collegamento'));
       if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
         click:() => status(source.kind === 'link' ?
-          'Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.' :
-          'Destinazione non disponibile. Aggiorna il foglio e riprova.', true) }, text || 'Apri collegamento');
-      return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || 'Apri collegamento');
+          t('Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.') :
+          t('Destinazione non disponibile. Aggiorna il foglio e riprova.'), true) }, text || t('Apri collegamento'));
+      return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || t('Apri collegamento'));
     }
     if (mutable(cell)) return node('button', {
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
-      'aria-label': 'Modifica ' + (showCoordinates ? cell.name : locationHint(cell) || 'valore') + (text ? ', ' + text : ''),
+      'aria-label': t('Modifica {field}',{field:showCoordinates ? cell.name : locationHint(cell) || t('valore')}) + (text ? ', ' + text : ''),
       click: event => edit(cell,event.detail === 0)
-    }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? 'Scegli' : '—'));
-    return node('span', { class: 'cell-content', title: cell.formula ? 'Formula protetta' : cell.inactive ? 'Campo disattivato nel foglio' : null }, text || '\u00a0');
+    }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? t('Scegli') : '—'));
+    return node('span', { class: 'cell-content', title: cell.formula ? t('Formula protetta') : cell.inactive ? t('Campo disattivato nel foglio') : null }, text || '\u00a0');
   }
   function presentCell(original) {
     let cell = book.present(active,original,currentValue);
@@ -485,10 +491,10 @@
     if (!seconds) return null;
     const duration = timer.format(seconds);
     if (timer.mode() === 'iphone') {
-      return node('a', { class:'quick-timer', href:timer.clockURL(seconds), 'aria-label':'Avvia timer iPhone da ' + duration,
+      return node('a', { class:'quick-timer', href:timer.clockURL(seconds), 'aria-label':t('Avvia timer iPhone da {duration}',{duration}),
         click:() => rememberTimerReturn() },icon('clock'),duration);
     }
-    return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
+    return node('button', { class:'quick-timer', type:'button', 'aria-label':t('Avvia timer da {duration}',{duration}),
       click:() => timer.start(seconds) }, icon('timer'), duration);
   }
   function rememberTimerReturn(testMode = '') {
@@ -523,8 +529,8 @@
     if (!request || !source || request.key !== homeKey(source)) return;
     const testMode = request.testMode || (request.test ? 'iphone' : '');
     if (testMode && !$('settings-dialog').open) showSettings(testMode);
-    const text = request.outcome === 'annullato' ? 'Timer iPhone annullato.' : request.outcome === 'errore' ?
-      'Orologio non ha avviato il timer. Puoi continuare con il timer di Quadro.' : '';
+    const text = request.outcome === 'annullato' ? t('Timer iPhone annullato.') : request.outcome === 'errore' ?
+      t('Orologio non ha avviato il timer. Puoi continuare con il timer di Quadro.') : '';
     if (text && testMode) message($('iphone-timer-status'),text,true);
     else if (text) status(text,true);
   }
@@ -684,7 +690,7 @@
   function paint(scroll, force) {
     const viewport = $('content');
     if (!rows.length || !columns.length) {
-      viewport.replaceChildren(node('p', { class: 'empty' }, 'Nessuna cella da mostrare.'));
+      viewport.replaceChildren(node('p', { class: 'empty' }, t('Nessuna cella da mostrare.')));
       mounted = null; return;
     }
     const [left, top] = scroll || [viewport.scrollLeft, viewport.scrollTop];
@@ -717,9 +723,9 @@
     if (!active) return;
     syncGoogleSession();
     const count = book.sheets.filter(sheet => !sheet.hidden).length;
-    const type = source.kind === 'google' ? 'Google Fogli · ' + (source.canEdit ? (googleConnected ? 'collegato' : 'bozza locale') : 'sola lettura') :
-      source.kind === 'link' ? 'Copia dal link' : 'File sul dispositivo';
-    $('file-info').textContent = type + ' · ' + count + (count === 1 ? ' foglio' : ' fogli');
+    const type = source.kind === 'google' ? t('Google Fogli') + ' · ' + (source.canEdit ? (googleConnected ? t('collegato') : t('bozza locale')) : t('sola lettura')) :
+      source.kind === 'link' ? t('Copia dal link') : t('File sul dispositivo');
+    $('file-info').textContent = type + ' · ' + t(count === 1 ? '{count} foglio' : '{count} fogli',{count});
     $('menu').hidden = false;
     $('sheet-name').textContent = active.name;
     const home = homeName(source);
@@ -727,7 +733,7 @@
     $('content').classList.toggle('no-coordinates', !showCoordinates);
     $('link-back').hidden = !linkHistory.length;
     $('google-refresh').hidden = source.kind !== 'google';
-    $('google-refresh-label').textContent = google?.valid() ? 'Aggiorna da Google' : 'Ricollega Google';
+    $('google-refresh-label').textContent = google?.valid() ? t('Aggiorna da Google') : t('Ricollega Google');
     $('google-disconnect').hidden = source.kind !== 'google' || !google?.valid();
     rows = availableRows();
     columns = visibleCols(lastRelevantCol());
@@ -753,7 +759,7 @@
     ] : options.scroll || [0, 0];
     paint(scroll, true);
     $('download').disabled = !book;
-    $('download').title = changeCount() ? changeCount() + ' modifiche nella copia' : 'Scarica la cartella di lavoro';
+    $('download').title = changeCount() ? t('{count} modifiche nella copia',{count:changeCount()}) : t('Scarica la cartella di lavoro');
   }
 
   function redrawAtScroll() {
@@ -798,7 +804,7 @@
     } catch (error) {
       if (reading === start && source === target && active === sheet) {
         syncGoogleSession(true);
-        status('Aggiornamento di «' + sheet.name + '» non riuscito. Stai vedendo l’ultima copia. ' + error.message, true);
+        status(t('Aggiornamento di «{sheet}» non riuscito. Stai vedendo l’ultima copia. {error}',{sheet:sheet.name,error:error.message}), true);
       }
     }
   }
@@ -872,24 +878,24 @@
       const tab = book.sheet(entry.sheet), cell = tab?.cells.get(entry.name);
       const label = showCoordinates ? entry.name : cell && locationHint(cell,tab);
       const heading = node('strong',null,[entry.sheet,label].filter(Boolean).join(' · '));
-      const value = node('p',{ class:'muted' },entry.value === '' ? 'Svuota la cella' : String(entry.value));
+      const value = node('p',{ class:'muted' },entry.value === '' ? t('Svuota la cella') : String(entry.value));
       return node('li',{ class:'batch-item' },heading,value,issue ? node('p',{ class:'batch-problem' },issue.message) : null,
         node('div',{ class:'batch-item-actions' },
-          node('button',{ class:'button secondary',type:'button',disabled:saving,click:() => openPendingCell(entry,issue) },'Rivedi'),
+          node('button',{ class:'button secondary',type:'button',disabled:saving,click:() => openPendingCell(entry,issue) },t('Rivedi')),
           node('button',{ class:'button subtle',type:'button',disabled:saving,click:() => {
             try {
               removePending(entry);
               batchPaused = false;
               updateBatchBar(); renderBatchReview(); paint(null,true); scheduleBatch();
-            } catch { message($('batch-status'),'Il browser non ha rimosso la modifica. Riprova.',true); }
-          } },'Rimuovi dalla bozza')));
+            } catch { message($('batch-status'),t('Il browser non ha rimosso la modifica. Riprova.'),true); }
+          } },t('Rimuovi dalla bozza'))));
     }));
     if (!pending.size && !saving) dialog.close();
   }
   function openPendingCell(entry,issue) {
     const tab = book.sheet(entry.sheet), target = W.address(entry.name);
     if (!tab || tab.hidden || !target || !tab.cells.has(entry.name)) {
-      message($('batch-status'),'Questa cella non è disponibile. Puoi rimuoverla dalla bozza.',true);
+      message($('batch-status'),t('Questa cella non è disponibile. Puoi rimuoverla dalla bozza.'),true);
       return;
     }
     dismiss($('batch-dialog'),() => {
@@ -899,7 +905,7 @@
       const field = presentCell(tab.cells.get(entry.name));
       if (mutable(field)) edit(field,false,issue);
       else {
-        status('Questa cella è in sola lettura. Puoi rimuoverla dalla bozza.',true);
+        status(t('Questa cella è in sola lettura. Puoi rimuoverla dalla bozza.'),true);
         toggleDialog('batch-dialog'); renderBatchReview();
       }
     });
@@ -921,7 +927,7 @@
     if (!googleConnected) return;
     saving = true; reading = null;
     updateBatchBar(); renderBatchReview();
-    if ($('batch-dialog').open) message($('batch-status'),'Controllo e invio delle modifiche…');
+    if ($('batch-dialog').open) message($('batch-status'),t('Controllo e invio delle modifiche…'));
     const target = source;
     let retry = 0;
     const flush = async () => {
@@ -936,7 +942,8 @@
         acknowledgePending(entry);
       }
       batchPaused = false; batchRetry = 0;
-      status(entries.length + (entries.length === 1 ? ' modifica salvata in Google Fogli.' : ' modifiche salvate in Google Fogli.'));
+      const count = entries.length;
+      status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));
       persist();
     };
     try {
@@ -958,7 +965,7 @@
         batchRetry = Math.min(batchRetry + 1,3);
         retry = 5000 * 2 ** (batchRetry - 1);
       } else if (error.status !== 401) batchPaused = true;
-      const text = error.issues ? error.message : error.message + ' Le modifiche restano nella bozza.';
+      const text = error.issues ? error.message : error.message + ' ' + t('Le modifiche restano nella bozza.');
       if ($('batch-dialog').open) message($('batch-status'),text,true);
       else status(text,true);
     } finally {
@@ -998,7 +1005,7 @@
       return true;
     } catch {
       if (reportError) {
-        message($('edit-error'),'Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.',true);
+        message($('edit-error'),t('Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.'),true);
         fitEditToViewport();
       }
     }
@@ -1029,7 +1036,7 @@
     if (source.kind === 'google') {
       try { stageCell(edited,value); }
       catch {
-        message($('edit-error'),'Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.',true);
+        message($('edit-error'),t('Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.'),true);
         return;
       }
       clearGoogleDraft(active.name,target);
@@ -1046,19 +1053,23 @@
     if (Object.is(edited.value, value)) bucket.delete(edited.name);
     else bucket.set(edited.name, value);
     changedCopy = changeCount() > 0;
-    $('download').title = changedCopy ? changeCount() + ' modifiche nella copia' : 'Scarica la cartella di lavoro';
+    $('download').title = changedCopy ? t('{count} modifiche nella copia',{count:changeCount()}) : t('Scarica la cartella di lavoro');
     setEditBusy(true);
-    message($('edit-error'), 'Salvataggio della copia…');
+    message($('edit-error'), t('Salvataggio della copia…'));
     const stored = await persist();
     setEditBusy(false);
     $('edit-dialog').close(); edited = null;
     paint(null,true);
     if (returnEditorFocus) $('content').querySelector('[data-cell="' + target + '"] button')?.focus({ preventScroll:true });
-    if (stored) status(changedCopy ? changeCount() + (changeCount() === 1 ? ' modifica nella copia.' : ' modifiche nella copia.') + ' I risultati delle formule si aggiornano ricalcolando il file in Excel.' : '');
+    if (stored) {
+      const count = changeCount();
+      status(changedCopy ? t(count === 1 ? '{count} modifica nella copia.' : '{count} modifiche nella copia.',{count}) +
+        ' ' + t('I risultati delle formule si aggiornano ricalcolando il file in Excel.') : '');
+    }
   }
   function edit(cell, fromKeyboard = false, issue) {
     if (!mutable(cell) || (saving && source.kind !== 'google')) return;
-    if (opening) { status('Attendi che il foglio finisca di aggiornarsi.'); return; }
+    if (opening) { status(t('Attendi che il foglio finisca di aggiornarsi.')); return; }
     const dialog = $('edit-dialog'), wasQuick = quickEditing();
     if (wasQuick && edited?.name === cell.name) { $('edit-value').focus({preventScroll:true}); return; }
     if (wasQuick && rawDirty) {
@@ -1080,16 +1091,16 @@
     address.hidden = !showCoordinates;
     address.textContent = showCoordinates ? (quick ? cell.name : active.name + ' · ' + cell.name) : '';
     const context = locationHint(cell);
-    $('edit-title').textContent = quick && context ? context : cell.rule?.type === 'list' ? 'Scegli un valore' : 'Modifica valore';
+    $('edit-title').textContent = quick && context ? context : cell.rule?.type === 'list' ? t('Scegli un valore') : t('Modifica valore');
     const current = valueOf(cell), picks = options(cell);
     const staged = pendingEntry(active.name,cell.name);
     editExpected = issue?.current ?? staged?.expected ?? current;
     const submitLabel = $('edit-submit-label');
-    submitLabel.textContent = source.kind === 'google' ? 'Conferma' : 'Salva';
+    submitLabel.textContent = source.kind === 'google' ? t('Conferma') : t('Salva');
     submitLabel.classList.toggle('sr-only',quick);
-    $('edit-submit').title = quick ? 'Conferma e chiudi' : '';
-    dialog.querySelector('[data-close]').setAttribute('aria-label',quick ? 'Annulla modifica' : 'Chiudi');
-    $('edit-label').textContent = context || 'Valore';
+    $('edit-submit').title = quick ? t('Conferma e chiudi') : '';
+    dialog.querySelector('[data-close]').setAttribute('aria-label',quick ? t('Annulla modifica') : t('Chiudi'));
+    $('edit-label').textContent = context || t('Valore');
     $('edit-context').textContent = context;
     $('edit-context').hidden = true;
     const hint = $('edit-hint');
@@ -1101,7 +1112,7 @@
     $('edit-form').querySelector('[type=submit]').hidden = false;
     if (picks.length) {
       const currentChoice = String(current);
-      input = node('div', { id: 'edit-value', class: 'pick-list', role:'group', 'aria-label':'Valori disponibili', 'aria-describedby':'edit-context edit-hint' }, picks.map(pick => {
+      input = node('div', { id: 'edit-value', class: 'pick-list', role:'group', 'aria-label':t('Valori disponibili'), 'aria-describedby':'edit-context edit-hint' }, picks.map(pick => {
         const selected = currentChoice === pick;
         return node('button', { class: 'button secondary', type: 'button', 'aria-pressed': String(selected), click: () => saveCell(optionValue(cell, pick)) },
           node('span', null, pick), selected ? icon('check', 'selection-icon') : null);
@@ -1122,9 +1133,9 @@
         'aria-describedby':'edit-hint edit-error' });
       if (isDate && typeof current === 'number') input.value = book.serialDate(current).toISOString().slice(0,10);
       else if (isDate && datePattern.test(current)) input.value = current;
-      else if (!isDate) input.value = typeof current === 'number' ? String(current).replace('.', ',') : String(current ?? '');
-      const notice = cell.rule?.type === 'list' ? 'Elenco dinamico. Apri il file originale per usare le sue opzioni.' :
-        cell.rule?.type === 'custom' ? 'Questa cella ha una verifica Excel. Riapri la copia per convalidare il valore.' : '';
+      else if (!isDate) input.value = typeof current === 'number' ? inputNumber.format(current) : String(current ?? '');
+      const notice = cell.rule?.type === 'list' ? t('Elenco dinamico. Apri il file originale per usare le sue opzioni.') :
+        cell.rule?.type === 'custom' ? t('Questa cella ha una verifica Excel. Riapri la copia per convalidare il valore.') : '';
       if (cell.rule?.type === 'list' && cell.rule.strict) {
         input.readOnly = true;
         $('edit-form').querySelector('[type=submit]').hidden = true;
@@ -1182,24 +1193,24 @@
   function parseValue(cell, raw) {
     const text = raw.trim();
     if (text === '') {
-      if (cell.rule?.strict && !cell.rule.ignoreBlank) throw new Error('Questa cella richiede un valore.');
+      if (cell.rule?.strict && !cell.rule.ignoreBlank) throw new Error(t('Questa cella richiede un valore.'));
       return '';
     }
     if (cell.rule?.type === 'list') {
       const choices = options(cell);
-      if (cell.rule.strict && !choices.includes(text)) throw new Error('Scegli un valore dall’elenco.');
+      if (cell.rule.strict && !choices.includes(text)) throw new Error(t('Scegli un valore dall’elenco.'));
       return optionValue(cell, text);
     }
     if (!cell.rule && cell.inputLabel) return text;
     if (cell.style.date || cell.rule?.type === 'date') {
-      if (!datePattern.test(text)) throw new Error('Inserisci una data valida.');
+      if (!datePattern.test(text)) throw new Error(t('Inserisci una data valida.'));
       const value = book.dateValue(text);
-      if (!Number.isFinite(value)) throw new Error('Inserisci una data valida.');
-      if (cell.rule?.strict && !W.includesRange(cell.rule, value)) throw new Error('La data è fuori dai limiti del foglio.');
+      if (!Number.isFinite(value)) throw new Error(t('Inserisci una data valida.'));
+      if (cell.rule?.strict && !W.includesRange(cell.rule, value)) throw new Error(t('La data è fuori dai limiti del foglio.'));
       return value;
     }
     if (typeof cell.value === 'boolean' || /^(VERO|FALSO)$/i.test(text) && cell.type === 'b') {
-      if (!/^(vero|falso|true|false)$/i.test(text)) throw new Error('Scrivi VERO o FALSO.');
+      if (!/^(vero|falso|true|false)$/i.test(text)) throw new Error(t('Scrivi VERO o FALSO.'));
       return /^(vero|true)$/i.test(text);
     }
     const numeric = /^[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][-+]?\d+)?$/.test(text);
@@ -1207,18 +1218,18 @@
     const autocast = valueOf(cell) === '' && cell.rule?.type !== 'textLength' && numeric && !/^0\d/.test(text);
     if (requiresNumber || autocast) {
       const value = Number(text.replace(',', '.'));
-      if (!numeric || !Number.isFinite(value)) throw new Error('Inserisci un numero valido.');
-      if (cell.rule?.type === 'whole' && !Number.isInteger(value)) throw new Error('Inserisci un numero intero.');
-      if (cell.rule?.strict && !W.includesRange(cell.rule, value)) throw new Error('Il valore è fuori dai limiti del foglio.');
+      if (!numeric || !Number.isFinite(value)) throw new Error(t('Inserisci un numero valido.'));
+      if (cell.rule?.type === 'whole' && !Number.isInteger(value)) throw new Error(t('Inserisci un numero intero.'));
+      if (cell.rule?.strict && !W.includesRange(cell.rule, value)) throw new Error(t('Il valore è fuori dai limiti del foglio.'));
       return value;
     }
-    if (cell.rule?.type === 'textLength' && cell.rule.strict && !W.includesRange(cell.rule, text.length)) throw new Error('La lunghezza del testo è fuori dai limiti del foglio.');
+    if (cell.rule?.type === 'textLength' && cell.rule.strict && !W.includesRange(cell.rule, text.length)) throw new Error(t('La lunghezza del testo è fuori dai limiti del foglio.'));
     return text;
   }
 
   function mayReplace() {
-    if (pending.size) return confirm('Ci sono modifiche da inviare a Google. Aprire un altro file e lasciare la bozza su questo dispositivo?');
-    return !changedCopy || confirm('Hai modifiche da scaricare. Vuoi aprire un altro foglio e lasciare questa copia?');
+    if (pending.size) return confirm(t('Ci sono modifiche da inviare a Google. Aprire un altro file e lasciare la bozza su questo dispositivo?'));
+    return !changedCopy || confirm(t('Hai modifiche da scaricare. Vuoi aprire un altro foglio e lasciare questa copia?'));
   }
   async function startOpen(task, refresh = false) {
     if (opening || saving || (!refresh && !mayReplace())) return;
@@ -1226,13 +1237,13 @@
     updateBatchBar();
     const buttons = document.querySelectorAll('#url-form button, #choose, #google-connect, #google-refresh, #google-picker, #google-list button');
     buttons.forEach(el => { el.disabled = true; });
-    message($('open-error'), 'Apertura in corso…');
+    message($('open-error'), t('Apertura in corso…'));
     try {
       await new Promise(resolve => setTimeout(resolve, 12));
       await task();
       $('open-dialog').close();
     } catch (error) {
-      const text = error.message || 'Impossibile aprire il foglio.';
+      const text = error.message || t('Impossibile aprire il foglio.');
       if ($('open-dialog').open) message($('open-error'), text, true);
       else status(text, true);
     }
@@ -1248,14 +1259,14 @@
     message($('open-error'), '');
     googleListRequest++;
     $('google-connect').hidden = !google?.supported;
-    $('google-connect').querySelector('strong').textContent = google?.valid() ? 'Scegli un foglio Google' : 'Collega Google Fogli';
+    $('google-connect').querySelector('strong').textContent = google?.valid() ? t('Scegli un foglio Google') : t('Collega Google Fogli');
     $('google-help').hidden = !google?.supported;
     $('google-sheets').hidden = true;
     const original = $('source-original');
     original.replaceChildren();
     if (source?.url) original.append(node('a', {
       class: 'button secondary', href: source.url, target: '_blank', rel: 'noopener noreferrer'
-    }, icon('link'), 'Apri originale'));
+    }, icon('link'), t('Apri originale')));
     toggleDialog('open-dialog');
   }
   function showGoogleHelp() {
@@ -1274,11 +1285,11 @@
     $('google-sheets').hidden = false;
     $('google-picker').hidden = !google.pickerSupported;
     $('google-list').replaceChildren();
-    $('google-list-note').textContent = 'Cerco i fogli già autorizzati…';
+    $('google-list-note').textContent = t('Cerco i fogli già autorizzati…');
     try {
       const files = await google.list();
       if (!current()) return;
-      $('google-list-note').textContent = files.length ? 'Fogli già autorizzati' : 'Nessun foglio già autorizzato.';
+      $('google-list-note').textContent = files.length ? t('Fogli già autorizzati') : t('Nessun foglio già autorizzato.');
       $('google-list').replaceChildren(...files.map(file => node('button', {
         type: 'button', click: () => startOpen(() => openGoogleFile(file))
       }, file.name)));
@@ -1286,7 +1297,7 @@
       if (!current()) return;
       $('google-list-note').textContent = error.message;
       if (!google.valid()) {
-        $('google-connect').querySelector('strong').textContent = 'Ricollega Google Fogli';
+        $('google-connect').querySelector('strong').textContent = t('Ricollega Google Fogli');
         $('google-picker').hidden = true;
       }
       showGoogleHelp();
@@ -1301,7 +1312,7 @@
     startOpen(async () => {
       googleListRequest++;
       $('open-dialog').close();
-      status('Scegli un foglio nella finestra di Google.');
+      status(t('Scegli un foglio nella finestra di Google.'));
       let target;
       try { target = await google.choose(); }
       catch (error) {
@@ -1309,7 +1320,7 @@
         throw error;
       }
       if (!target) { status(''); return; }
-      status('Leggo il foglio da Google…');
+      status(t('Leggo il foglio da Google…'));
       await openGoogleFile(target);
     });
   }
@@ -1352,7 +1363,7 @@
       google.authorize();
     } catch (error) {
       reconnecting = false;
-      if (editing) message($('edit-error'), 'Ricollegamento non riuscito. Il valore resta da salvare.',true);
+      if (editing) message($('edit-error'), t('Ricollegamento non riuscito. Il valore resta da salvare.'),true);
       else if ($('open-dialog').open) message($('open-error'),error.message,true);
       else status(error.message,true);
     }
@@ -1368,7 +1379,7 @@
     draw({target});
     const field = presentCell(tab.cells.get(target.name));
     if (!mutable(field)) {
-      status('Bozza non inviata. La cella ' + target.name + ' non è più modificabile.',true);
+      status(t('Bozza non inviata. La cella {cell} non è più modificabile.',{cell:target.name}),true);
       return;
     }
     edit(field);
@@ -1384,8 +1395,8 @@
     }
     const choice = draft.choice;
     message($('edit-error'), typeof draft.raw !== 'string' && choice !== undefined ?
-      'Valore da salvare: ' + (choice === '' ? 'svuota la cella' : String(choice)) + '.' :
-      'Bozza recuperata. Verifica il valore e tocca Conferma.');
+      t('Valore da salvare: {value}.',{value:choice === '' ? t('svuota la cella') : String(choice)}) :
+      t('Bozza recuperata. Verifica il valore e tocca Conferma.'));
   }
   function resumeGoogle() {
     if (source.kind !== 'google' || !google?.supported || (google.expiresAt() || 0)-Date.now() > renewLead ||
@@ -1408,7 +1419,7 @@
     if (source.kind === 'google' && pending.size) {
       await savePendingBatch();
       if (pending.size) {
-        status('Completa il salvataggio della bozza prima di scaricare la copia aggiornata.',true);
+        status(t('Completa il salvataggio della bozza prima di scaricare la copia aggiornata.'),true);
         return;
       }
     }
@@ -1419,12 +1430,12 @@
       const macro = /\.xlsm$/i.test(source.name || '');
       const extension = macro ? '.xlsm' : '.xlsx';
       const blob = new Blob([output], { type: macro ? 'application/vnd.ms-excel.sheet.macroEnabled.12' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const url = URL.createObjectURL(blob), download = node('a', { href: url, download: $('file-name').textContent.replace(/\.(xlsx|xlsm)$/i, '') + ' - copia' + extension });
+      const url = URL.createObjectURL(blob), download = node('a', { href: url, download: $('file-name').textContent.replace(/\.(xlsx|xlsm)$/i, '') + t(' - copia') + extension });
       document.body.append(download); download.click(); download.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       changedCopy = false; persist();
-      status('Copia pronta. Puoi aprirla dal menu dei download del browser.');
-    } catch (error) { status('Impossibile scaricare la copia. ' + error.message, true); }
+      status(t('Copia pronta. Puoi aprirla dal menu dei download del browser.'));
+    } catch (error) { status(t('Impossibile scaricare la copia.') + ' ' + error.message, true); }
     finally { $('download').disabled = false; }
   }
 
@@ -1483,21 +1494,21 @@
     try {
       await navigator.clipboard.writeText(address);
       $('quadro-address').hidden = true;
-      $('copy-address-status').textContent = 'Indirizzo copiato. Incollalo in Safari o Chrome.';
+      $('copy-address-status').textContent = t('Indirizzo copiato. Incollalo in Safari o Chrome.');
     } catch {
       const input = $('quadro-address');
       input.hidden = false; input.value = address; input.select();
-      $('copy-address-status').textContent = 'Copia l’indirizzo selezionato e aprilo in Safari o Chrome.';
+      $('copy-address-status').textContent = t('Copia l’indirizzo selezionato e aprilo in Safari o Chrome.');
     }
   });
   $('google-refresh').addEventListener('click', () => dismiss($('menu-dialog'),refreshGoogle));
   $('google-disconnect').addEventListener('click', () => dismiss($('menu-dialog'),() => {
-    if (saving) { status('Attendi la conferma del salvataggio prima di scollegare Google.'); return; }
+    if (saving) { status(t('Attendi la conferma del salvataggio prima di scollegare Google.')); return; }
     google.disconnect();
     reading = null;
     try { localStorage.setItem(resumeKey, 'manual'); } catch {}
     if (!returnHome(homeName(source),localDay())) redrawAtScroll();
-    status('Google scollegato. Puoi continuare a compilare la bozza.');
+    status(t('Google scollegato. Puoi continuare a compilare la bozza.'));
   }));
   $('link-back').addEventListener('click', backToLink);
   $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
@@ -1507,8 +1518,8 @@
   $('batch-save').addEventListener('click',() => { if (leaveQuickEditor()) savePendingBatch(); });
   $('batch-confirm').addEventListener('click',() => savePendingBatch());
   $('batch-review').addEventListener('click',() => {
-    const text = batchIssues.size ? 'Rivedi le celle segnalate e riprova.' :
-      googleConnected ? '' : 'La bozza è conservata. L’invio riprenderà quando Google sarà collegato.';
+    const text = batchIssues.size ? t('Rivedi le celle segnalate e riprova.') :
+      googleConnected ? '' : t('La bozza è conservata. L’invio riprenderà quando Google sarà collegato.');
     message($('batch-status'),text,!!batchIssues.size);
     toggleDialog('batch-dialog'); renderBatchReview();
   });
@@ -1517,7 +1528,7 @@
     const file = $('file').files[0];
     $('file').value = '';
     if (file) startOpen(async () => {
-      if (file.size > W.maxFile) throw new Error('Il file supera il limite di 20 MB.');
+      if (file.size > W.maxFile) throw new Error(t('Il file supera il limite di 20 MB.'));
       load(new Uint8Array(await file.arrayBuffer()), { kind: 'local', name: file.name });
     });
   });
@@ -1531,13 +1542,13 @@
       try {
         response = await fetch(link.export, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: abort.signal });
         if (response.status === 401 || response.status === 403 || response.status === 404 || response.headers.get('content-type')?.includes('text/html')) {
-          throw new Error('Verifica che il link sia accessibile senza login. In alternativa carica il file Excel.');
+          throw new Error(t('Verifica che il link sia accessibile senza login. In alternativa carica il file Excel.'));
         }
-        if (!response.ok) throw new Error('Google non ha restituito il file. Riprova o carica il file Excel.');
-        if (Number(response.headers.get('content-length')) > W.maxFile) throw new Error('Il file supera il limite di 20 MB.');
+        if (!response.ok) throw new Error(t('Google non ha restituito il file. Riprova o carica il file Excel.'));
+        if (Number(response.headers.get('content-length')) > W.maxFile) throw new Error(t('Il file supera il limite di 20 MB.'));
         load(new Uint8Array(await response.arrayBuffer()), { kind: 'link', url: link.url, id: link.id });
       } catch (error) {
-        if (!response) throw new Error(navigator.onLine ? 'Google non ha concesso il download. Controlla il link e la condivisione, oppure carica il file Excel.' : 'Sei offline. Carica un file Excel dal dispositivo.');
+        if (!response) throw new Error(navigator.onLine ? t('Google non ha concesso il download. Controlla il link e la condivisione, oppure carica il file Excel.') : t('Sei offline. Carica un file Excel dal dispositivo.'));
         throw error;
       } finally { clearTimeout(timeout); }
     });
@@ -1636,23 +1647,29 @@
   window.addEventListener('pageshow',checkDailyHome);
   window.addEventListener('hashchange',() => { if (active) finishTimerReturn(takeTimerReturn()); });
   $('rules').addEventListener('click', () => dismiss($('menu-dialog'),() => showSettings()));
+  $('empty-settings').addEventListener('click', () => showSettings());
   function showSettings(testMode = '') {
-    const visible = book.sheets.filter(sheet => !sheet.hidden);
+    const visible = book?.sheets.filter(sheet => !sheet.hidden) || [];
+    const home = source && homeName(source);
+    $('language').value = locale.preference;
+    $('workbook-home').hidden = !book;
+    $('workbook-input-settings').hidden = !book;
+    message($('settings-status'),'');
     $('grid-coordinates').setAttribute('aria-checked',String(showCoordinates));
-    $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
+    $('home-sheet').replaceChildren(node('option',{value:''},t('Nessuna')),
       ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
-    $('home-sheet').value = visible.some(sheet => sheet.name === homeName(source)) ? homeName(source) : '';
-    $('iphone-timer-settings').hidden = !timer?.isIPhone;
-    if (timer?.isIPhone) {
+    $('home-sheet').value = visible.some(sheet => sheet.name === home) ? home : '';
+    $('iphone-timer-settings').hidden = !source || !timer?.isIPhone;
+    if (source && timer?.isIPhone) {
       $('timer-mode').value = testMode || timer.mode();
       $('iphone-timer-test').href = timer.clockURL(5);
       message($('iphone-timer-status'),'');
       $('iphone-timer-setup').hidden = $('timer-mode').value === 'quadro';
     }
     $('mode').value = rule.mode;
-    const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
-    $('color').replaceChildren(...available.map(([color,count]) => node('option', { value: color }, color.toUpperCase() + ' · ' + count + ' celle')),
-      node('option', { value: 'custom' }, 'Personalizzato'));
+    const available = [...(active?.fills || [])].sort((a,b)=>b[1]-a[1]).slice(0,100);
+    $('color').replaceChildren(...available.map(([color,count]) => node('option', { value: color }, color.toUpperCase() + ' · ' + t('{count} celle',{count}))),
+      node('option', { value: 'custom' }, t('Personalizzato')));
     $('custom-color').value = rule.color || '#fff2cc';
     $('color').value = rule.color && available.some(([color]) => color === rule.color) ? rule.color : 'custom';
     $('color-settings').hidden = rule.mode !== 'color';
@@ -1665,31 +1682,54 @@
   });
   $('color').addEventListener('change', () => { if ($('color').value !== 'custom') $('custom-color').value = $('color').value; });
   $('custom-color').addEventListener('input', () => { $('color').value = 'custom'; });
-  $('settings-form').addEventListener('submit', event => {
+  $('settings-form').addEventListener('submit', async event => {
     event.preventDefault();
+    const preference = $('language').value;
+    const reload = locale.resolve(preference) !== locale.language;
+    const report = text => message($('settings-status'),text,true);
+    if (reload && (saving || opening)) {
+      report(t('Attendi la fine del salvataggio o dell’apertura prima di cambiare lingua.'));
+      return;
+    }
     const name = $('home-sheet').value;
-    if (name !== (homeName(source) || '')) {
+    if (source && name !== (homeName(source) || '')) {
       try {
         if (name) localStorage.setItem(homeKey(source),JSON.stringify({name,day:localDay(),last:active.name}));
         else localStorage.removeItem(homeKey(source));
-      } catch { status('Il browser non ha conservato la scheda iniziale.', true); }
+      } catch { status(t('Il browser non ha conservato la scheda iniziale.'), true); }
     }
-    if (timer?.isIPhone && $('timer-mode').value !== timer.mode() && !timer.setMode($('timer-mode').value)) {
-      status('Il browser non ha conservato la preferenza del timer.',true);
+    if (source && timer?.isIPhone && $('timer-mode').value !== timer.mode() && !timer.setMode($('timer-mode').value)) {
+      status(t('Il browser non ha conservato la preferenza del timer.'),true);
     }
     const coordinates = $('grid-coordinates').getAttribute('aria-checked') === 'true';
     if (coordinates !== showCoordinates) {
       showCoordinates = coordinates;
       try { localStorage.setItem(coordinatesKey,showCoordinates ? 'shown' : 'hidden'); } catch {}
     }
-    rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
-    $('settings-dialog').close(); reflowGrid(); persist();
+    if (source) {
+      rule = { mode:$('mode').value, color:$('custom-color').value.toLowerCase() };
+      if (reload && !await persist()) {
+        report(t('Il browser non può conservare la copia. Scaricala prima di chiudere.'));
+        return;
+      }
+    }
+    if (reload && (saving || opening)) {
+      report(t('Attendi la fine del salvataggio o dell’apertura prima di cambiare lingua.'));
+      return;
+    }
+    if (preference !== locale.preference && !locale.save(preference)) {
+      report(t('Il browser non ha salvato la lingua. Riprova.'));
+      return;
+    }
+    if (reload) { location.reload(); return; }
+    $('settings-dialog').close();
+    if (source) { reflowGrid(); persist(); }
   });
   window.visualViewport?.addEventListener('resize',fitEditToViewport);
   window.visualViewport?.addEventListener('scroll',fitEditToViewport);
   function updateKeyboardSwitch(toNumeric) {
     const button = $('edit-keyboard');
-    const label = toNumeric ? 'Tastierino numerico' : 'Tastiera completa';
+    const label = toNumeric ? t('Tastierino numerico') : t('Tastiera completa');
     button.setAttribute('aria-label',label);
     button.title = label;
     button.querySelector('use').setAttribute('href',toNumeric ? '#i-keypad' : '#i-keyboard');
@@ -1713,7 +1753,7 @@
     try {
       if (rawDirty) rememberGoogleDraft();
       else clearGoogleDraft(active.name,edited.name);
-    } catch { message($('edit-error'),'Il dispositivo non può conservare il valore mentre scrivi. Verificalo prima di chiudere.',true); }
+    } catch { message($('edit-error'),t('Il dispositivo non può conservare il valore mentre scrivi. Verificalo prima di chiudere.'),true); }
     if (quickEditing()) {
       if (event.target.hasAttribute('aria-invalid')) {
         event.target.removeAttribute('aria-invalid');
@@ -1763,13 +1803,13 @@
         }
         if ((intent === 'reload' || intent === '1') && source?.kind === 'google') { refreshGoogle(); return; }
       } else if (intent === 'resume') {
-        status('Google richiede un nuovo accesso. Puoi leggere l’ultima copia e ricollegarti dal menu.');
+        status(t('Google richiede un nuovo accesso. Puoi leggere l’ultima copia e ricollegarti dal menu.'));
         restoreGoogleDraft();
         return;
       }
       openDialog();
       if (googleReturn !== '#google' || !google?.valid()) {
-        message($('open-error'), 'Google ha interrotto l’accesso. Riprova dal browser.', true);
+        message($('open-error'), t('Google ha interrotto l’accesso. Riprova dal browser.'), true);
         showGoogleHelp();
       }
     } else if (source && (timerReturn || !resumeGoogle())) {

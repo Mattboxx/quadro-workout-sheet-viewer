@@ -10,9 +10,9 @@ Quadro needs no Google Cloud configuration to open local Excel files or import p
 4. For local OAuth testing, add `http://localhost:8769` as a JavaScript origin and `http://localhost:8769/` as a redirect URI. Open the viewer on that exact hostname and port.
 5. Create a restricted API key for Google Picker. Restrict its API to Google Picker API and its website referrers to your viewer, `https://docs.google.com/*` for the embedded Picker, and any local preview origins you use.
 6. Put the OAuth client ID, Picker API key, and project number in `config.js` as `clientId`, `pickerKey`, and `projectNumber`. Use the same Cloud project for all three. Keep client secrets out of the static site and the repository.
-7. Test on a workbook copy. In Quadro, choose **⋯ → Apri foglio → Collega Google Fogli**, select the copy, edit an allowed value, and confirm the result in Google Sheets.
+7. Test on a workbook copy. In Quadro, choose **⋯ → Open spreadsheet → Connect Google Sheets**, select the copy, edit an allowed value, and confirm the result in Google Sheets.
 
-Google returns to the project root. Quadro checks the response, removes the temporary authorization fragment, and opens `fogli/`. Google controls access-token lifetime, and the app attempts to renew the session when appropriate. If Google requires interaction, use **Ricollega Google**.
+Google returns to the project root. Quadro checks the response, removes the temporary authorization fragment, and opens `sheets/`. Google controls access-token lifetime, and the app attempts to renew the session when appropriate. If Google requires interaction, use **Reconnect Google**.
 
 [OAuth for client-side web apps](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow) · [Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker)
 
@@ -20,11 +20,11 @@ Google returns to the project root. Quadro checks the response, removes the temp
 
 Configure Pages to publish from `main`, folder `/`. Keep `.nojekyll`, the static assets, the manifest, and the service worker at their current relative paths. Keep personal workout data, workbook exports, and credentials out of the public branch. The example template linked in the README is the public blank workbook.
 
-If the project URL changes, register the new root as an authorized Google redirect before publishing. Open the viewer at `fogli/`, then verify the Home Screen installation and update the optional iPhone Shortcut return URL.
+If the project URL changes, register the new root as an authorized Google redirect before publishing. Open the viewer at `sheets/`, then verify the Home Screen installation and update the optional iPhone Shortcut return URL.
 
 ## Recover a pending sync
 
 - **Offline**. Reopen Quadro in the same browser and workbook when the connection returns.
-- **Google session expired**. Choose **Ricollega Google** to reauthorize. Pending edits stay with that workbook in the current browser.
+- **Google session expired**. Choose **Reconnect Google** to reauthorize. Pending edits stay with that workbook in the current browser.
 - **Conflict or blocked cell**. Open the review dialog, check the destination, update or remove the affected entry, and retry. A cell protected by the source workbook stays read-only.
 - Before switching devices or clearing browser data, wait for the save confirmation and verify critical entries in Google Sheets.

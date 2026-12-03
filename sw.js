@@ -1,9 +1,10 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
 const CACHE_PREFIX = 'quadro-shell:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '28';
-const FILES = ['./', './index.html', './apri-quadro.js', './config.js', './google.js', './google.js?v=22', './manifest.webmanifest',
-  './fogli/', './fogli/index.html', './fogli/app.css?v=28', './fogli/app.js?v=28', './fogli/workbook.js', './fogli/fflate.js',
-  './fogli/google-live.js?v=22', './fogli/icon.svg', './fogli/expressions.js', './fogli/charts.js', './fogli/timer.js?v=22'];
+const CACHE = CACHE_PREFIX + '29';
+const FILES = ['./', './index.html', './apri-quadro.js', './config.js', './i18n.js', './google.js', './google.js?v=29',
+  './manifest.webmanifest', './privacy.html', './fogli/', './fogli/index.html', './fogli/redirect.js',
+  './sheets/', './sheets/index.html', './sheets/app.css?v=29', './sheets/app.js', './sheets/workbook.js', './sheets/fflate.js',
+  './sheets/google-live.js', './sheets/icon.svg', './sheets/expressions.js', './sheets/charts.js', './sheets/timer.js'];
 const ALLOWED = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

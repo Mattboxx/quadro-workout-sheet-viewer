@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Apri i tuoi fogli Excel e Google Fogli in una vista semplice da usare sul telefono.">
+  <title>Quadro · Lettore fogli</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="app.css?v=29">
+  <script defer src="../i18n.js"></script>
+  <script defer src="fflate.js"></script>
+  <script defer src="expressions.js"></script>
+  <script defer src="workbook.js"></script>
+  <script defer src="charts.js"></script>
+  <script defer src="../config.js"></script>
+  <script defer src="../google.js?v=29"></script>
+  <script defer src="google-live.js"></script>
+  <script defer src="timer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></symbol>
+    <symbol id="i-keypad" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M8.5 6.5h.01M12 6.5h.01M15.5 6.5h.01M8.5 10.25h.01M12 10.25h.01M15.5 10.25h.01M8.5 14h.01M12 14h.01M15.5 14h.01M12 17.75h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 9v11"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6M12 5v14"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m6 13 6 6 6-6M12 5v14"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M4 6h9M4 12h9M4 18h9m5 1V5m-3 3 3-3 3 3m-6 8 3 3 3-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v9h5v-5h4v5h5v-9"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M10 3h4m-2 7v3l2 1m3-7 1-1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 17V7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h11a4 4 0 0 0 .4-8A6 6 0 0 0 7 9a4.5 4.5 0 1 0 0 9Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4M9 15l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m3 2 1-1a3.5 3.5 0 1 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 1)"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5m-4.2-3a7.5 7.5 0 0 1 12.5-3.5L20 9.5m-16 5 2.7 3A7.5 7.5 0 0 0 19.2 14"/></symbol>
+    <symbol id="i-disconnect" viewBox="0 0 24 24"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4m2-7h9m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 12h9m4 0h3M4 17h3m4 0h9"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="m9 19-4.6-4.6a2 2 0 0 1 0-2.8l7.2-7.2a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 19m-4 0h12M7.5 8.5l8 8"/></symbol>
+  </svg>
+  <h1 id="sheet-name" class="sr-only">Quadro</h1>
+  <main id="content" class="grid" tabindex="0" aria-labelledby="sheet-name">
+    <div class="empty-start"><div class="empty-actions">
+      <button id="empty-open" class="button primary" type="button" aria-haspopup="dialog" disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button>
+      <button id="empty-settings" class="button secondary" type="button" aria-label="Impostazioni" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+    </div></div>
+  </main>
+  <div id="status" role="status" class="status" hidden></div>
+  <div id="top-bars">
+    <div id="google-session" class="connection-banner" hidden>
+      <p id="google-session-label" role="status"></p>
+      <button id="google-reconnect" class="button secondary" type="button">Ricollega Google</button>
+    </div>
+    <div id="batch-bar" class="batch-bar" role="region" aria-label="Salvataggio delle modifiche" hidden>
+      <button id="batch-review" class="button subtle" type="button" aria-haspopup="dialog">Rivedi le modifiche</button>
+      <button id="batch-save" class="button primary" type="button">Salva modifiche</button>
+    </div>
+  </div>
+  <div class="rest-timer" id="rest-timer" role="region" aria-label="Timer" hidden>
+    <div><p id="timer-state" role="status">Timer</p><time id="timer-count">0:00</time></div>
+    <button id="timer-toggle" type="button" class="timer-control" aria-label="Metti in pausa il timer" title="Metti in pausa il timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <button id="timer-close" type="button" class="timer-control" aria-label="Chiudi timer" title="Chiudi timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="floating">
+    <button id="go-home" class="floating-button" type="button" aria-label="Vai alla scheda iniziale" title="Vai alla scheda iniziale" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-home"/></svg></button>
+    <button id="link-back" class="floating-button" type="button" aria-label="Torna al link precedente" title="Torna al link precedente" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="menu" class="floating-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-expanded="false" aria-label="Menu foglio" title="Menu foglio" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+  </div>
+  <dialog id="menu-dialog" class="panel" aria-labelledby="menu-title">
+    <div class="dialog-head">
+      <div class="menu-mark">
+        <span id="menu-sheet-icon" class="dialog-icon" aria-hidden="true"><svg class="ui-icon"><use href="#i-grid"/></svg></span>
+        <button id="order-tabs" class="dialog-icon order-button" type="button" aria-label="Riordina" title="Riordina" aria-controls="tabs" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-order"/></svg></button>
+      </div>
+      <div class="dialog-heading"><h2 id="menu-title">Fogli</h2><p id="file-name"></p><p id="file-info" class="muted"></p></div>
+      <button class="close" type="button" data-close aria-label="Chiudi" autofocus><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-picker">
+      <p id="order-hint" class="muted" hidden>Trascina dalla maniglia o usa le frecce.</p>
+      <div class="sheet-search" id="sheet-search" hidden>
+        <label class="sr-only" for="find-sheet">Cerca scheda</label>
+        <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="find-sheet" type="search" placeholder="Cerca scheda" autocomplete="off" aria-controls="tabs">
+      </div>
+      <nav class="sheet-list" id="tabs" aria-label="Fogli della cartella"></nav>
+      <p id="sheet-no-results" class="muted" role="status" hidden>Nessuna scheda corrisponde alla ricerca.</p>
+      <p id="order-status" class="sr-only" role="status"></p>
+    </div>
+    <div class="sheet-commands">
+      <div class="menu-tools">
+      <button id="open" class="button primary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button>
+      <button id="download" class="button secondary" type="button" disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg>Scarica copia</button>
+      <button id="google-refresh" class="button secondary" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span id="google-refresh-label">Aggiorna da Google</span></button>
+      <button id="google-disconnect" class="button secondary" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-disconnect"/></svg>Disconnetti Google</button>
+      <button id="rules" class="button secondary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg>Impostazioni</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="open-dialog" class="panel" aria-labelledby="open-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+      <h2 class="dialog-heading" id="open-title">Apri il tuo foglio</h2>
+      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="open-error" class="notice" role="status" hidden></p>
+    <div class="open-sources">
+      <button class="source-option" id="choose" type="button">
+        <span class="source-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
+        <span><strong>Scegli un file Excel</strong><small>File .xlsx o .xlsm sul dispositivo</small></span>
+      </button>
+      <button class="source-option" id="google-connect" type="button" hidden>
+        <span class="source-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+        <span><strong>Collega Google Fogli</strong><small>Apri e modifica il foglio online</small></span>
+      </button>
+    </div>
+    <input id="file" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <section id="google-sheets" aria-label="Fogli Google autorizzati" hidden>
+      <p class="muted" id="google-list-note" role="status"></p>
+      <div id="google-list" class="tabs"></div>
+      <button class="button secondary" id="google-picker" type="button" hidden>Scegli da Drive</button>
+    </section>
+    <form id="url-form">
+      <label for="url"><svg class="ui-icon" aria-hidden="true"><use href="#i-link"/></svg>Link di Google Fogli</label>
+      <div class="inline"><input id="url" type="url" inputmode="url" placeholder="Incolla il link" aria-describedby="url-hint" required><button class="button secondary" type="submit">Apri</button></div>
+      <p class="muted help" id="url-hint">Da un link pubblico puoi salvare le modifiche in una copia Excel.</p>
+    </form>
+    <details id="google-help" class="google-help" hidden>
+      <summary>Problemi con l’accesso Google?</summary>
+      <p class="muted">Se Google chiede di consentire i cookie, apri Quadro in una scheda normale di Safari o Chrome e riprova con l’account del foglio.</p>
+      <button class="button secondary" id="copy-address" type="button">Copia indirizzo di Quadro</button>
+      <input id="quadro-address" type="url" aria-label="Indirizzo di Quadro" readonly hidden>
+      <p class="muted" id="copy-address-status" role="status"></p>
+    </details>
+    <footer class="open-footer"><div id="source-original"></div><a class="muted privacy-link" href="../privacy.html" target="_blank" rel="noopener">Privacy</a></footer>
+  </dialog>
+  <dialog id="settings-dialog" class="panel" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+      <h2 class="dialog-heading" id="settings-title">Impostazioni</h2>
+      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="settings-form">
+      <div class="settings-group">
+        <label for="language">Lingua</label>
+        <select id="language">
+          <option value="system">Lingua del dispositivo</option>
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div id="workbook-home" class="settings-group" hidden>
+        <label for="home-sheet">Scheda iniziale</label>
+        <select id="home-sheet" aria-describedby="home-hint"></select>
+        <p class="muted help" id="home-hint">Si apre al primo accesso della giornata.</p>
+      </div>
+      <button class="view-switch" id="grid-coordinates" type="button" role="switch" aria-checked="false"
+        aria-labelledby="coordinates-label" aria-describedby="coordinates-hint">
+        <span class="switch-copy"><strong id="coordinates-label">Coordinate della griglia</strong><small id="coordinates-hint">Lettere delle colonne e numeri delle righe</small></span>
+        <span class="switch-track" aria-hidden="true"></span>
+      </button>
+      <div id="iphone-timer-settings" hidden>
+        <label for="timer-mode">Timer delle pause</label>
+        <select id="timer-mode">
+          <option value="quadro">Timer di Quadro</option>
+          <option value="iphone">Timer iPhone</option>
+        </select>
+        <div id="iphone-timer-setup" hidden>
+          <p class="muted help">Apri il link e tocca <strong>Aggiungi comando rapido</strong> in Comandi Rapidi.</p>
+          <div class="shortcut-actions">
+            <a class="button secondary" href="https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
+            <a class="button secondary" id="iphone-timer-test">Prova 5 secondi</a>
+          </div>
+          <p id="iphone-timer-status" class="notice" role="status" hidden></p>
+        </div>
+      </div>
+      <div id="workbook-input-settings" class="settings-group" hidden>
+      <label for="mode">Campi modificabili</label>
+      <select id="mode">
+        <option value="auto">Rileva i campi compilabili</option>
+        <option value="color">Celle di un colore specifico</option>
+        <option value="validation">Celle con convalida dati</option>
+        <option value="read">Sola lettura</option>
+      </select>
+      <div id="color-settings" hidden>
+        <label for="color">Colore nella scheda</label>
+        <select id="color"></select>
+        <label for="custom-color">Colore personalizzato</label>
+        <input id="custom-color" type="color" value="#fff2cc">
+      </div>
+      <p class="muted help">La modalità automatica usa le convalide e le celle sbloccate. Il colore può indicare uno stato. Formule e collegamenti restano protetti.</p>
+      </div>
+      <p id="settings-status" class="notice" role="status" hidden></p>
+      <button class="button primary full-action" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>Applica</button>
+    </form>
+  </dialog>
+  <dialog id="edit-dialog" class="panel" aria-labelledby="edit-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-edit"/></svg></span>
+      <div class="dialog-heading"><h2 id="edit-title">Modifica valore</h2><p id="edit-address" class="kicker" hidden></p></div>
+      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="edit-form">
+      <label for="edit-value" id="edit-label">Valore</label>
+      <p id="edit-context" class="field-context" hidden></p>
+      <p id="edit-hint" class="muted help" hidden></p>
+      <div class="edit-entry">
+        <div id="edit-field"></div>
+        <button id="edit-keyboard" class="button subtle" type="button" aria-controls="edit-value" aria-label="Tastiera completa" title="Tastiera completa" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-keyboard"/></svg></button>
+      </div>
+      <p id="edit-error" class="notice" role="status" hidden></p>
+      <button id="edit-reconnect" class="button secondary" type="button" hidden>Ricollega Google</button>
+      <div class="edit-actions">
+        <button class="button subtle" id="clear" type="button" aria-label="Svuota"><svg class="ui-icon" aria-hidden="true"><use href="#i-erase"/></svg><span>Svuota</span></button>
+        <button class="button primary" id="edit-submit" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg><span id="edit-submit-label">Salva</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="batch-dialog" class="panel" aria-labelledby="batch-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-edit"/></svg></span>
+      <h2 class="dialog-heading" id="batch-title">Modifiche da salvare</h2>
+      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="batch-status" class="notice" role="status" hidden></p>
+    <ul id="batch-list" class="batch-list"></ul>
+    <button id="batch-reconnect" class="button secondary" type="button" hidden>Ricollega Google</button>
+    <button id="batch-confirm" class="button primary" type="button">Salva modifiche</button>
+  </dialog>
+</body>
+</html>
