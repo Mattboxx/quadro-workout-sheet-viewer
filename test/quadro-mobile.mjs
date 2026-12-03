@@ -349,9 +349,12 @@ async function connectedGoogleTest() {
       await editButton(live,'C3').tap();
       const cancel = await live.getByRole('button',{name:'Annulla modifica',exact:true}).boundingBox();
       const confirm = await live.getByRole('button',{name:'Conferma',exact:true}).boundingBox();
+      const field = await live.locator('#edit-value').boundingBox();
       assert.ok(cancel && confirm && cancel.width >= 44 && cancel.height >= 44);
       assert.ok(confirm.x - (cancel.x + cancel.width) >= 100 && cancel.y + cancel.height <= confirm.y,
         'Annulla e Conferma devono stare su lati e righe opposti a ' + width + ' px.');
+      assert.ok(field && field.y - (cancel.y + cancel.height) >= 6,
+        'Annulla deve avere un margine verticale dal campo di inserimento a ' + width + ' px.');
       await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
       await live.locator('#edit-dialog').waitFor({state:'hidden'});
     }

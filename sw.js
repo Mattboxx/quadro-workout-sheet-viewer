@@ -1,9 +1,9 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
 const CACHE_PREFIX = 'quadro-shell:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '32';
+const CACHE = CACHE_PREFIX + '33';
 const FILES = ['./', './index.html', './apri-quadro.js', './config.js', './i18n.js', './google.js?v=30',
   './manifest.webmanifest', './privacy.html', './fogli/', './fogli/index.html', './fogli/redirect.js',
-  './sheets/', './sheets/index.html', './sheets/app.css?v=32', './sheets/app.js?v=31', './sheets/workbook.js', './sheets/fflate.js',
+  './sheets/', './sheets/index.html', './sheets/app.css?v=33', './sheets/app.js?v=31', './sheets/workbook.js', './sheets/fflate.js',
   './sheets/google-live.js', './sheets/icon.svg', './sheets/expressions.js', './sheets/charts.js', './sheets/timer.js'];
 const ALLOWED = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {

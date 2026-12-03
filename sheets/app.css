@@ -242,7 +242,7 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
   padding: .35rem .55rem .5rem; box-shadow: 0 2px 24px #102e1d36; animation: none;
 }
 #edit-dialog.quick-edit.keyboard-open { bottom: var(--keyboard-inset); }
-.quick-edit .dialog-head { grid-template-columns: 44px minmax(0,1fr); margin: 0 0 .1rem; }
+.quick-edit .dialog-head { grid-template-columns: 44px minmax(0,1fr); margin: 0 0 .45rem; }
 .quick-edit .dialog-head .close { grid-area: 1 / 1; }
 .quick-edit .dialog-head h2 { font-size: .92rem; overflow-wrap: anywhere; }
 .quick-edit .dialog-icon { display: none; }
