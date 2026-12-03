@@ -33,6 +33,7 @@
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m6 13 6 6 6-6M12 5v14"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v9h5v-5h4v5h5v-9"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M10 3h4m-2 7v3l2 1m3-7 1-1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7Z"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 17V7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
@@ -57,6 +58,7 @@
   <div class="rest-timer" id="rest-timer" role="region" aria-label="Timer" hidden>
     <div><p id="timer-state" role="status">Timer</p><time id="timer-count">0:00</time></div>
     <button id="timer-toggle" type="button" class="timer-control" aria-label="Metti in pausa il timer" title="Metti in pausa il timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <a id="timer-iphone" class="timer-control" aria-label="Avvia il tempo rimanente in Orologio" title="Avvia in Orologio" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"/></svg></a>
     <button id="timer-close" type="button" class="timer-control" aria-label="Chiudi timer" title="Chiudi timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="floating">
@@ -149,10 +151,11 @@
       <div id="iphone-timer-settings" hidden>
         <label for="timer-mode">Timer delle pause</label>
         <select id="timer-mode" aria-describedby="iphone-timer-hint">
-          <option value="quadro">Timer di Quadro · resta sulla scheda</option>
-          <option value="iphone">Timer iPhone · avviso anche a schermo bloccato</option>
+          <option value="quadro">Timer di Quadro</option>
+          <option value="iphone">Timer di Quadro + pulsante Orologio</option>
+          <option value="iphone-direct">Orologio al tocco</option>
         </select>
-        <p id="iphone-timer-hint" class="muted help">Il timer di Quadro avvisa mentre la scheda è aperta. Quello di iPhone passa da Comandi Rapidi e poi torna al browser se iOS lo consente.</p>
+        <p id="iphone-timer-hint" class="muted help">Il timer di Quadro resta sulla scheda. Orologio avvisa anche a schermo bloccato e passa da Comandi Rapidi. Puoi avviarlo dalla durata o dall’icona nel timer di Quadro.</p>
         <details id="iphone-timer-setup" hidden>
           <summary>Configura il timer iPhone</summary>
           <p class="muted help">Aggiungi il comando <strong>Timer Quadro</strong> una volta. Se l’hai già aggiunto, passa alla prova.</p>
@@ -160,7 +163,10 @@
             <a class="button secondary" href="https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973" target="_blank" rel="noopener">Aggiungi Timer Quadro</a>
             <a class="button secondary" id="iphone-timer-test">Prova 5 secondi</a>
           </div>
-          <p class="muted help">Quando la prova funziona, torna qui e tocca <strong>Applica</strong>.</p>
+          <p id="iphone-timer-status" class="notice" role="status" hidden></p>
+          <p id="iphone-return-browser" class="muted help">Se usi Safari e iOS resta in Comandi Rapidi, aggiungi <strong>Apri URL</strong> dopo <strong>Avvia timer</strong> nel comando Timer Quadro. Incolla questo indirizzo per ritrovare la scheda.</p>
+          <p id="iphone-return-web-app" class="muted help" hidden><strong>Prova 5 secondi</strong> tenta il ritorno alla web app. Se resti in Comandi Rapidi, aggiungi <strong>Apri URL</strong> dopo <strong>Avvia timer</strong> nel comando Timer Quadro e incolla l’indirizzo qui sotto. Il rientro dipende dalla versione di iOS.</p>
+          <code id="iphone-return-address" class="return-address"></code>
         </details>
       </div>
       <label for="mode">Campi modificabili</label>

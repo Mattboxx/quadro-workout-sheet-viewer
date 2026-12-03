@@ -14,7 +14,6 @@
   const draftKey = 'quadro:google:draft';
   const renewLead = 2 * 60 * 1000;
   const timerReturnKey = 'quadro:timer:return';
-  const timerReturnHash = '#timer-return-';
   let book, source, bookBytes, bookId, active, focused, edited, editExpected;
   let googleConnected = false;
   let returnEditorFocus = false;
@@ -449,38 +448,38 @@
     const seconds = timer.durationIn(cell.formatted ?? valueOf(cell));
     if (!seconds) return null;
     const duration = timer.format(seconds);
-    const url = timer.mode() === 'iphone' ? timer.shortcutURL(seconds) : null;
-    if (url) return node('a', { class:'quick-timer', href:url, 'aria-label':'Avvia timer iPhone da ' + duration,
-      click:event => { event.currentTarget.href = timer.shortcutURL(seconds, prepareTimerReturn()); } },icon('timer'),duration);
+    if (timer.mode() === 'iphone-direct') {
+      return node('a', { class:'quick-timer', href:timer.clockURL(seconds), 'aria-label':'Avvia timer iPhone da ' + duration,
+        click:() => rememberTimerReturn() },icon('clock'),duration);
+    }
     return node('button', { class:'quick-timer', type:'button', 'aria-label':'Avvia timer da ' + duration,
       click:() => timer.start(seconds) }, icon('timer'), duration);
   }
-  function prepareTimerReturn(test = false) {
-    if (!crypto.randomUUID) return null;
-    const address = new URL(location.pathname + location.search,location.origin);
-    address.hash = timerReturnHash + crypto.randomUUID();
-    const callback = timer.callbackURL(address);
-    if (!callback) return null;
+  function rememberTimerReturn(testMode = '') {
+    const address = timer.returnPage();
+    const standalone = timer.isStandalone();
+    if (!active || (!standalone && !timer.callbackURL(address))) return;
     try {
       localStorage.setItem(timerReturnKey,JSON.stringify({
         hash:address.hash, key:homeKey(source), name:active.name, anchor:gridAnchor(),
-        focused, history:linkHistory, test, at:Date.now()
+        focused, history:linkHistory, testMode, standalone, at:Date.now()
       }));
-      return callback;
-    } catch { return null; }
+    } catch {}
   }
-  function takeTimerReturn() {
-    if (!location.hash.startsWith(timerReturnHash)) return null;
+  function takeTimerReturn(allowWebAppResume = false) {
     const hash = location.hash.split(/[?&]/,1)[0];
+    const explicit = hash === timer?.returnPage().hash || hash.startsWith('#timer-return-');
+    const standalone = allowWebAppResume && !hash && timer?.isStandalone();
+    if (!explicit && !standalone) return null;
     const address = new URL(location.href);
     const outcome = address.searchParams.get('timer-esito');
     address.searchParams.delete('result');
     address.searchParams.delete('timer-esito');
     address.searchParams.delete('errorMessage');
-    history.replaceState(null,'',address.pathname + address.search);
+    if (explicit) history.replaceState(null,'',address.pathname + address.search);
     try {
       const request = JSON.parse(localStorage.getItem(timerReturnKey));
-      if (request?.hash !== hash) return null;
+      if (!request || (explicit ? request.hash !== hash : !request.standalone)) return null;
       localStorage.removeItem(timerReturnKey);
       if (Date.now() - request.at <= 5 * 60 * 1000) return { ...request,outcome };
     } catch {}
@@ -488,10 +487,12 @@
   }
   function finishTimerReturn(request) {
     if (!request || !source || request.key !== homeKey(source)) return;
-    if (request.test && !$('settings-dialog').open) showSettings(true);
+    const testMode = request.testMode || (request.test ? 'iphone' : '');
+    if (testMode && !$('settings-dialog').open) showSettings(testMode);
     const text = request.outcome === 'annullato' ? 'Timer iPhone annullato.' : request.outcome === 'errore' ?
-      'Il timer iPhone non è partito. Puoi usare il timer di Quadro dalle impostazioni.' : '';
-    if (text) status(text,true);
+      'Orologio non ha avviato il timer. Puoi continuare con il timer di Quadro.' : '';
+    if (text && testMode) message($('iphone-timer-status'),text,true);
+    else if (text) status(text,true);
   }
   function styleCell(el, cell) {
     if (!cell) return;
@@ -1273,7 +1274,7 @@
   window.addEventListener('pageshow',checkDailyHome);
   window.addEventListener('hashchange',() => { if (active) finishTimerReturn(takeTimerReturn()); });
   $('rules').addEventListener('click', () => dismiss($('menu-dialog'),() => showSettings()));
-  function showSettings(timerTest = false) {
+  function showSettings(testMode = '') {
     const visible = book.sheets.filter(sheet => !sheet.hidden);
     $('grid-coordinates').setAttribute('aria-checked',String(showCoordinates));
     $('home-sheet').replaceChildren(node('option',{value:''},'Nessuna'),
@@ -1281,10 +1282,15 @@
     $('home-sheet').value = visible.some(sheet => sheet.name === homeName(source)) ? homeName(source) : '';
     $('iphone-timer-settings').hidden = !timer?.isIPhone;
     if (timer?.isIPhone) {
-      $('timer-mode').value = timerTest ? 'iphone' : timer.mode();
-      $('iphone-timer-test').href = timer.shortcutURL(5);
-      $('iphone-timer-setup').hidden = $('timer-mode').value !== 'iphone';
-      $('iphone-timer-setup').open = timerTest;
+      $('timer-mode').value = testMode || timer.mode();
+      $('iphone-timer-test').href = timer.clockURL(5);
+      const standalone = timer.isStandalone();
+      $('iphone-return-browser').hidden = standalone;
+      $('iphone-return-web-app').hidden = !standalone;
+      $('iphone-return-address').textContent = standalone ? timer.webAppReturnURL() : timer.returnPage().href;
+      message($('iphone-timer-status'),'');
+      $('iphone-timer-setup').hidden = $('timer-mode').value === 'quadro';
+      $('iphone-timer-setup').open = !!testMode;
     }
     $('mode').value = rule.mode;
     const available = [...active.fills].sort((a,b)=>b[1]-a[1]).slice(0,100);
@@ -1295,12 +1301,11 @@
     $('color-settings').hidden = rule.mode !== 'color';
     toggleDialog('settings-dialog');
   }
-  $('iphone-timer-test').addEventListener('click',event => {
-    event.currentTarget.href = timer.shortcutURL(5,prepareTimerReturn(true));
-  });
+  $('iphone-timer-test').addEventListener('click',() => rememberTimerReturn($('timer-mode').value));
+  $('timer-iphone').addEventListener('click',() => rememberTimerReturn());
   $('mode').addEventListener('change', () => { $('color-settings').hidden = $('mode').value !== 'color'; });
   $('timer-mode').addEventListener('change', () => {
-    const enabled = $('timer-mode').value === 'iphone';
+    const enabled = $('timer-mode').value !== 'quadro';
     $('iphone-timer-setup').hidden = !enabled;
     $('iphone-timer-setup').open = enabled;
   });
@@ -1333,11 +1338,13 @@
     if (!mode) return;
     const full = input.inputMode !== 'text';
     const { selectionStart, selectionEnd, selectionDirection } = input;
-    input.blur();
-    input.inputMode = full ? 'text' : mode;
+    const next = input.cloneNode();
+    next.value = input.value;
+    next.inputMode = full ? 'text' : mode;
+    input.replaceWith(next);
     event.currentTarget.textContent = full ? 'Tastierino numerico' : 'Tastiera completa';
-    input.focus({ preventScroll:true });
-    input.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
+    next.focus({ preventScroll:true });
+    next.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
   });
   $('edit-form').addEventListener('input', event => {
     if (!edited || source.kind !== 'google' || event.target.id !== 'edit-value') return;
@@ -1359,7 +1366,7 @@
   async function start() {
     const googleReturn = ['#google','#google-interrotto'].includes(location.hash) ? location.hash : '';
     if (googleReturn) history.replaceState(null, '', location.pathname + location.search);
-    const timerReturn = takeTimerReturn();
+    const timerReturn = takeTimerReturn(true);
     try {
       const saved = await lastSession();
       if (source) return;

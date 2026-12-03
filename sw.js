@@ -1,5 +1,5 @@
 // Cache the app shell only. OAuth and Sheets requests always go over the network.
-const CACHE = 'scheda-app-19';
+const CACHE = 'scheda-app-20';
 const FILES = ['./', './index.html', './apri-quadro.js', './config.js', './google.js', './manifest.webmanifest',
   './fogli/', './fogli/index.html', './fogli/app.css', './fogli/app.js', './fogli/workbook.js', './fogli/fflate.js',
   './fogli/google-live.js', './fogli/icon.svg', './fogli/expressions.js', './fogli/charts.js', './fogli/timer.js'];

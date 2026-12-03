@@ -63,21 +63,26 @@ async function checkNumericKeyboard(tab, cell, mode, value) {
   assert.equal(await field.getAttribute('inputmode'),mode);
   assert.equal(await field.evaluate(input => input === document.activeElement),true);
   await field.fill(value);
-  await field.evaluate(input => input.setSelectionRange(1,2));
+  const numeric = await field.elementHandle();
+  await numeric.evaluate(input => input.setSelectionRange(1,2));
   await tab.getByRole('button',{name:'Tastiera completa',exact:true}).tap();
+  assert.equal(await numeric.evaluate(input => input.isConnected),false);
   assert.equal(await field.getAttribute('inputmode'),'text');
   assert.equal(await field.inputValue(),value);
   assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
+  const full = await field.elementHandle();
   await tab.getByRole('button',{name:'Tastierino numerico',exact:true}).tap();
+  assert.equal(await full.evaluate(input => input.isConnected),false);
   assert.equal(await field.getAttribute('inputmode'),mode);
   assert.equal(await field.inputValue(),value);
+  assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
 }
 async function iPhoneTimerTest() {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
   try {
     await ctx.addInitScript({path:fixtureScript});
     await ctx.addInitScript(() => document.addEventListener('click', event => {
-      const anchor = event.target.closest('a.quick-timer,#iphone-timer-test');
+      const anchor = event.target.closest('a.quick-timer,#timer-iphone,#iphone-timer-test');
       if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
     }));
     const phone = await ctx.newPage();
@@ -109,7 +114,9 @@ async function iPhoneTimerTest() {
     await phone.getByLabel('Timer delle pause').selectOption('iphone');
     await checkDialog(phone,'Impostazioni','timer-iphone');
     const testLink = phone.getByRole('link',{name:'Prova 5 secondi',exact:true});
-    assert.equal(await testLink.getAttribute('href'),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=5');
+    const setupURL = new URL(await testLink.getAttribute('href'));
+    assert.equal(setupURL.searchParams.get('text'),'5');
+    assert.equal(new URL(setupURL.searchParams.get('x-success')).hash,'#ritorno-timer');
     assert.equal(await phone.getByRole('link',{name:'Aggiungi Timer Quadro',exact:true}).getAttribute('href'),
       'https://www.icloud.com/shortcuts/720fd44c014b4ae1bb866df0ff85a973');
     await testLink.tap();
@@ -127,19 +134,28 @@ async function iPhoneTimerTest() {
     });
     assert.equal(chromeReturn,'googlechromes://example.com/fogli/');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
-    const link = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
+    const link = phone.getByRole('link',{name:'Avvia il tempo rimanente in Orologio',exact:true});
+    const countdown = phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true});
     await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).click();
     await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
     await phone.locator('.target[data-cell=A1]').waitFor();
+    await phone.clock.setFixedTime(new Date());
+    await phone.evaluate(() => { delete window.timerLaunch; });
+    await countdown.tap();
+    assert.equal(await phone.locator('#rest-timer').isVisible(),true);
+    assert.equal(await phone.evaluate(() => window.timerLaunch),undefined);
+    assert.equal(await phone.locator('#timer-count').textContent(),'0:04');
+    const beforeTap = await link.getAttribute('href');
     await link.tap();
-    const request = new URL(await phone.evaluate(() => window.timerLaunch));
+    assert.equal(await phone.evaluate(() => window.timerLaunch),beforeTap);
+    const request = new URL(beforeTap);
     assert.equal(request.host,'x-callback-url');
     assert.equal(request.pathname,'/run-shortcut');
     assert.equal(request.searchParams.get('name'),'Timer Quadro');
     assert.equal(request.searchParams.get('text'),'4');
     const callback = new URL(request.searchParams.get('x-success'));
     assert.equal(callback.origin,new URL(origin).origin);
-    assert.match(callback.hash,/^#timer-return-[0-9a-f-]+$/);
+    assert.equal(callback.hash,'#ritorno-timer');
     assert.equal(new URL(request.searchParams.get('x-cancel')).searchParams.get('timer-esito'),'annullato');
     assert.equal(new URL(request.searchParams.get('x-error')).searchParams.get('timer-esito'),'errore');
     callback.searchParams.set('result','4');
@@ -151,18 +167,43 @@ async function iPhoneTimerTest() {
     assert.equal(new URL(returned.url()).hash,'');
     assert.equal(new URL(returned.url()).searchParams.has('result'),false);
     await returned.close();
-    assert.equal(await phone.locator('#rest-timer').isVisible(),false);
-    assert.equal(await phone.evaluate(() => new URL(window.QuadroTimer.shortcutURL(210)).searchParams.get('text')),'210');
+    assert.equal(await phone.locator('#rest-timer').isVisible(),true);
+    assert.equal(await phone.evaluate(() => new URL(window.QuadroTimer.clockURL(210)).searchParams.get('text')),'210');
     await phone.getByRole('button',{name:'Torna al link precedente',exact:true}).click();
     await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).click();
     await ctx.addInitScript(() => Object.defineProperty(navigator,'standalone',{value:true}));
     await phone.reload();
+    await phone.getByRole('button',{name:'Apri il riepilogo',exact:true}).tap();
+    await phone.locator('[data-cell=A3]').getByRole('button',{name:'Allenamento A',exact:true}).tap();
+    await phone.locator('.target[data-cell=A1]').waitFor();
+    await countdown.tap();
     await link.tap();
-    assert.equal(await phone.evaluate(() => window.timerLaunch),'shortcuts://run-shortcut?name=Timer%20Quadro&input=text&text=4');
+    const standaloneURL = new URL(await phone.evaluate(() => window.timerLaunch));
+    const publicPage = new URL(origin), webAppURL = 'webapp://' + publicPage.host + publicPage.pathname;
+    assert.equal(standaloneURL.searchParams.get('text'),'4');
+    assert.equal(standaloneURL.searchParams.get('x-success'),webAppURL);
+    const installed = await ctx.newPage();
+    await installed.goto(origin);
+    await installed.locator('.target[data-cell=A1]').waitFor();
+    assert.equal(await installed.getByRole('button',{name:'Torna al link precedente',exact:true}).isVisible(),true);
+    await installed.close();
+    await menuAction(phone,'Impostazioni');
+    await phone.locator('#iphone-timer-setup summary').click();
+    assert.equal(await phone.locator('#iphone-return-address').textContent(),webAppURL);
+    assert.equal(await phone.locator('#iphone-return-web-app').isVisible(),true);
+    assert.equal(await phone.locator('#iphone-return-browser').isVisible(),false);
+    await phone.getByLabel('Timer delle pause').selectOption('iphone-direct');
+    await phone.getByRole('button',{name:'Applica',exact:true}).click();
+    const direct = phone.getByRole('link',{name:'Avvia timer iPhone da 0:04',exact:true});
+    await direct.tap();
+    const directURL = new URL(await phone.evaluate(() => window.timerLaunch));
+    assert.equal(directURL.searchParams.get('text'),'4');
+    assert.equal(directURL.searchParams.get('x-success'),webAppURL);
     await menuAction(phone,'Impostazioni');
     await phone.getByLabel('Timer delle pause').selectOption('quadro');
     await phone.getByRole('button',{name:'Applica',exact:true}).click();
-    await phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).waitFor();
+    await countdown.waitFor();
+    assert.equal(await link.isVisible(),false);
     return true;
   } finally { await ctx.close(); }
 }

@@ -2,6 +2,7 @@
   'use strict';
   const key = 'quadro:timer';
   const modeKey = 'quadro:timer:mode';
+  const returnHash = '#ritorno-timer';
   const isIPhone = /\biPhone\b/i.test(navigator.userAgent);
   const maxSeconds = 6 * 60 * 60;
   const panel = document.getElementById('rest-timer');
@@ -9,12 +10,16 @@
   const count = document.getElementById('timer-count');
   const toggle = document.getElementById('timer-toggle');
   const toggleIcon = toggle.querySelector('use');
+  const clock = document.getElementById('timer-iphone');
   let state, timeout, audio;
   let mode = 'quadro';
-  try { if (isIPhone && localStorage.getItem(modeKey) === 'iphone') mode = 'iphone'; } catch {}
+  const normalizeMode = value => isIPhone && ['iphone','iphone-direct'].includes(value) ? value : 'quadro';
+  try { mode = normalizeMode(localStorage.getItem(modeKey)); } catch {}
 
+  const isStandalone = () => isIPhone && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
   function callbackURL(address) {
-    if (!isIPhone || navigator.standalone || matchMedia('(display-mode: standalone)').matches || window.top !== window) return null;
+    if (!isIPhone || window.top !== window) return null;
+    if (isStandalone()) return webAppReturnURL();
     if (/\bCriOS\//i.test(navigator.userAgent)) {
       return address.href.replace(/^http(s?):/, 'googlechrome$1:');
     }
@@ -24,16 +29,28 @@
     if (!isIPhone || !Number.isInteger(seconds) || seconds < 1 || seconds > maxSeconds) return null;
     const command = 'run-shortcut?name=Timer%20Quadro&input=text&text=' + seconds;
     if (!returnURL) return 'shortcuts://' + command;
+    const success = 'shortcuts://x-callback-url/' + command + '&x-success=' + encodeURIComponent(returnURL);
+    if (returnURL.startsWith('webapp://')) return success;
     const callback = outcome => {
       const url = new URL(returnURL);
       url.searchParams.set('timer-esito',outcome);
       return encodeURIComponent(url.href);
     };
-    return 'shortcuts://x-callback-url/' + command + '&x-success=' + encodeURIComponent(returnURL) +
-      '&x-cancel=' + callback('annullato') + '&x-error=' + callback('errore');
+    return success + '&x-cancel=' + callback('annullato') + '&x-error=' + callback('errore');
+  }
+  function returnPage() {
+    return new URL(returnHash,new URL('./',location.href));
+  }
+  function webAppReturnURL() {
+    const page = returnPage();
+    return 'webapp://' + page.host + page.pathname;
+  }
+  function clockURL(seconds) {
+    return shortcutURL(seconds,callbackURL(returnPage()));
   }
   function setMode(value) {
-    mode = isIPhone && value === 'iphone' ? 'iphone' : 'quadro';
+    mode = normalizeMode(value);
+    update();
     try { localStorage.setItem(modeKey,mode); return true; } catch { return false; }
   }
 
@@ -89,6 +106,10 @@
     count.dateTime = 'PT' + seconds + 'S';
     panel.classList.toggle('finished', !remaining);
     toggle.hidden = !remaining;
+    if (clock) {
+      clock.hidden = mode !== 'iphone' || !state.endsAt || !remaining;
+      if (!clock.hidden) clock.href = clockURL(seconds);
+    }
     const action = state.endsAt ? 'Metti in pausa il timer' : 'Riprendi timer';
     toggle.setAttribute('aria-label',action); toggle.title = action;
     toggleIcon.setAttribute('href',state.endsAt ? '#i-pause' : '#i-play');
@@ -115,5 +136,6 @@
     if (saved && Number.isFinite(saved.endsAt) && Number.isFinite(saved.remaining)) state = saved;
   } catch {}
   update();
-  window.QuadroTimer = { durationIn, format, start, isIPhone, mode:() => mode, setMode, shortcutURL, callbackURL };
+  window.QuadroTimer = { durationIn, format, start, isIPhone, isStandalone, mode:() => mode, setMode, clockURL, callbackURL,
+    returnPage, webAppReturnURL };
 })();
