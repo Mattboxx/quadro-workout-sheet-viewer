@@ -496,6 +496,8 @@ try {
   });
   assert.deepEqual(entryMotion,{dots:3,duration:360,transform:'translateY(50px)'});
   await checkDialog(page,'Fogli','menu-mobile');
+  assert.equal(await page.locator('#menu-dialog .dialog-head #order-tabs').isVisible(),true);
+  assert.equal(await page.locator('#order-hint').isVisible(),false);
   await page.getByRole('navigation').locator('[aria-current=page] svg.selection-icon').waitFor();
   assert.equal(await page.locator('#find-sheet').isVisible(),false);
   assert.equal(await coordinates(page).isVisible(),false);
@@ -660,6 +662,11 @@ try {
     await page.setViewportSize({ width:320,height:680 });
     await showMenu(page);
     await checkDialog(page,'Fogli','menu-scheda-320');
+    const compact = await page.locator('#menu-dialog').evaluate(dialog => {
+      const head = dialog.querySelector('.dialog-head'), list = dialog.querySelector('#tabs');
+      return head.contains(dialog.querySelector('#order-tabs')) && list.clientHeight > innerHeight * .4;
+    });
+    assert.equal(compact,true,'Il riordino lascia almeno il 40% dello schermo all’elenco delle schede');
     const search = page.getByRole('searchbox',{ name:'Cerca scheda',exact:true });
     await search.fill('senza risultati');
     await page.getByText('Nessuna scheda corrisponde alla ricerca.',{ exact:true }).waitFor();

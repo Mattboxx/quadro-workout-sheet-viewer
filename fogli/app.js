@@ -125,7 +125,11 @@
     const visible = orderedSheets(), list = $('tabs'), order = $('order-tabs');
     const home = homeName(source);
     order.hidden = visible.length < 2;
-    order.textContent = orderingTabs ? 'Fatto' : 'Riordina';
+    $('menu-sheet-icon').hidden = !order.hidden;
+    order.title = orderingTabs ? 'Fatto' : 'Riordina';
+    order.setAttribute('aria-label',order.title);
+    order.querySelector('use').setAttribute('href',orderingTabs ? '#i-check' : '#i-order');
+    order.classList.toggle('is-ordering',orderingTabs);
     $('order-hint').hidden = !orderingTabs;
     $('sheet-search').hidden = orderingTabs || visible.length < 8;
     $('find-sheet').value = '';

@@ -31,6 +31,7 @@
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6M12 5v14"/></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m6 13 6 6 6-6M12 5v14"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M4 6h9M4 12h9M4 18h9m5 1V5m-3 3 3-3 3 3m-6 8 3 3 3-3"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v9h5v-5h4v5h5v-9"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M10 3h4m-2 7v3l2 1m3-7 1-1"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
@@ -68,15 +69,13 @@
   </div>
   <dialog id="menu-dialog" class="panel" aria-labelledby="menu-title">
     <div class="dialog-head">
-      <span class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
+      <span id="menu-sheet-icon" class="dialog-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
+      <button id="order-tabs" class="dialog-icon order-button" type="button" aria-label="Riordina" title="Riordina" aria-controls="tabs" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-order"/></svg></button>
       <div class="dialog-heading"><h2 id="menu-title">Fogli</h2><p id="file-name"></p><p id="file-info" class="muted"></p></div>
-      <button class="close" type="button" data-close aria-label="Chiudi"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button class="close" type="button" data-close aria-label="Chiudi" autofocus><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div class="sheet-picker">
-      <div class="sheet-picker-tools">
-        <p id="order-hint" class="muted" hidden>Trascina dalla maniglia o usa le frecce.</p>
-        <button id="order-tabs" class="button subtle" type="button" aria-controls="tabs">Riordina</button>
-      </div>
+      <p id="order-hint" class="muted" hidden>Trascina dalla maniglia o usa le frecce.</p>
       <div class="sheet-search" id="sheet-search" hidden>
         <label class="sr-only" for="find-sheet">Cerca scheda</label>
         <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>

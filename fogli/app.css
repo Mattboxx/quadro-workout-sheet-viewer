@@ -128,14 +128,13 @@ body:has(.rest-timer:not([hidden])) .status { bottom: calc(max(.65rem, env(safe-
 .sheet-search { position: relative; margin-bottom: .45rem; }
 .sheet-search .ui-icon { position: absolute; inset: 50% auto auto .7rem; transform: translateY(-50%); color: var(--accent); }
 .sheet-search input { width: 100%; min-height: 45px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .5rem .65rem .5rem 2.25rem; font-size: 1rem; }
-.sheet-list { display: grid; position: relative; gap: .15rem; overflow: auto; overscroll-behavior: contain; max-height: 38dvh; padding: 1px; border-radius: 12px; }
+.sheet-list { display: grid; position: relative; gap: .15rem; overflow: auto; overscroll-behavior: contain; max-height: calc(38dvh + 44px); padding: 1px; border-radius: 12px; }
 .sheet-list button { display: grid; grid-template-columns: auto minmax(0, 1fr) 1rem; align-items: center; gap: .65rem; width: 100%; min-height: 44px; padding: .45rem .65rem; text-align: left; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
 .sheet-list button .ui-icon { color: var(--accent); }
 .sheet-list button[aria-current], .button[aria-pressed=true] { color: var(--accent-hover); background: var(--tint); border-color: #a4c6b0; }
-.sheet-picker-tools { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; margin-bottom: .35rem; }
-.sheet-picker-tools:has(#order-tabs[hidden]) { display: none; }
-#order-tabs { flex: 0 0 auto; min-height: 44px; margin-left: auto; }
-#order-hint { font-size: .82rem; }
+.order-button { padding: 0; border: 1px solid #cfe0d4; }
+.order-button.is-ordering { background: var(--accent); color: #fff; }
+#order-hint { margin: 0 .35rem .4rem; font-size: .82rem; }
 .tab-order-row { display: grid; grid-template-columns: 44px minmax(0,1fr) repeat(2,44px); align-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; }
 .tab-order-row.dragging { background: var(--tint); border-color: #a4c6b0; }
 .order-grip { display: grid; place-items: center; height: 44px; touch-action: none; user-select: none; cursor: grab; color: var(--accent); }
