@@ -202,7 +202,8 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 #color-settings, .pick-list { display: grid; gap: .4rem; }
 .edit-entry { display: flex; align-items: flex-start; gap: .45rem; }
 #edit-field { flex: 1; min-width: 0; }
-#edit-keyboard { min-height: 48px; max-width: 50%; padding-inline: .62rem; font-size: .82rem; }
+#edit-keyboard { flex: 0 0 44px; min-height: 48px; padding: 0; }
+#edit-keyboard .ui-icon { width: 23px; height: 23px; }
 .edit-actions { display: flex; gap: .5rem; margin-top: .25rem; }
 .edit-actions:not(:has(> :not([hidden]))) { display: none; }
 .edit-actions .primary { flex: 1; }

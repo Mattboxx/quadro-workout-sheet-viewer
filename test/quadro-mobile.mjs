@@ -65,13 +65,21 @@ async function checkNumericKeyboard(tab, cell, mode, value) {
   await field.fill(value);
   const numeric = await field.elementHandle();
   await numeric.evaluate(input => input.setSelectionRange(1,2));
-  await tab.getByRole('button',{name:'Tastiera completa',exact:true}).tap();
+  const keyboard = tab.getByRole('button',{name:'Tastiera completa',exact:true});
+  assert.equal(await keyboard.locator('use').getAttribute('href'),'#i-keyboard');
+  assert.equal((await keyboard.textContent()).trim(),'');
+  const size = await keyboard.boundingBox();
+  assert.ok(size.width >= 44 && size.width <= 48 && size.height >= 44);
+  await keyboard.tap();
   assert.equal(await numeric.evaluate(input => input.isConnected),false);
   assert.equal(await field.getAttribute('inputmode'),'text');
   assert.equal(await field.inputValue(),value);
   assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
   const full = await field.elementHandle();
-  await tab.getByRole('button',{name:'Tastierino numerico',exact:true}).tap();
+  const keypad = tab.getByRole('button',{name:'Tastierino numerico',exact:true});
+  assert.equal(await keypad.locator('use').getAttribute('href'),'#i-keypad');
+  await keypad.tap();
+  assert.equal(await keyboard.locator('use').getAttribute('href'),'#i-keyboard');
   assert.equal(await full.evaluate(input => input.isConnected),false);
   assert.equal(await field.getAttribute('inputmode'),mode);
   assert.equal(await field.inputValue(),value);
@@ -340,6 +348,7 @@ async function connectedGoogleTest() {
     await stage('C4','55');
     assert.deepEqual(await live.locator('.cell.is-editing').evaluateAll(cells => cells.map(cell => cell.dataset.cell)),['C4']);
     assert.equal(await live.locator('#edit-address').innerText(),'C4');
+    assert.equal(await live.getByRole('button',{name:'Tastiera completa',exact:true}).locator('use').getAttribute('href'),'#i-keyboard');
     if (dialogShots) await live.screenshot({path:join(dialogShots,'compilazione-rapida.png')});
     await stage('B9','012');
     await live.evaluate(() => {

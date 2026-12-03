@@ -1133,7 +1133,7 @@
     editorText = input.value;
     const keyboard = $('edit-keyboard');
     keyboard.hidden = !numberMode || !matchMedia('(any-pointer: coarse)').matches;
-    keyboard.textContent = 'Tastiera completa';
+    updateKeyboardSwitch(false);
     if (quick) {
       if (!dialog.open) dialog.show();
       input.focus({preventScroll:true});
@@ -1684,7 +1684,14 @@
   });
   window.visualViewport?.addEventListener('resize',fitEditToViewport);
   window.visualViewport?.addEventListener('scroll',fitEditToViewport);
-  $('edit-keyboard').addEventListener('click', event => {
+  function updateKeyboardSwitch(toNumeric) {
+    const button = $('edit-keyboard');
+    const label = toNumeric ? 'Tastierino numerico' : 'Tastiera completa';
+    button.setAttribute('aria-label',label);
+    button.title = label;
+    button.querySelector('use').setAttribute('href',toNumeric ? '#i-keypad' : '#i-keyboard');
+  }
+  $('edit-keyboard').addEventListener('click', () => {
     const input = $('edit-value'), mode = input.dataset.numberMode;
     if (!mode) return;
     const full = input.inputMode !== 'text';
@@ -1693,7 +1700,7 @@
     next.value = input.value;
     next.inputMode = full ? 'text' : mode;
     input.replaceWith(next);
-    event.currentTarget.textContent = full ? 'Tastierino numerico' : 'Tastiera completa';
+    updateKeyboardSwitch(full);
     next.focus({ preventScroll:true });
     next.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
   });
