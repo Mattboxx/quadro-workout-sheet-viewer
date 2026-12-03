@@ -58,6 +58,7 @@
   const entryKey = (sheet,name) => JSON.stringify([sheet,name]);
   const pendingEntry = (sheet,name) => pending.get(entryKey(sheet,name));
   const quickEditing = () => $('edit-dialog').open && $('edit-dialog').classList.contains('quick-edit');
+  const typedEditorValue = () => $('edit-value')?.value?.trim();
   const valueOf = cell => pendingEntry(active.name,cell.name)?.value ?? currentValue(active.name,cell.name) ?? cell.value;
   const mutable = cell => {
     if (!cell || active.hidden || source.kind === 'google' && !source.canEdit) return false;
@@ -243,7 +244,7 @@
     }
   }
   function updateBatchBar() {
-    const activeDraft = quickEditing() && rawDirty && edited;
+    const activeDraft = quickEditing() && rawDirty && edited && typedEditorValue();
     const count = pending.size + (activeDraft && !pendingEntry(active.name,edited.name) ? 1 : 0);
     const review = $('batch-review');
     $('batch-bar').hidden = source?.kind !== 'google' || !count;
@@ -903,15 +904,9 @@
   function scheduleBatch(delay = 2000) {
     clearTimeout(batchTimer);
     batchTimer = 0;
-    if ((!pending.size && !(quickEditing() && rawDirty)) || !googleConnected || !source?.canEdit || saving || opening || batchPaused || batchIssues.size) return;
+    if (!pending.size || !googleConnected || !source?.canEdit || saving || opening || batchPaused || batchIssues.size) return;
     batchTimer = setTimeout(() => {
       batchTimer = 0;
-      if (quickEditing() && rawDirty) {
-        const input = $('edit-value');
-        // Wait for explicit navigation before treating a temporarily empty input as a clear.
-        if (!input.value.trim() || !stageOpenEditor()) return;
-        paint(null,true);
-      }
       if (!$('edit-dialog').open || quickEditing()) savePendingBatch(true);
     },delay);
   }
@@ -979,19 +974,20 @@
     const input = $('edit-value');
     if (!input || input.readOnly || typeof input.value !== 'string') return;
     try {
-      let value;
-      try { value = parseValue(edited,input.value); }
-      catch (error) {
-        if (reportError) {
-          input.setAttribute('aria-invalid','true');
-          message($('edit-error'),error.message,true);
-          $('edit-discard').hidden = !quickEditing();
-          fitEditToViewport();
+      if (typedEditorValue()) {
+        let value;
+        try { value = parseValue(edited,input.value); }
+        catch (error) {
+          if (reportError) {
+            input.setAttribute('aria-invalid','true');
+            message($('edit-error'),error.message,true);
+            fitEditToViewport();
+          }
+          return;
         }
-        return;
+        stageCell(edited,value);
+        editorText = input.value;
       }
-      stageCell(edited,value);
-      editorText = input.value;
       rawDirty = false;
       input.removeAttribute('aria-invalid');
       clearGoogleDraft(active.name,edited.name);
@@ -1000,7 +996,6 @@
     } catch {
       if (reportError) {
         message($('edit-error'),'Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.',true);
-        $('edit-discard').hidden = !quickEditing();
         fitEditToViewport();
       }
     }
@@ -1014,6 +1009,16 @@
     updateBatchBar(); scheduleBatch();
     requestAnimationFrame(() => { if (active) paint(null,true); });
     return true;
+  }
+  function cancelEditor() {
+    const dialog = $('edit-dialog');
+    if (!dialog.open || dialog.getAttribute('aria-busy') === 'true') return;
+    if (source?.kind === 'google' && edited) clearGoogleDraft(editorSheet,edited.name);
+    rawDirty = false;
+    if (quickEditing()) dialog.close();
+    else dismiss(dialog);
+    markEditedCell();
+    updateBatchBar();
   }
   async function saveCell(value) {
     if (!edited || !mutable(edited) || (saving && source.kind !== 'google')) return;
@@ -1077,6 +1082,7 @@
     submitLabel.textContent = source.kind === 'google' ? 'Conferma' : 'Salva';
     submitLabel.classList.toggle('sr-only',quick);
     $('edit-submit').title = quick ? 'Conferma e chiudi' : '';
+    dialog.querySelector('[data-close]').setAttribute('aria-label',quick ? 'Annulla modifica' : 'Chiudi');
     const context = quick ? $('edit-title').textContent : locationHint(cell);
     $('edit-label').textContent = context;
     $('edit-context').textContent = context;
@@ -1085,7 +1091,6 @@
     let input;
     let numberMode;
     message($('edit-error'), '');
-    $('edit-discard').hidden = true;
     $('clear').hidden = current === '' || (cell.rule?.strict && !cell.rule.ignoreBlank);
     $('edit-label').hidden = false;
     $('edit-form').querySelector('[type=submit]').hidden = false;
@@ -1327,6 +1332,7 @@
   function rememberGoogleDraft() {
     const input = $('edit-value');
     const raw = input.value;
+    if (!typedEditorValue()) { clearGoogleDraft(active.name,edited.name); return; }
     localStorage.setItem(draftKey,JSON.stringify({ key:homeKey(source), sheet:active.name, cell:edited.name,
       expected:editExpected,raw }));
   }
@@ -1533,7 +1539,7 @@
   $('download').addEventListener('click', () => dismiss($('menu-dialog'),exportCopy));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
     const dialog = button.closest('dialog');
-    if (dialog.id === 'edit-dialog' && quickEditing()) leaveQuickEditor();
+    if (dialog.id === 'edit-dialog') cancelEditor();
     else dismiss(dialog);
   }));
   document.addEventListener('click',event => {
@@ -1551,8 +1557,9 @@
     };
     let pressedOutside = false;
     dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
-    dialog.addEventListener('click', event => { if (pressedOutside && outside(event)) dismiss(dialog); pressedOutside = false; });
-    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(dialog); });
+    const cancel = () => { if (dialog.id === 'edit-dialog') cancelEditor(); else dismiss(dialog); };
+    dialog.addEventListener('click', event => { if (pressedOutside && outside(event)) cancel(); pressedOutside = false; });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
     dialog.addEventListener('close',checkDailyHome);
   });
   $('menu-dialog').addEventListener('close', () => {
@@ -1605,17 +1612,19 @@
     if (!event.newValue) refreshVisible();
   });
   const flushBeforeLeaving = () => {
+    if (!batchIssues.size && !batchPaused) savePendingBatch(true);
+  };
+  window.addEventListener('pagehide',() => {
     if (stageOpenEditor()) {
       $('edit-dialog').close(); edited = null;
       paint(null,true);
     }
-    if (!batchIssues.size && !batchPaused) savePendingBatch(true);
-  };
+    flushBeforeLeaving();
+  });
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) flushBeforeLeaving();
     else scheduleBatch();
   });
-  window.addEventListener('pagehide',flushBeforeLeaving);
   document.addEventListener('visibilitychange',checkDailyHome);
   window.addEventListener('focus',checkDailyHome);
   window.addEventListener('pageshow',checkDailyHome);
@@ -1698,7 +1707,6 @@
     if (quickEditing()) {
       if (event.target.hasAttribute('aria-invalid')) {
         event.target.removeAttribute('aria-invalid');
-        $('edit-discard').hidden = true;
         message($('edit-error'),'');
         fitEditToViewport();
       }
@@ -1713,13 +1721,11 @@
       catch (error) { message($('edit-error'),error.message,true); }
     }
   });
-  $('edit-discard').addEventListener('click',() => {
-    if (quickEditing()) $('edit-dialog').close();
-  });
   $('edit-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!edited) return;
     if (quickEditing()) { leaveQuickEditor(); return; }
+    if (!typedEditorValue()) { cancelEditor(); return; }
     try { saveCell(parseValue(edited, $('edit-value').value)); }
     catch (error) { message($('edit-error'), error.message, true); }
   });

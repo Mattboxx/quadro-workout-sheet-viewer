@@ -487,18 +487,45 @@ async function connectedGoogleTest() {
     assert.equal(await live.locator('.cell.is-editing').count(),0);
     assert.equal((await seenWrites()).length,writesBeforeIdle,'La spunta chiude e accoda localmente');
     assert.equal(await live.locator('[data-cell=D4]').innerText(),'9');
+    const rIRBefore = await live.locator('[data-cell=E4]').innerText();
     await stage('E4','3');
     await live.waitForFunction(count => window.googleTest.writes.length > count,writesBeforeIdle);
-    await live.locator('#batch-bar').waitFor({state:'hidden'});
+    await live.getByText('1 da salvare',{exact:true}).waitFor();
     checkWrites((await seenWrites()).at(-1).data,[
-      {range:"'Allenamento A'!D4",values:[[9]]}, {range:"'Allenamento A'!E4",values:[[3]]}
+      {range:"'Allenamento A'!D4",values:[[9]]}
     ]);
     assert.equal(await live.locator('#edit-dialog').isVisible(),true,'L’invio automatico non chiude il campo');
     assert.equal(await live.locator('#edit-value').evaluate(input => input === document.activeElement),true);
+    await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
+    await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    await live.locator('#batch-bar').waitFor({state:'hidden'});
+    assert.equal(await live.locator('[data-cell=E4]').innerText(),rIRBefore);
+    assert.equal((await seenWrites()).length,writesBeforeIdle + 1,'La × scarta il valore anche dopo l’invio di altre celle');
+
+    await stage('D4','');
+    assert.equal(await live.locator('#batch-bar').isVisible(),false);
+    await check.tap();
+    await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    assert.equal(await live.locator('[data-cell=D4]').innerText(),'9');
+    await live.getByRole('button',{name:/^Modifica B9/}).tap();
+    assert.equal(await live.locator('#edit-value').inputValue(),'');
+    await check.tap();
+    await live.locator('#edit-dialog').waitFor({state:'hidden'});
+    assert.equal(await live.locator('#batch-bar').isVisible(),false);
+    assert.equal((await seenWrites()).length,writesBeforeIdle + 1,'Una cella lasciata vuota non viene inviata');
+
+    await live.getByRole('button',{name:/^Modifica D4/}).tap();
+    await live.getByRole('button',{name:'Svuota',exact:true}).tap();
+    await stage('E4','0');
+    await manual();
+    await saved(2);
+    checkWrites((await seenWrites()).at(-1).data,[
+      {range:"'Allenamento A'!D4",values:[['']]}, {range:"'Allenamento A'!E4",values:[[0]]}
+    ]);
     await menuAction(live,'Disconnetti Google');
     await live.getByRole('heading',{name:'Riepilogo',exact:true}).waitFor();
     assert.match(await live.locator('#file-info').textContent(),/bozza locale/);
-    return { batch:true,directCellSwitch:true,activeCellFrame:true,checkClosesEditor:true,idleWhileEditing:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
+    return { batch:true,directCellSwitch:true,activeCellFrame:true,checkClosesEditor:true,discardWhileEditing:true,ignoreEmpty:true,explicitClear:true,zero:true,quickValidation:true,automaticAfterReopen:true,rawDraftRestored:true,reconnect:true,retryWithoutDuplicate:true,
       atomicPrecheck:true,clearAndWrite:true,formulaProtection:true,conflictReview:true,blockedInactive:true,nativeOnlyValidation:true,
       labelledNote:true,updatedMenu:true,internalGoogleLinks:true,pickerErrorRecovery:true };
   } finally { await ctx.close(); }

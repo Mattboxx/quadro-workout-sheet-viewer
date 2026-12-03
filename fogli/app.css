@@ -251,7 +251,7 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 .quick-edit .edit-actions { grid-column: 2; gap: .25rem; margin: 0; }
 .quick-edit .edit-actions .button { min-width: 44px; min-height: 48px; padding: 0 .38rem; }
 .quick-edit #clear span { display: none; }
-.quick-edit #edit-hint, .quick-edit #edit-error, .quick-edit #edit-discard { grid-column: 1 / -1; }
+.quick-edit #edit-hint, .quick-edit #edit-error { grid-column: 1 / -1; }
 body:has(#edit-dialog.quick-edit[open]) :is(.floating,.rest-timer,.status) { bottom: calc(var(--editor-space,0px) + .65rem); }
 body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status { bottom: calc(var(--editor-space,0px) + 60px); }
 @media (max-height: 500px) and (min-width: 600px) and (orientation: landscape) {
