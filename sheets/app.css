@@ -40,7 +40,10 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .cell-content { padding: .38rem .36rem; min-height: 34px; overflow-wrap: break-word; hyphens: auto; white-space: pre-wrap; display: block; font-size: var(--cell-font, inherit); line-height: 1.32; text-align: var(--cell-align, start); }
 .merged .cell-content { position: sticky; left: var(--index); width: var(--merged-width); max-width: 100%; }
 .is-number .cell-content { text-align: var(--cell-align, right); font-variant-numeric: tabular-nums; hyphens: none; }
-.is-formula .cell-content::after { content: "ƒ"; margin-left: .28rem; opacity: .62; font-size: .72rem; font-style: italic; }
+.grid:not(.no-coordinates) .is-formula .cell-content::after { content: "ƒ"; margin-left: .28rem; opacity: .62; font-size: .72rem; font-style: italic; }
+.cell .calendar-toggle { color: #23594c; font-weight: 650; }
+.calendar-toggle::after { content: "⌄"; margin-inline-start: .45rem; }
+.calendar-toggle[aria-expanded="true"]::after { content: "⌃"; }
 .cell .hit { border: 0; background: transparent; color: inherit; width: 100%; min-height: 44px; position: relative; }
 .cell.merged .hit { position: sticky; width: var(--merged-width); }
 .cell .hit:hover { background: #19332210; }

@@ -29,6 +29,8 @@
   let editorText = '', editorSheet, editorFrame;
   let changedCopy = false, snapshotStored = false, opening = false, dbPromise, googleListRequest = 0;
   let orderingTabs = false, tabDrag;
+  const expandedCalendars = new Set();
+  const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
 
@@ -450,12 +452,24 @@
       if (row > bottom && cells.some(meaningful)) bottom = row;
     }
     const keys = [];
+    const calendar = weeklyCalendar();
     for (let row = 1; row <= bottom; row++) {
+      if (calendar && row !== focused?.row && !expandedCalendars.has(calendarKey()) && row > calendar && row <= calendar + 7) continue;
       if (row !== focused?.row && active.charts.some(chart => row > chart.row && row < chart.end) &&
         !(active.rows.get(row) || []).some(meaningful)) continue;
       if (row === focused?.row || active.rowNodes.get(row)?.getAttribute('hidden') !== '1') keys.push(row);
     }
     return keys;
+  }
+  function weeklyCalendar() {
+    if (showCoordinates) return 0;
+    for (const row of [4,6]) {
+      const marker = active.cells.get('A' + row);
+      if (marker?.value !== 'Altre settimane' && marker?.formatted !== 'Altre settimane') continue;
+      const week = active.rows.get(row + 1) || [];
+      if (week.filter(cell => /^(?:SETT\.|WEEK)\s+\d+$/i.test(String(cell.formatted ?? cell.value ?? '').trim())).length === 4) return row;
+    }
+    return 0;
   }
   function visibleCols(last) {
     const visible = [];
@@ -497,7 +511,22 @@
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
     const value = valueOf(cell);
     const text = (pendingEntry(active.name,cell.name) ? null : cell.formatted) ?? book.display(cell,value);
+    if (cell.col === 1 && text === 'Altre settimane' && weeklyCalendar() === cell.row) {
+      const key = calendarKey(), expanded = expandedCalendars.has(key);
+      const label = t(expanded ? 'Nascondi settimane' : 'Altre settimane');
+      return node('button', { type:'button', class:'cell-content hit calendar-toggle', 'aria-expanded':String(expanded), 'aria-label':label, click:() => {
+        if (expanded) expandedCalendars.delete(key); else expandedCalendars.add(key);
+        draw({ anchor:gridAnchor() });
+        $('content').querySelector('.calendar-toggle')?.focus({ preventScroll:true });
+      } }, label);
+    }
     if (cell.link) {
+      const destination = cell.link.internal;
+      if (destination && (!destination.sheet || destination.sheet === active.name) && text === 'Conferma Rientro →') {
+        const mode = presentCell(active.cells.get(destination.name));
+        if (mode && valueOf(mode) === 'Rientro') return node('span', { class:'cell-content' }, t('Rientro registrato'));
+        if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
+      }
       if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || t('Apri collegamento'));
       if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
         click:() => status(source.kind === 'link' ?
@@ -509,7 +538,7 @@
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
       'aria-label': t('Modifica {field}',{field:showCoordinates ? cell.name : locationHint(cell) || t('valore')}) + (text ? ', ' + text : ''),
       click: event => edit(cell,event.detail === 0)
-    }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? t('Scegli') : '—'));
+    }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? selectCaption(cell) || t('Scegli') : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? t('Formula protetta') : cell.inactive ? t('Campo disattivato nel foglio') : null }, text || '\u00a0');
   }
   function presentCell(original) {
@@ -779,8 +808,16 @@
     $('google-refresh-label').textContent = google?.valid() ? t('Aggiorna da Google') : t('Ricollega Google');
     $('google-disconnect').hidden = source.kind !== 'google' || !google?.valid();
     rows = availableRows();
-    columns = visibleCols(lastRelevantCol());
     const width = $('content').clientWidth, small = width <= 610;
+    const header = (name) => {
+      const cell = active.cells.get(name);
+      return cell?.formatted ?? cell?.value;
+    };
+    const compact = small && !showCoordinates && (
+      header('B6') === 'Motivo pausa' ? { fractions:[.17,.4,.43] } :
+      header('A6') === 'Voce' && header('C6') === 'Apri' ? { hide:2, fractions:[.46,.18,.36] } :
+      header('C6') === 'Modalità / budget' && header('D6') === 'Previsti (min)' ? { fractions:[.13,.24,.39,.24] } : null);
+    columns = visibleCols(lastRelevantCol()).filter(col => col !== compact?.hide || col === focused?.col);
     const leading = Math.min(4, columns.length);
     const firstLimit = Math.min(136, Math.floor(width * .34));
     const usableWidth = width - indexWidth();
@@ -789,6 +826,7 @@
     const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
       if (!small) return native;
+      if (compact?.fractions[position] && (!compact.hide || compact.hide !== focused?.col)) return Math.round(usableWidth * compact.fractions[position]);
       const max = position === 0 ? firstLimit : position < leading ? leadLimit : 108;
       return position < leading ? max : Math.max(53, Math.min(max, Math.round(native * .88)));
     });
@@ -1144,8 +1182,9 @@
     const address = $('edit-address');
     address.hidden = !showCoordinates;
     address.textContent = showCoordinates ? (quick ? cell.name : active.name + ' · ' + cell.name) : '';
-    const context = locationHint(cell);
-    $('edit-title').textContent = quick && context ? context : cell.rule?.type === 'list' ? t('Scegli un valore') : t('Modifica valore');
+    const caption = selectCaption(cell);
+    const context = caption || locationHint(cell);
+    $('edit-title').textContent = caption || (quick && context ? context : cell.rule?.type === 'list' ? t('Scegli un valore') : t('Modifica valore'));
     const current = valueOf(cell), picks = options(cell);
     const staged = pendingEntry(active.name,cell.name);
     editExpected = issue?.current ?? staged?.expected ?? current;
@@ -1242,6 +1281,18 @@
   function options(cell) {
     const choices = cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
     return choices.filter(choice => typeof choice === 'string' && choice.trim() !== '');
+  }
+  function selectCaption(cell) {
+    if (cell.rule?.type !== 'list') return '';
+    const choices = options(cell);
+    const labels = [
+      ['Rientro','Saltata','Modalità seduta'],
+      ['In Spinta','5ª seduta','Military questa settimana'],
+      ['Dips','Croci','Dips o croci'],
+      ['Malattia','Altra pausa','Motivo della pausa']
+    ];
+    const label = labels.find(([first,second]) => choices.includes(first) && choices.includes(second));
+    return label ? t(label[2]) : '';
   }
   function optionValue(cell, raw) {
     return typeof valueOf(cell) === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
