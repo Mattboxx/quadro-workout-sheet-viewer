@@ -27,6 +27,9 @@
   let sending = new Map();
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
   let editorText = '', editorSheet, editorFrame;
+  let editorViewportChecks = [];
+  const iosStandalone = (navigator.standalone || matchMedia('(display-mode: standalone)').matches) &&
+    (/iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   let changedCopy = false, snapshotStored = false, opening = false, dbPromise, googleListRequest = 0;
   let restoring = true;
   let orderingTabs = false, tabDrag;
@@ -489,13 +492,13 @@
     }
     return max;
   }
-  function locationHint(cell, tab = active) {
+  function locationHint(cell, tab = active, columnOnly = false) {
     const labelText = candidate => {
       if (!candidate || candidate.link || mutable(candidate,tab)) return '';
       const value = currentValue(tab.name,candidate.name) ?? candidate.value;
       return typeof value === 'string' && !/[\r\n]/.test(value.trim()) ? value.trim() : '';
     };
-    const left = cell.col > 1 ? labelText(tab.cells.get(W.colName(cell.col-1) + cell.row)) : '';
+    const left = !columnOnly && cell.col > 1 ? labelText(tab.cells.get(W.colName(cell.col-1) + cell.row)) : '';
     if (left) return left;
     const column = W.colName(cell.col);
     for (let row = cell.row - 1; row >= Math.max(1,cell.row - 8); row--) {
@@ -509,6 +512,24 @@
       }
     }
     return '';
+  }
+  function numberInputMode(cell, current, label) {
+    const type = cell.rule?.type;
+    if (cell.style.date || ['date','list','textLength'].includes(type) || (cell.inputLabel && (!type || type === 'custom'))) return;
+    if (type === 'whole') return 'numeric';
+    const forLabel = hint => {
+      const text = hint.trim().replace(/\s+/g,' ');
+      if (/^(?:rir(?: final[ei]?| ultim[oa])?|final rir|reps? in reserve|ripetizioni in riserva|rip\.?|ripetizioni|reps?\.?|(?:serie|set)\s*\d+)$/i.test(text)) return 'numeric';
+      const weight = /^(?:(?:carico|peso|zavorra)(?:\s+(?:corporeo|effettivo|iniziale|totale))?\s*(?:\(kg\)|kg)?|(?:body ?weight|weight|load)\s*(?:\(kg\)|kg)?|(?:delta|taglio) kg|kg(?:\s*\/\s*(?:mano|hand)| (?:aggiunti|totali|usati|per manubrio\.?))?)$/i;
+      const duration = /^(?:min\.?|minutes?|minuti(?: reali| di cardio| di cyclette| cardio)?|budget minuti|(?:cardio|cyclette|durata(?: reale)?)\s*\(min\))$/i;
+      if (weight.test(text) || duration.test(text)) return 'decimal';
+    };
+    const labelled = forLabel(label) || forLabel(locationHint(cell,active,true));
+    if (labelled) return labelled;
+    if (type === 'decimal') return 'decimal';
+    if (typeof current === 'number' || (current === '' && cell.style.numeric)) {
+      return cell.style.numeric?.maximumFractionDigits === 0 && !cell.style.percent ? 'numeric' : 'decimal';
+    }
   }
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
@@ -1198,7 +1219,11 @@
     if (!mutable(cell) || (saving && source.kind !== 'google')) return;
     if (opening) { status(t('Attendi che il foglio finisca di aggiornarsi.')); return; }
     const dialog = $('edit-dialog'), wasQuick = quickEditing();
-    if (wasQuick && edited?.name === cell.name) { $('edit-value').focus({preventScroll:true}); return; }
+    if (wasQuick && edited?.name === cell.name) {
+      $('edit-value').focus({preventScroll:true});
+      settleEditViewport();
+      return;
+    }
     if (wasQuick && rawDirty) {
       if (!stageOpenEditor(true)) { $('edit-value').focus({preventScroll:true}); return; }
       paint(null,true); scheduleBatch();
@@ -1252,12 +1277,7 @@
     } else {
       const type = cell.rule?.type;
       const isDate = type === 'date' || cell.style.date;
-      if (!isDate && type !== 'list' && type !== 'textLength' && (type || !cell.inputLabel)) {
-        if (type === 'whole' || /^(rir(?: finale| final)?|final rir|reps? in reserve|ripetizioni in riserva)$/i.test(context)) {
-          numberMode = 'numeric';
-        }
-        else if (type === 'decimal' || typeof current === 'number' || (current === '' && cell.style.numeric)) numberMode = 'decimal';
-      }
+      numberMode = numberInputMode(cell,current,context);
       input = node('input', { id: 'edit-value', type: isDate ? 'date' : 'text', inputmode: numberMode,
         'data-number-mode': numberMode, autofocus: !!numberMode, autocomplete: 'off', enterkeyhint: 'done',
         'aria-describedby':'edit-hint edit-error' });
@@ -1294,24 +1314,45 @@
   }
   function fitEditToViewport() {
     const dialog = $('edit-dialog'), viewport = window.visualViewport;
-    if (!dialog.open || !viewport) return;
-    const inset = Math.max(0, innerHeight - viewport.height - viewport.offsetTop);
-    const covered = viewport.scale === 1 && inset > 1;
-    dialog.classList.toggle('keyboard-open',covered);
-    if (covered) {
-      dialog.style.setProperty('--keyboard-inset',inset + 'px');
-      dialog.style.setProperty('--keyboard-space',viewport.height + 'px');
+    if (!dialog.open) return;
+    const root = document.documentElement;
+    const height = viewport?.height || root.clientHeight, width = viewport?.width || root.clientWidth;
+    const top = viewport?.offsetTop || 0, left = viewport?.offsetLeft || 0;
+    const input = $('edit-value');
+    const focusedInput = input?.tagName === 'INPUT' && !input.readOnly && document.activeElement === input;
+    // Installed iOS apps can report their full height until after the keyboard has opened.
+    const unmeasured = iosStandalone && focusedInput && root.clientHeight - height * (viewport?.scale || 1) < 48;
+    const fitted = unmeasured || Math.abs(root.clientHeight - height) > 2 || Math.abs(root.clientWidth - width) > 2 || top > 1 || left > 1;
+    const usableHeight = unmeasured ? Math.min(height, Math.max(112,height * (width > height ? .40 : .54))) : height;
+    if (fitted) {
+      dialog.style.setProperty('--edit-bottom',top + usableHeight + 'px');
+      dialog.style.setProperty('--edit-center',left + width / 2 + 'px');
+      dialog.style.setProperty('--edit-width',width + 'px');
+      dialog.style.setProperty('--edit-height',usableHeight + 'px');
+    }
+    dialog.classList.toggle('viewport-fit',fitted);
+    const bounds = dialog.getBoundingClientRect();
+    if (fitted && focusedInput) {
+      const field = input.getBoundingClientRect();
+      if (field.bottom > bounds.bottom - 4) dialog.scrollTop += field.bottom - bounds.bottom + 4;
+      else if (field.top < bounds.top + 4) dialog.scrollTop += field.top - bounds.top - 4;
     }
     if (quickEditing()) {
-      const space = dialog.offsetHeight + (covered ? inset : 0);
+      const space = Math.max(0,$('content').getBoundingClientRect().bottom - bounds.top);
       document.body.style.setProperty('--editor-space',space + 'px');
-      const bounds = dialog.getBoundingClientRect();
-      const frame = [bounds.top,viewport.offsetTop,viewport.width].join(':');
+      const frame = [bounds.top,top,width].join(':');
       if (frame !== editorFrame) {
         editorFrame = frame;
         requestAnimationFrame(revealEditedCell);
       }
     }
+  }
+  function settleEditViewport() {
+    editorViewportChecks.forEach(clearTimeout);
+    if (!$('edit-dialog').open) { editorViewportChecks = []; return; }
+    fitEditToViewport();
+    // Re-read after the platform has animated the keyboard, even if an event was dropped.
+    editorViewportChecks = [50,150,300,550,850].map(delay => setTimeout(fitEditToViewport,delay));
   }
   function options(cell) {
     const choices = cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
@@ -1786,6 +1827,10 @@
   });
   $('edit-dialog').addEventListener('close',() => {
     if ($('edit-dialog').open) return;
+    editorViewportChecks.forEach(clearTimeout);
+    editorViewportChecks = [];
+    $('edit-dialog').classList.remove('viewport-fit');
+    $('edit-dialog').scrollTop = 0;
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
     edited = null;
     editorSheet = null;
@@ -1804,6 +1849,7 @@
   }, { passive: true });
   let layoutWidth = window.innerWidth;
   window.addEventListener('resize', () => {
+    fitEditToViewport();
     const resized = layoutWidth !== window.innerWidth;
     layoutWidth = window.innerWidth;
     if (!active) return;
@@ -1936,6 +1982,12 @@
   });
   window.visualViewport?.addEventListener('resize',fitEditToViewport);
   window.visualViewport?.addEventListener('scroll',fitEditToViewport);
+  $('edit-field').addEventListener('focusin',settleEditViewport);
+  $('edit-field').addEventListener('focusout',() => requestAnimationFrame(settleEditViewport));
+  $('edit-field').addEventListener('click',event => {
+    if (event.target.tagName === 'INPUT') settleEditViewport();
+  });
+  document.addEventListener('visibilitychange',() => { if (!document.hidden && $('edit-dialog').open) settleEditViewport(); });
   function updateKeyboardSwitch(toNumeric) {
     const button = $('edit-keyboard');
     const label = toNumeric ? t('Tastierino numerico') : t('Tastiera completa');

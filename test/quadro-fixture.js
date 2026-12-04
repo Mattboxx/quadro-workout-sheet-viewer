@@ -33,13 +33,16 @@
       [['A8', 'Apri il riepilogo', 5], ['D8', dest, 5]],
       [['A9','Note',1],['B9','',2]],
       [['A10','Zavorra kg'],['B10',10,2],['C10','RIR finale'],['D10','',2]],
-      [['A11','Serie 1'],['B11','',2],['C11','Serie 2'],['D11','',2]]
+      [['A11','Serie 1'],['B11','',2],['C11','Serie 2'],['D11','',2]],
+      [], [],
+      [['A14','Circolari',4],['B14','Rip.',4],['C14','RIR',4],['D14','Kg/mano',4]],
+      [['A15','Facoltativo'],['B15','',2],['C15','',2],['D15','',2]]
     ];
     return '<worksheet xmlns="' + ns + '"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="5" width="13" customWidth="1"/><col min="6" max="6" width="21" customWidth="1"/></cols>' +
       '<sheetData>' + rows(data) + '</sheetData><mergeCells count="3"><mergeCell ref="A1:F1"/><mergeCell ref="A8:C8"/><mergeCell ref="D8:F8"/></mergeCells>' +
       '<dataValidations count="6"><dataValidation type="decimal" operator="between" allowBlank="1" sqref="C3:C6"><formula1>0</formula1><formula2>500</formula2></dataValidation>' +
-      '<dataValidation type="whole" operator="between" allowBlank="1" sqref="D3:E6 B10:B11 D11"><formula1>0</formula1><formula2>50</formula2></dataValidation>' +
-      '<dataValidation type="custom" allowBlank="1" sqref="D10"><formula1>AND(ISNUMBER(D10),D10&gt;=0,D10&lt;=10)</formula1></dataValidation>' +
+      '<dataValidation type="whole" operator="between" allowBlank="1" sqref="D3:E6 B10"><formula1>0</formula1><formula2>50</formula2></dataValidation>' +
+      '<dataValidation type="custom" allowBlank="1" sqref="B11 D10 D11 B15:D15"><formula1>ISNUMBER(B11)</formula1></dataValidation>' +
       '<dataValidation type="list" allowBlank="1" sqref="F3 F5"><formula1>"Completato,Parziale,Saltato"</formula1></dataValidation>' +
       '<dataValidation type="list" allowBlank="0" sqref="F4"><formula1>"Completato,,Parziale,Saltato"</formula1></dataValidation>' +
       '<dataValidation type="list" allowBlank="1" sqref="F6"><formula1>"' +

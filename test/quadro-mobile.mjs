@@ -105,10 +105,29 @@ async function checkNumericKeyboard(tab, cell, mode, value) {
   assert.equal(await field.inputValue(),value);
   assert.deepEqual(await field.evaluate(input => [input === document.activeElement,input.selectionStart,input.selectionEnd]),[true,1,2]);
 }
+async function checkEditorAgainstViewport(tab, geometry, event) {
+  await tab.evaluate(({geometry,event}) => {
+    const viewport = window.visualViewport;
+    for (const [key,value] of Object.entries(geometry)) Object.defineProperty(viewport,key,{configurable:true,value});
+    if (event) viewport.dispatchEvent(new Event(event));
+  },{geometry,event});
+  await tab.waitForFunction(() => {
+    const { height, width, offsetTop, offsetLeft } = window.visualViewport;
+    const field = document.getElementById('edit-value');
+    const bounds = field.getBoundingClientRect();
+    return field === document.activeElement && bounds.top >= offsetTop && bounds.bottom <= offsetTop + height &&
+      bounds.left >= offsetLeft && bounds.right <= offsetLeft + width;
+  },null,{timeout:1800});
+  await tab.evaluate(geometry => {
+    for (const key of Object.keys(geometry)) delete window.visualViewport[key];
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  },geometry);
+}
 async function iPhoneTimerTest() {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale:'it-IT' });
   try {
     await ctx.addInitScript({path:fixtureScript});
+    await ctx.addInitScript(() => Object.defineProperty(navigator,'standalone',{configurable:true,value:true}));
     await ctx.addInitScript(() => document.addEventListener('click', event => {
       const anchor = event.target.closest('a.quick-timer,#iphone-timer-test');
       if (anchor) { event.preventDefault(); window.timerLaunch = anchor.getAttribute('href'); }
@@ -121,6 +140,14 @@ async function iPhoneTimerTest() {
     await phone.locator('#file').setInputFiles({name:'iPhone.xlsx',
       mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture)});
     await phone.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    for (const [cell,mode] of [['B11','numeric'],['D11','numeric'],['B15','numeric'],['C15','numeric'],['D15','decimal']]) {
+      await editButton(phone,cell).tap();
+      assert.equal(await phone.locator('#edit-value').getAttribute('inputmode'),mode,cell);
+      assert.equal(await phone.locator('#edit-value').evaluate(input => input === document.activeElement),true,cell);
+      assert.equal(await phone.locator('#edit-dialog.viewport-fit').isVisible(),true,'Fallback con dati tastiera in ritardo');
+      await phone.getByRole('button',{name:'Chiudi',exact:true}).click();
+      await phone.locator('#edit-dialog').waitFor({state:'hidden'});
+    }
     await checkNumericKeyboard(phone,'C6','decimal','12,5');
     const controls = await phone.evaluate(async () => {
       const dialog = document.getElementById('edit-dialog'), viewport = window.visualViewport;
@@ -135,8 +162,16 @@ async function iPhoneTimerTest() {
       return inside;
     });
     assert.equal(controls,true,'Il cambio tastiera e Salva restano sopra la tastiera');
+    // The edit stays visible at a non-1 scale, even when WebKit does not dispatch resize.
+    await checkEditorAgainstViewport(phone,{height:170,width:285,offsetTop:54,offsetLeft:36,scale:1.35});
+    const portrait = phone.viewportSize();
+    await phone.setViewportSize({width:portrait.height,height:portrait.width});
+    await checkEditorAgainstViewport(phone,{height:145,width:portrait.height,offsetTop:0,offsetLeft:0,scale:1},'resize');
+    await phone.setViewportSize(portrait);
+    assert.equal(await phone.locator('#edit-value').inputValue(),'12,5');
     await phone.getByRole('button',{name:'Chiudi',exact:true}).click();
     await phone.locator('#edit-dialog').waitFor({state:'hidden'});
+    await phone.evaluate(() => { delete navigator.standalone; });
     await phone.getByRole('button',{name:'Avvia timer da 0:04',exact:true}).waitFor();
     await menuAction(phone,'Impostazioni');
     await phone.getByLabel('Timer delle pause').selectOption('iphone');
@@ -360,7 +395,7 @@ async function connectedGoogleTest() {
     for (const [cell,label] of [['B11','Serie 1'],['D11','Serie 2'],['D10','RIR finale'],['C3','Carico (kg)']]) {
       await editButton(live,cell).tap();
       assert.equal(await live.locator('#edit-title').innerText(),label);
-      if (cell === 'D10') assert.equal(await live.locator('#edit-value').getAttribute('inputmode'),'numeric');
+      assert.equal(await live.locator('#edit-value').getAttribute('inputmode'),cell === 'C3' ? 'decimal' : 'numeric');
       await live.getByRole('button',{name:'Annulla modifica',exact:true}).tap();
       await live.locator('#edit-dialog').waitFor({state:'hidden'});
     }
@@ -409,6 +444,8 @@ async function connectedGoogleTest() {
     assert.equal(await live.getByRole('button',{name:'Tastiera completa',exact:true}).locator('use').getAttribute('href'),'#i-keyboard');
     if (dialogShots) await live.screenshot({path:join(dialogShots,'compilazione-rapida.png')});
     await stage('B9','012');
+    await checkEditorAgainstViewport(live,{height:290,width:300,offsetTop:36,offsetLeft:24,scale:1.25},'scroll');
+    assert.equal(await live.locator('#edit-value').inputValue(),'012');
     await live.evaluate(() => {
       const viewport = window.visualViewport;
       Object.defineProperty(viewport,'height',{ configurable:true,value:viewport.height-350 });
@@ -551,7 +588,7 @@ async function connectedGoogleTest() {
     await live.locator('#edit-dialog').waitFor({state:'hidden'});
     assert.equal(await live.locator('.cell.is-editing').count(),0);
     assert.equal((await seenWrites()).length,writesBeforeIdle,'La spunta chiude e accoda localmente');
-    assert.equal(await live.locator('[data-cell=D4]').innerText(),'9');
+    await live.waitForFunction(() => document.querySelector('[data-cell=D4]')?.innerText === '9');
     const rIRBefore = await live.locator('[data-cell=E4]').innerText();
     await stage('E4','3');
     await live.waitForFunction(count => window.googleTest.writes.length > count,writesBeforeIdle);
