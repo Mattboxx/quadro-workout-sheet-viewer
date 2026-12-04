@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg?v=37" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icon-180.png?v=37" sizes="180x180">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=36">
+  <link rel="stylesheet" href="app.css?v=40">
   <script defer src="../i18n.js"></script>
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
@@ -21,7 +21,7 @@
   <script defer src="../google.js?v=36"></script>
   <script defer src="google-live.js?v=36"></script>
   <script defer src="timer.js"></script>
-  <script defer src="app.js?v=39"></script>
+  <script defer src="app.js?v=40"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -104,10 +104,9 @@
     <div class="sheet-commands">
       <div class="menu-tools">
       <button id="open" class="button primary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button>
-      <button id="download" class="button secondary" type="button" disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg>Scarica copia</button>
+      <button id="rules" class="button secondary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg>Impostazioni</button>
       <button id="google-refresh" class="button secondary" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span id="google-refresh-label">Aggiorna da Google</span></button>
       <button id="google-disconnect" class="button secondary" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-disconnect"/></svg>Disconnetti Google</button>
-      <button id="rules" class="button secondary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg>Impostazioni</button>
       </div>
     </div>
   </dialog>
@@ -119,10 +118,6 @@
     </div>
     <p id="open-error" class="notice" role="status" hidden></p>
     <div class="open-sources">
-      <button class="source-option" id="choose" type="button">
-        <span class="source-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
-        <span><strong>Scegli un file Excel</strong><small>File .xlsx o .xlsm sul dispositivo</small></span>
-      </button>
       <button class="source-option" id="google-connect" type="button" hidden>
         <span class="source-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span>
         <span><strong>Collega Google Fogli</strong><small>Apri e modifica il foglio online</small></span>
@@ -139,6 +134,13 @@
       <div class="inline"><input id="url" type="url" inputmode="url" placeholder="Incolla il link" aria-describedby="url-hint" required><button class="button secondary" type="submit">Apri</button></div>
       <p class="muted help" id="url-hint">Da un link pubblico puoi salvare le modifiche in una copia Excel.</p>
     </form>
+    <details id="excel-files" class="excel-files">
+      <summary>File Excel</summary>
+      <div class="excel-actions">
+        <button id="choose" class="button subtle" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Scegli un file Excel</button>
+        <button id="download" class="button subtle" type="button" hidden disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg>Scarica copia</button>
+      </div>
+    </details>
     <details id="google-help" class="google-help" hidden>
       <summary>Problemi con l’accesso Google?</summary>
       <p class="muted">Se Google chiede di consentire i cookie, apri Quadro in una scheda normale di Safari o Chrome e riprova con l’account del foglio.</p>

@@ -813,10 +813,10 @@
       const cell = active.cells.get(name);
       return cell?.formatted ?? cell?.value;
     };
-    const compact = small && !showCoordinates && (
+    const compact = small && !showCoordinates ? (
       header('B6') === 'Motivo pausa' ? { fractions:[.17,.4,.43] } :
       header('A6') === 'Voce' && header('C6') === 'Apri' ? { hide:2, fractions:[.46,.18,.36] } :
-      header('C6') === 'Modalità / budget' && header('D6') === 'Previsti (min)' ? { fractions:[.13,.24,.39,.24] } : null);
+      header('C6') === 'Modalità / budget' && header('D6') === 'Previsti (min)' ? { fractions:[.13,.24,.39,.24] } : null) : null;
     columns = visibleCols(lastRelevantCol()).filter(col => col !== compact?.hide || col === focused?.col);
     const leading = Math.min(4, columns.length);
     const firstLimit = Math.min(136, Math.floor(width * .34));
@@ -1370,6 +1370,8 @@
     if ($('menu-dialog').open) { dismiss($('menu-dialog'),openDialog); return; }
     message($('open-error'), '');
     googleListRequest++;
+    $('excel-files').open = !navigator.onLine || changedCopy;
+    $('download').hidden = !book;
     $('google-connect').hidden = !google?.supported;
     $('google-connect').querySelector('strong').textContent = google?.valid() ? t('Scegli un foglio Google') : t('Collega Google Fogli');
     $('google-help').hidden = !google?.supported;
@@ -1660,7 +1662,7 @@
       } finally { clearTimeout(timeout); }
     });
   });
-  $('download').addEventListener('click', () => dismiss($('menu-dialog'),exportCopy));
+  $('download').addEventListener('click', () => dismiss($('open-dialog'),exportCopy));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
     const dialog = button.closest('dialog');
     if (dialog.id === 'edit-dialog') cancelEditor();

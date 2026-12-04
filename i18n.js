@@ -21,6 +21,7 @@
     "Fogli della cartella": "Workbook sheets",
     "Nessuna scheda corrisponde alla ricerca.": "No sheets match your search.",
     "Scarica copia": "Download a copy",
+    "File Excel": "Excel files",
     "Aggiorna da Google": "Refresh from Google",
     "Disconnetti Google": "Disconnect Google",
     "Impostazioni": "Settings",

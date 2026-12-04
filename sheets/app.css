@@ -168,7 +168,6 @@ body:has(.rest-timer:not([hidden])) .status { bottom: calc(max(.65rem, env(safe-
 .view-switch[aria-checked=true] .switch-track::before { transform: translateX(16px); }
 .menu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .9rem; }
 .menu-tools .button { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
-#rules { grid-column: 1 / -1; }
 form { display: grid; gap: .6rem; }
 form label { display: flex; align-items: center; gap: .44rem; font-size: .94rem; font-weight: 700; overflow-wrap: anywhere; }
 .field-context { font-weight: 700; font-size: .94rem; overflow-wrap: anywhere; }
@@ -196,6 +195,9 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 #google-sheets { margin-top: .65rem; }
 #google-list:not(:empty), #google-picker { margin-top: .4rem; }
 #url-form { border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .9rem; }
+.excel-files { margin-top: .65rem; border-top: 1px solid var(--line); }
+.excel-files summary { width: fit-content; min-height: 44px; padding: .8rem 0; color: var(--muted); font-size: .9rem; cursor: pointer; }
+.excel-actions { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
 .google-help { margin-top: .7rem; }
 .google-help summary { padding: .5rem 0; color: var(--link); font-size: .89rem; cursor: pointer; }
 .google-help p { margin: .3rem 0 .45rem; }

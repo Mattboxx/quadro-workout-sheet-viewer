@@ -55,6 +55,11 @@ async function menuAction(tab, name) {
   }
   if (name === 'Apri foglio') await tab.locator('#open-dialog').waitFor();
 }
+async function downloadCopy(tab) {
+  await menuAction(tab,'Apri foglio');
+  if (!await tab.locator('#download').isVisible()) await tab.locator('#excel-files summary').click();
+  await tab.getByRole('button',{name:'Scarica copia',exact:true}).click();
+}
 async function setHome(tab, name) {
   await menuAction(tab,'Impostazioni');
   await tab.getByLabel('Scheda iniziale',{exact:true}).selectOption(name);
@@ -68,6 +73,7 @@ async function setCoordinates(tab, enabled) {
   assert.equal(await control.getAttribute('aria-checked'),String(enabled));
   await tab.getByRole('button',{name:'Applica',exact:true}).click();
   await tab.getByRole('dialog',{name:'Impostazioni',exact:true}).waitFor({state:'hidden'});
+  await tab.locator('.row-number').first().waitFor({state:enabled ? 'visible' : 'hidden'});
 }
 const editButton = (tab, cell) => tab.locator('[data-cell="' + cell + '"] [data-edit-cell]');
 async function checkNumericKeyboard(tab, cell, mode, value) {
@@ -725,8 +731,13 @@ try {
   assert.equal(openPanel.animation,'sheet-in');
   assert.equal(openPanel.iconAnimation,'icon-in');
   assert.equal(Math.round(openPanel.bottom),844);
+  assert.equal(await page.locator('#choose').isVisible(),false);
+  await page.getByText('File Excel',{exact:true}).click();
+  assert.equal(await page.locator('#choose').isVisible(),true);
+  assert.equal(await page.locator('#download').isVisible(),false);
   const fixture = await page.evaluate(() => Array.from(window.QuadroDemo()));
-  await page.locator('#file').setInputFiles({ name:'Collaudo.xlsx',
+  const [filePicker] = await Promise.all([page.waitForEvent('filechooser'),page.locator('#choose').click()]);
+  await filePicker.setFiles({ name:'Collaudo.xlsx',
     mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(fixture) });
   await page.getByRole('heading', { name: 'Allenamento A' }).waitFor();
   const demoTime = performance.now() - ready;
@@ -899,7 +910,7 @@ try {
   assert.deepEqual(await page.evaluate(() => window.quadroStoredKeys),['current']);
 
   const save = page.waitForEvent('download');
-  await menuAction(page, 'Scarica copia');
+  await downloadCopy(page);
   const download = await save;
   const bytes = [...await readFile(await download.path())];
   const observed = await page.evaluate(bytes => {
@@ -1018,7 +1029,7 @@ try {
     await page.locator('#content').evaluate(el => { el.scrollTop = 950; });
     assert.equal(await page.locator('[data-cell=D34]').innerText(), 'In Spinta');
     const saveReal = page.waitForEvent('download');
-    await menuAction(page, 'Scarica copia');
+    await downloadCopy(page);
     const output = await saveReal;
     const actual = await readFile(await output.path());
     const after = await page.evaluate(async data => {
@@ -1078,7 +1089,7 @@ try {
   await page.getByRole('button',{name:'Salva',exact:true}).tap();
   await page.locator('#edit-dialog').waitFor({state:'hidden'});
   const offlineDownload = page.waitForEvent('download');
-  await menuAction(page,'Scarica copia');
+  await downloadCopy(page);
   const offlineBytes = [...await readFile(await (await offlineDownload).path())];
   assert.equal(await page.evaluate(data => window.QuadroBook.open(Uint8Array.from(data)).sheet('Allenamento A').cells.get('C3').value,offlineBytes),66.5);
   await context.setOffline(false);

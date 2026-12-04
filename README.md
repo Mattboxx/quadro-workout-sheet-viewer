@@ -12,9 +12,9 @@ The example is a blank, Italian-language workout template. Sign in to Google to 
 
 | Source | How to open it | Where edits go |
 | --- | --- | --- |
-| Excel workbook (`.xlsx` or `.xlsm`) | Choose the file under **Open spreadsheet**. | Use **Download a copy**. Excel recalculates the formulas when you open it. |
-| Public Google Sheets link | Paste the link under **Open spreadsheet**. | Edit the imported copy and download it. Anyone with the link must be able to view the source. |
 | Connected Google Sheets workbook | Choose **Connect Google Sheets**, then select a file you can edit. | Quadro sends edits in batches to the selected spreadsheet. |
+| Public Google Sheets link | Paste the link under **Open spreadsheet**. | Edit the imported copy and download it. Anyone with the link must be able to view the source. |
+| Excel workbook (`.xlsx` or `.xlsm`) | Under **Open spreadsheet → Excel files**, choose a file. | Use **Open spreadsheet → Excel files → Download a copy**. Excel recalculates the formulas when you open it. |
 
 ### Train from your phone
 
