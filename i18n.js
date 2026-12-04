@@ -11,6 +11,7 @@
     "Metti in pausa il timer": "Pause timer",
     "Chiudi timer": "Close timer",
     "Vai alla scheda iniziale": "Go to home sheet",
+    "Torna in cima al foglio": "Back to top of sheet",
     "Torna al link precedente": "Back to previous link",
     "Menu foglio": "Spreadsheet menu",
     "Riordina": "Reorder",

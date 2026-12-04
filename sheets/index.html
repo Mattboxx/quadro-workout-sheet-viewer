@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg?v=37" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icon-180.png?v=37" sizes="180x180">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=41">
+  <link rel="stylesheet" href="app.css?v=42">
   <script defer src="../i18n.js"></script>
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
@@ -21,7 +21,7 @@
   <script defer src="../google.js?v=36"></script>
   <script defer src="google-live.js?v=36"></script>
   <script defer src="timer.js"></script>
-  <script defer src="app.js?v=41"></script>
+  <script defer src="app.js?v=42"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,6 +35,7 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6M12 5v14"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><path d="M5 4h14m-12 8 5-5 5 5m-5-5v13"/></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m6 13 6 6 6-6M12 5v14"/></symbol>
     <symbol id="i-order" viewBox="0 0 24 24"><path d="M4 6h9M4 12h9M4 18h9m5 1V5m-3 3 3-3 3 3m-6 8 3 3 3-3"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v9h5v-5h4v5h5v-9"/></symbol>
@@ -89,6 +90,7 @@
     <button id="timer-close" type="button" class="timer-control" aria-label="Chiudi timer" title="Chiudi timer"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="floating">
+    <button id="scroll-top" class="floating-button" type="button" aria-label="Torna in cima al foglio" title="Torna in cima al foglio" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-top"/></svg></button>
     <button id="go-home" class="floating-button" type="button" aria-label="Vai alla scheda iniziale" title="Vai alla scheda iniziale" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-home"/></svg></button>
     <button id="link-back" class="floating-button" type="button" aria-label="Torna al link precedente" title="Torna al link precedente" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-back"/></svg></button>
     <button id="menu" class="floating-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-expanded="false" aria-label="Menu foglio" title="Menu foglio" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>

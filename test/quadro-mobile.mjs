@@ -793,8 +793,102 @@ async function startupLoadingTest() {
     return true;
   } finally { await ctx.close(); }
 }
+async function scrollPositionTest() {
+  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale:'it-IT' });
+  try {
+    await ctx.addInitScript({path:fixtureScript});
+    let viewer = await ctx.newPage();
+    await viewer.goto(origin);
+    await menuAction(viewer,'Apri foglio');
+    const bytes = await viewer.evaluate(() => {
+      const { unzipSync, zipSync, strFromU8, strToU8 } = window.fflate;
+      const files = unzipSync(window.QuadroDemo());
+      for (const n of [1,2]) {
+        const path = `xl/worksheets/sheet${n}.xml`;
+        const rows = Array.from({length:100},(_,i) => {
+          const row = i+12;
+          return `<row r="${row}" ht="${i%3 ? 26 : 38}" customHeight="1"><c r="A${row}" t="inlineStr"><is><t>Serie ${row}</t></is></c></row>`;
+        }).join('');
+        files[path] = strToU8(strFromU8(files[path]).replace('</sheetData>',rows+'</sheetData>'));
+      }
+      return Array.from(zipSync(files));
+    });
+    await viewer.locator('#file').setInputFiles({name:'Posizioni.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from(bytes)});
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await viewer.waitForFunction(() => document.getElementById('file-info').textContent.includes('Disponibile offline'));
+    const topButton = () => viewer.getByRole('button',{name:'Torna in cima al foglio',exact:true});
+    const content = () => viewer.locator('#content');
+    const openTab = async name => {
+      await showMenu(viewer);
+      await viewer.locator('#tabs button').filter({hasText:name}).click();
+      await viewer.getByRole('heading',{name,exact:true}).waitFor();
+    };
+    const scrollTo = async top => content().evaluate((el,n) => { el.scrollTop = n; },top);
+    const y = async () => content().evaluate(el => el.scrollTop);
+    const visibleRow = () => content().evaluate(el => {
+      const top = el.getBoundingClientRect().top;
+      return [...el.querySelectorAll('tr[data-row]')].find(row => row.getBoundingClientRect().bottom > top)?.dataset.row;
+    });
+    await topButton().waitFor({state:'hidden'});
+    await scrollTo(2010);
+    await topButton().waitFor();
+    const rowA = await visibleRow();
+    const menuBox = await viewer.locator('#menu').boundingBox();
+    const topBox = await topButton().boundingBox();
+    assert.ok(menuBox.y - (topBox.y + topBox.height) >= 15);
+    await topButton().evaluate(el => {
+      const {x,y,width,height} = el.getBoundingClientRect();
+      const point = {clientX:x+width/2,clientY:y+height/2,bubbles:true,cancelable:true,button:0,detail:1};
+      el.dispatchEvent(new PointerEvent('pointerdown',{...point,isPrimary:true,pointerType:'touch',pointerId:1}));
+      el.dispatchEvent(new MouseEvent('click',{...point,clientY:point.clientY+15}));
+    });
+    assert.equal(await visibleRow(),rowA);
+    await openTab('Allenamento B');
+    assert.equal(await y(),0);
+    await scrollTo(1280);
+    await topButton().waitFor();
+    const rowB = await visibleRow();
+    await openTab('Allenamento A');
+    assert.equal(await visibleRow(),rowA);
+    await openTab('Allenamento B');
+    assert.equal(await visibleRow(),rowB);
+
+    await viewer.close();
+    viewer = await ctx.newPage();
+    await viewer.goto(origin);
+    await viewer.getByRole('heading',{name:'Allenamento B',exact:true}).waitFor();
+    await topButton().waitFor();
+    assert.equal(await visibleRow(),rowB);
+    await viewer.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await ctx.setOffline(true);
+    await viewer.reload();
+    await viewer.getByRole('heading',{name:'Allenamento B',exact:true}).waitFor();
+    assert.equal(await visibleRow(),rowB);
+    await topButton().tap();
+    assert.equal(await y(),0);
+    await topButton().waitFor({state:'hidden'});
+    await viewer.reload();
+    await viewer.getByRole('heading',{name:'Allenamento B',exact:true}).waitFor();
+    assert.equal(await y(),0);
+
+    await ctx.setOffline(false);
+    await setHome(viewer,'Allenamento A');
+    await scrollTo(1280);
+    await topButton().waitFor();
+    await viewer.evaluate(() => {
+      const key = 'quadro:view:home:file:Posizioni.xlsx';
+      const home = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key,JSON.stringify({...home,day:'2000-1-1'}));
+    });
+    await viewer.reload();
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    assert.equal(await y(),0);
+    return true;
+  } finally { await ctx.close(); }
+}
 try {
   const startupLoading = await startupLoadingTest();
+  const scrollPosition = await scrollPositionTest();
   await page.goto(origin);
   await page.locator('#empty-open').waitFor();
   assert.equal(await page.locator('#content table').count(),0);
@@ -1167,7 +1261,7 @@ try {
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
     publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, offlineGoogle, callback, iPhoneTimer, languages, offline:true, offlineExcelDownload:true, legacyRedirect:true,
-    startupLoading, numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
+    startupLoading, scrollPosition, numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
 } finally {
   await context.close();
   await browser.close();

@@ -33,7 +33,7 @@
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
-  let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '';
+  let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '', scrollSaveTimer = 0;
 
   function node(tag, attrs, ...content) {
     const el = document.createElement(tag);
@@ -379,6 +379,7 @@
     const known = dailyHome || visible.find(sheet => sheet.name === last) || visible.find(sheet => sheet.name === saved?.name) ||
       visible.find(sheet => sheet.name === home?.name) || visible[0];
     const nextSheet = next.sheet(known.name);
+    saveScrollPosition();
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
     snapshotStored = !!saved?.bytes;
     googleReadFailed = false;
@@ -401,7 +402,7 @@
     $('file-name').textContent = name;
     status(meta.kind === 'link' ? t('Copia da Google Fogli. Puoi aprire l’originale dal menu Apri foglio.') :
       meta.kind === 'google' && !google?.valid() ? t('Ultima lettura disponibile. Ricollega Google per aggiornare i dati.') : '');
-    draw({ anchor:sameTab ? view.anchor : null });
+    draw(sameTab ? { anchor:view.anchor } : { verticalAnchor:dailyHome ? null : savedScrollPosition() });
     scheduleBatch();
     const stored = persist();
     if (dailyHome) markHomeDay(meta,dailyHome.name,today);
@@ -412,8 +413,9 @@
     if (!target || target.hidden && !fromLink) {
       status(t('Il collegamento punta a un foglio non disponibile.'), true); return false;
     }
+    saveScrollPosition();
     active = target; focused = null; measured = new Map();
-    if (!fromLink) { draw(); persist(); refreshVisible(); }
+    if (!fromLink) { draw({ verticalAnchor:savedScrollPosition() }); persist(); refreshVisible(); }
     return true;
   }
   function go(target) {
@@ -746,6 +748,32 @@
     const i = indexAt(colTape, viewport.scrollLeft), j = indexAt(rowTape, viewport.scrollTop);
     return { col:columns[i], row:rows[j], dx:viewport.scrollLeft-colTape[i], dy:viewport.scrollTop-rowTape[j] };
   }
+  const scrollPositionKey = () => 'quadro:view:scroll:' + JSON.stringify([
+    source.id ? 'google' : 'file', source.id || bookId, active.name
+  ]);
+  function saveScrollPosition() {
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = 0;
+    if (!active) return;
+    const anchor = gridAnchor();
+    if (!anchor) return;
+    const position = JSON.stringify({ row:anchor.row, dy:Math.round(anchor.dy), calendar:expandedCalendars.has(calendarKey()) });
+    try {
+      const key = scrollPositionKey();
+      if (localStorage.getItem(key) !== position) localStorage.setItem(key,position);
+    } catch {}
+  }
+  function savedScrollPosition() {
+    try {
+      const position = JSON.parse(localStorage.getItem(scrollPositionKey()));
+      if (!Number.isInteger(position?.row) || position.row < 1 || !Number.isFinite(position.dy)) return null;
+      if (position.calendar) expandedCalendars.add(calendarKey());
+      return position;
+    } catch { return null; }
+  }
+  function updateScrollTopButton() {
+    $('scroll-top').hidden = !active || $('content').scrollTop <= 64;
+  }
   function offsetAt(tape, index, delta) {
     if (index < 0) return 0;
     return tape[index] + Math.max(0, Math.min(delta, tape[index+1]-tape[index]-1));
@@ -835,11 +863,17 @@
     const stretch = used > 0 ? Math.max(1, usableWidth / used) : 1;
     colTape = makeTape(natural, size => size * stretch);
     const position = options.target || options.anchor;
-    const scroll = position ? [
-      offsetAt(colTape, columns.indexOf(position.col), position.dx ?? 0),
-      offsetAt(rowTape, rows.indexOf(position.row), position.dy ?? 0)
-    ] : options.scroll || [0, 0];
+    const vertical = options.verticalAnchor;
+    let scroll = options.scroll || [0, 0];
+    if (position) {
+      scroll = [offsetAt(colTape, columns.indexOf(position.col), position.dx ?? 0),
+        offsetAt(rowTape, rows.indexOf(position.row), position.dy ?? 0)];
+    } else if (vertical) {
+      const nearestRow = rows.findIndex(row => row >= vertical.row);
+      scroll = [0, offsetAt(rowTape, nearestRow < 0 ? rows.length - 1 : nearestRow, vertical.dy)];
+    }
     paint(scroll, true);
+    updateScrollTopButton();
     $('download').disabled = !book;
     $('download').title = changeCount() ? t('{count} modifiche nella copia',{count:changeCount()}) : t('Scarica la cartella di lavoro');
   }
@@ -1630,6 +1664,13 @@
   }));
   $('link-back').addEventListener('click', backToLink);
   $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
+  $('scroll-top').addEventListener('click', () => {
+    const viewport = $('content');
+    viewport.focus({ preventScroll:true });
+    paint([viewport.scrollLeft, 0],true);
+    updateScrollTopButton();
+    saveScrollPosition();
+  });
   $('google-reconnect').addEventListener('click',reconnectGoogle);
   $('google-retry-read').addEventListener('click',activateGoogleView);
   $('edit-reconnect').addEventListener('click',reconnectGoogle);
@@ -1692,7 +1733,7 @@
     if (!event.isPrimary || event.button !== 0) return;
     const { clientX:x, clientY:y, pointerId } = event;
     const button = !document.querySelector('dialog:modal') && overlayButtonAt(x,y);
-    overlayPress = button ? { button,x,y,pointerId } : null;
+    overlayPress = button ? { button,x,y,pointerId,direct:button.contains(event.target) } : null;
   },true);
   document.addEventListener('pointercancel',event => {
     if (event.pointerId === overlayPress?.pointerId) overlayPress = null;
@@ -1700,15 +1741,22 @@
   document.addEventListener('click',event => {
     const press = overlayPress;
     overlayPress = null;
+    const { clientX:x, clientY:y } = event;
+    const distance = press ? Math.hypot(x-press.x,y-press.y) : Infinity;
+    const deliberateTopTap = press?.button.id === 'scroll-top' && press.direct && distance <= 10;
+    if (event.detail && event.target.closest('#scroll-top') && !deliberateTopTap) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if ((press || event.detail) && $('content').contains(event.target)) {
       // The grid can receive a touch click from a control layered above it.
       const modal = document.querySelector('dialog:modal');
-      const { clientX:x, clientY:y } = event;
       const button = !modal && (press?.button || overlayButtonAt(x,y));
       if (modal || button) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (button && (!press || Math.hypot(x-press.x,y-press.y) <= 24) &&
+        if (button && (button.id === 'scroll-top' ? deliberateTopTap : !press || distance <= 24) &&
             !button.disabled && button.getClientRects().length) button.click();
         return;
       }
@@ -1748,8 +1796,9 @@
     if (!batchTimer) scheduleBatch();
   });
   $('content').addEventListener('scroll', () => {
+    if (!scrollSaveTimer) scrollSaveTimer = setTimeout(saveScrollPosition,250);
     if (frame) return;
-    frame = requestAnimationFrame(() => { frame = 0; paint(); });
+    frame = requestAnimationFrame(() => { frame = 0; paint(); updateScrollTopButton(); });
     clearTimeout(readTimer);
     if (source?.kind === 'google') readTimer = setTimeout(() => refreshVisible(false), 250);
   }, { passive: true });
@@ -1788,6 +1837,7 @@
     if (!batchIssues.size && !batchPaused) savePendingBatch(true);
   };
   window.addEventListener('pagehide',() => {
+    saveScrollPosition();
     if (stageOpenEditor()) {
       $('edit-dialog').close(); edited = null;
       paint(null,true);
@@ -1795,7 +1845,10 @@
     flushBeforeLeaving();
   });
   document.addEventListener('visibilitychange',() => {
-    if (document.hidden) flushBeforeLeaving();
+    if (document.hidden) {
+      saveScrollPosition();
+      flushBeforeLeaving();
+    }
     else scheduleBatch();
   });
   document.addEventListener('visibilitychange',checkDailyHome);

@@ -74,6 +74,9 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .floating { position: fixed; z-index: 6; right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); display: flex; gap: .42rem; }
 .floating-button { border: 1px solid #c9d9cf; border-radius: 16px; width: 46px; height: 46px; display: grid; place-items: center; background: #fff; color: var(--accent); box-shadow: 0 2px 4px #102e1d18, 0 6px 16px #102e1d20; padding: 0; }
 .floating-button .ui-icon { width: 1.45rem; height: 1.45rem; }
+#scroll-top { position: absolute; inset: auto 1px calc(100% + 1rem) auto; width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 2px 6px #102e1d18; }
+#scroll-top .ui-icon { width: 1.05rem; height: 1.05rem; }
+body:has(dialog[open]) #scroll-top { display: none; }
 #menu { background: var(--accent); color: #fff; border-color: var(--accent); }
 #menu .ui-icon { fill: currentColor; stroke: none; }
 #menu.opening circle { animation: menu-dot 130ms ease-in-out both; }
