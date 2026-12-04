@@ -47,6 +47,7 @@ async function checkDialog(tab, name, shot) {
   return sizes;
 }
 async function menuAction(tab, name) {
+  await tab.locator('#workbook-loading').waitFor({state:'hidden'});
   if (name === 'Apri foglio' && await tab.locator('#empty-open').isVisible()) {
     await tab.locator('#empty-open').click();
   } else {
@@ -722,7 +723,78 @@ async function languageTest() {
     return true;
   } finally { await ctx.close(); }
 }
+async function startupLoadingTest() {
+  const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale:'it-IT' });
+  try {
+    await ctx.addInitScript({path:fixtureScript});
+    await ctx.addInitScript(() => {
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (name, version) => {
+        const request = open(name, version);
+        if (name === 'quadro-fogli') {
+          indexedDB.open = open;
+          // Hold the first database-open callback while the rest of the shell loads.
+          Object.defineProperty(request, 'onsuccess', { set(callback) {
+            request.addEventListener('success', () => {
+              window.resumeWorkbookRestore = () => callback.call(request);
+            });
+          } });
+        }
+        return request;
+      };
+    });
+    const viewer = await ctx.newPage();
+    const loading = viewer.locator('#workbook-loading');
+    async function checkLoading(animation) {
+      await viewer.waitForFunction(() => window.resumeWorkbookRestore);
+      await loading.waitFor();
+      assert.equal(await loading.getByText('Caricamento di Quadro…').isVisible(), true);
+      assert.equal(await viewer.locator('#content').getAttribute('aria-busy'), 'true');
+      assert.equal(await viewer.locator('#empty-open, #empty-settings').evaluateAll(nodes => nodes.some(el => el.getClientRects().length)), false);
+      assert.equal(await loading.locator('.workbook-spinner').evaluate(el => getComputedStyle(el).animationName), animation);
+      await viewer.evaluate(() => window.resumeWorkbookRestore());
+      await loading.waitFor({state:'hidden'});
+      assert.equal(await viewer.locator('#content').getAttribute('aria-busy'), 'false');
+    }
+    await viewer.goto(origin);
+    await checkLoading('spin');
+    await viewer.locator('#empty-open').waitFor();
+    assert.equal(await viewer.locator('#restore-error').isVisible(), false);
+    await menuAction(viewer,'Apri foglio');
+    const bytes = await viewer.evaluate(() => Array.from(window.QuadroDemo()));
+    await viewer.locator('#file').setInputFiles({name:'Ripristino.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from(bytes)});
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    await viewer.waitForFunction(() => document.getElementById('file-info').textContent.includes('Disponibile offline'));
+
+    await viewer.emulateMedia({reducedMotion:'reduce'});
+    await ctx.setOffline(true);
+    await viewer.reload();
+    await checkLoading('none');
+    await viewer.getByRole('heading',{name:'Allenamento A',exact:true}).waitFor();
+    assert.equal(await viewer.locator('#empty-open').isVisible(), false);
+    await ctx.setOffline(false);
+
+    await viewer.evaluate(() => new Promise((resolve,reject) => {
+      const request = indexedDB.open('quadro-fogli',1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('session','readwrite');
+        tx.objectStore('session').delete('workbook');
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    }));
+    await viewer.reload();
+    await checkLoading('none');
+    await viewer.getByRole('alert').getByText('Quadro non ha potuto riaprire il foglio salvato sul dispositivo.').waitFor();
+    await viewer.locator('#restore-retry').waitFor();
+    await viewer.locator('#empty-open').waitFor();
+    return true;
+  } finally { await ctx.close(); }
+}
 try {
+  const startupLoading = await startupLoadingTest();
   await page.goto(origin);
   await page.locator('#empty-open').waitFor();
   assert.equal(await page.locator('#content table').count(),0);
@@ -1095,7 +1167,7 @@ try {
   await context.setOffline(false);
   console.log(JSON.stringify({ demoMs: Math.round(demoTime), pickerMs: Math.round(pickerTime), download: true,
     publicGoogle: process.env.QUADRO_PUBLIC_TEST === '1', real, live, offlineGoogle, callback, iPhoneTimer, languages, offline:true, offlineExcelDownload:true, legacyRedirect:true,
-    numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
+    startupLoading, numericKeyboard:true, order:true, menuOpening:true, defaultHiddenCoordinates:true, lightweightSave:true, viewport:'390x844', engine }));
 } finally {
   await context.close();
   await browser.close();

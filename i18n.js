@@ -159,6 +159,8 @@
     "Ci sono modifiche da inviare a Google. Aprire un altro file e lasciare la bozza su questo dispositivo?": "There are changes waiting to be sent to Google. Open another file and keep this draft on this device?",
     "Hai modifiche da scaricare. Vuoi aprire un altro foglio e lasciare questa copia?": "You have changes to download. Open another spreadsheet and leave this copy?",
     "Apertura in corso…": "Opening…",
+    "Caricamento di Quadro…": "Loading Quadro…",
+    "Quadro non ha potuto riaprire il foglio salvato sul dispositivo.": "Quadro couldn’t reopen the spreadsheet saved on this device.",
     "Impossibile aprire il foglio.": "Could not open the spreadsheet.",
     "Scegli un foglio Google": "Choose a Google spreadsheet",
     "Apri originale": "Open original",

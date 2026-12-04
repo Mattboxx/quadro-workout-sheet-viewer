@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg?v=37" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icon-180.png?v=37" sizes="180x180">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=40">
+  <link rel="stylesheet" href="app.css?v=41">
   <script defer src="../i18n.js"></script>
   <script defer src="fflate.js"></script>
   <script defer src="expressions.js"></script>
@@ -21,7 +21,7 @@
   <script defer src="../google.js?v=36"></script>
   <script defer src="google-live.js?v=36"></script>
   <script defer src="timer.js"></script>
-  <script defer src="app.js?v=40"></script>
+  <script defer src="app.js?v=41"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -53,11 +53,23 @@
     <symbol id="i-erase" viewBox="0 0 24 24"><path d="m9 19-4.6-4.6a2 2 0 0 1 0-2.8l7.2-7.2a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 19m-4 0h12M7.5 8.5l8 8"/></symbol>
   </svg>
   <h1 id="sheet-name" class="sr-only">Quadro</h1>
-  <main id="content" class="grid" tabindex="0" aria-labelledby="sheet-name">
-    <div class="empty-start"><div class="empty-actions">
-      <button id="empty-open" class="button primary" type="button" aria-haspopup="dialog" disabled><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button>
-      <button id="empty-settings" class="button secondary" type="button" aria-label="Impostazioni" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
-    </div></div>
+  <div id="workbook-loading" class="workbook-loading" role="status">
+    <span class="workbook-spinner" aria-hidden="true"></span>
+    <p id="workbook-loading-label">Caricamento di Quadro…</p>
+  </div>
+  <main id="content" class="grid" tabindex="0" aria-labelledby="sheet-name" aria-busy="true">
+    <div id="empty-start" class="empty-start" hidden>
+      <div>
+        <div id="restore-error" class="restore-error" hidden>
+          <p class="notice bad" role="alert">Quadro non ha potuto riaprire il foglio salvato sul dispositivo.</p>
+          <button id="restore-retry" class="button secondary" type="button">Riprova</button>
+        </div>
+        <div class="empty-actions">
+          <button id="empty-open" class="button primary" type="button" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-folder"/></svg>Apri foglio</button>
+          <button id="empty-settings" class="button secondary" type="button" aria-label="Impostazioni" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        </div>
+      </div>
+    </div>
   </main>
   <div id="status" role="status" class="status" hidden></div>
   <div id="top-bars">

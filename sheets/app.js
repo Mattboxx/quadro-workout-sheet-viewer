@@ -28,6 +28,7 @@
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
   let editorText = '', editorSheet, editorFrame;
   let changedCopy = false, snapshotStored = false, opening = false, dbPromise, googleListRequest = 0;
+  let restoring = true;
   let orderingTabs = false, tabDrag;
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
@@ -1338,9 +1339,18 @@
     if (pending.size) return confirm(t('Ci sono modifiche da inviare a Google. Aprire un altro file e lasciare la bozza su questo dispositivo?'));
     return !changedCopy || confirm(t('Hai modifiche da scaricare. Vuoi aprire un altro foglio e lasciare questa copia?'));
   }
+  function updateLoadingView() {
+    const loading = restoring || (opening && !active);
+    $('workbook-loading').hidden = !loading;
+    $('content').setAttribute('aria-busy', String(loading));
+    const empty = $('empty-start');
+    if (empty) empty.hidden = loading || !!active;
+  }
   async function startOpen(task, refresh = false) {
     if (opening || saving || (!refresh && !mayReplace())) return;
     opening = true; $('open-dialog').setAttribute('aria-busy', 'true');
+    if (!active) $('workbook-loading-label').textContent = t('Apertura in corso…');
+    updateLoadingView();
     updateBatchBar();
     const buttons = document.querySelectorAll('#url-form button, #choose, #google-connect, #google-refresh, #google-picker, #google-list button');
     buttons.forEach(el => { el.disabled = true; });
@@ -1361,6 +1371,7 @@
     }
     finally {
       opening = false; $('open-dialog').removeAttribute('aria-busy');
+      updateLoadingView();
       buttons.forEach(el => { el.disabled = false; });
       updateBatchBar();
       scheduleBatch();
@@ -1593,6 +1604,7 @@
     else if (matches.length === 1) { event.preventDefault(); matches[0].click(); }
   });
   $('empty-open').addEventListener('click', openDialog);
+  $('restore-retry').addEventListener('click', () => location.reload());
   $('open').addEventListener('click', openDialog);
   $('google-connect').addEventListener('click', connectGoogle);
   $('google-picker').addEventListener('click', chooseFromDrive);
@@ -1929,11 +1941,18 @@
     try {
       const saved = await lastSession();
       if (source) return;
-      if (saved?.bytes && saved.source) {
+      if (saved) {
+        if (!saved.bytes || !saved.source) throw new Error('Incomplete saved workbook');
         const view = timerReturn?.key === homeKey(saved.source) ? timerReturn : null;
-        await load(saved.bytes,saved.source,view ? { ...saved,name:view.name } : saved,view);
+        load(saved.bytes,saved.source,view ? { ...saved,name:view.name } : saved,view);
       }
-    } catch {}
+    } catch {
+      const notice = $('restore-error');
+      if (notice) notice.hidden = false;
+    } finally {
+      restoring = false;
+      updateLoadingView();
+    }
     if (googleReturn) {
       const intent = sessionStorage.getItem('quadro-google-refresh');
       sessionStorage.removeItem('quadro-google-refresh');
@@ -1958,7 +1977,6 @@
       activateGoogleView();
     }
   }
-  $('empty-open').disabled = false;
   start();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange',updateFileInfo);

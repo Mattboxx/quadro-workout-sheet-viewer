@@ -64,8 +64,11 @@ th, td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px sol
 .chart-legend i { width: .62rem; height: .62rem; border-radius: 50%; }
 .spacer > td, .column-spacer { border: 0; }
 .empty { padding: 1rem; color: var(--muted); }
-.empty-start { min-height: 100%; display: grid; place-items: center; }
-.empty-actions { display: flex; align-items: center; gap: .5rem; }
+.workbook-loading { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: .8rem; padding: 1rem; text-align: center; color: var(--muted); font-size: .925rem; font-weight: 600; }
+.workbook-spinner { width: 2rem; height: 2rem; border: 3px solid #d5e5db; border-top-color: var(--accent); border-radius: 50%; animation: spin 750ms linear infinite; }
+.empty-start { min-height: 100%; display: grid; place-items: center; padding: 1rem; }
+.empty-actions { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.restore-error { display: grid; justify-items: center; gap: .5rem; max-width: 24rem; margin-bottom: 1rem; }
 .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .ui-icon { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .floating { position: fixed; z-index: 6; right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); display: flex; gap: .42rem; }
@@ -271,6 +274,7 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
   #menu-dialog .sheet-list { max-height: calc(100dvh - 9rem); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .workbook-spinner { animation: none; }
   .panel[open], .panel::backdrop, #menu-dialog[open], #menu-dialog::backdrop, .panel[open] .dialog-icon .ui-icon, .selection-icon, #link-back:not([hidden]), #go-home:not([hidden]), #menu.opening circle,
   .panel[open].closing, .panel[open].closing::backdrop, #menu-dialog[open].closing, #menu-dialog[open].closing::backdrop,
   .panel[aria-busy=true] .notice:not(.bad)::before { animation: none; }
