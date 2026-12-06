@@ -13,6 +13,8 @@
   const indexWidth = () => showCoordinates ? 35 : 0;
   const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  // The workout template links its return confirmation to the mode menu; accept any arrow style.
+  const returnConfirmation = /^Conferma Rientro(?:\s*(?:→|➡️?))?$/u;
   const draftKey = 'quadro:google:draft';
   const pendingPrefix = 'quadro:google:pending:';
   const renewLead = 2 * 60 * 1000;
@@ -546,7 +548,7 @@
     }
     if (cell.link) {
       const destination = cell.link.internal;
-      if (destination && (!destination.sheet || destination.sheet === active.name) && text === 'Conferma Rientro →') {
+      if (destination && (!destination.sheet || destination.sheet === active.name) && returnConfirmation.test(String(text).trim())) {
         const mode = presentCell(active.cells.get(destination.name));
         if (mode && valueOf(mode) === 'Rientro') return node('span', { class:'cell-content' }, t('Rientro registrato'));
         if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
@@ -1350,9 +1352,15 @@
   function settleEditViewport() {
     editorViewportChecks.forEach(clearTimeout);
     if (!$('edit-dialog').open) { editorViewportChecks = []; return; }
+    if (document.activeElement?.tagName !== 'INPUT') resetPageScroll();
     fitEditToViewport();
     // Re-read after the platform has animated the keyboard, even if an event was dropped.
-    editorViewportChecks = [50,150,300,550,850].map(delay => setTimeout(fitEditToViewport,delay));
+    editorViewportChecks = [50,150,300,550,850,1200,1700].map(delay => setTimeout(fitEditToViewport,delay));
+  }
+  function resetPageScroll() {
+    // The page never scrolls itself; iOS can leave it shifted after the keyboard closes,
+    // and the next keyboard then covers the bottom of the editor.
+    if (window.scrollX || window.scrollY) window.scrollTo(0,0);
   }
   function options(cell) {
     const choices = cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
@@ -1371,7 +1379,12 @@
     return label ? t(label[2]) : '';
   }
   function optionValue(cell, raw) {
-    return typeof valueOf(cell) === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
+    const current = valueOf(cell);
+    if (raw === '' || !Number.isFinite(Number(raw))) return raw;
+    if (typeof current === 'number') return Number(raw);
+    // Sheets and Excel store a numeric dropdown choice as a number, so formulas such as ISNUMBER see it.
+    const plainNumber = /^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) && !/^[-+]?0\d/.test(raw);
+    return current === '' && plainNumber && !cell.style?.text ? Number(raw) : raw;
   }
   function parseValue(cell, raw) {
     const text = raw.trim();
@@ -1829,6 +1842,7 @@
     if ($('edit-dialog').open) return;
     editorViewportChecks.forEach(clearTimeout);
     editorViewportChecks = [];
+    resetPageScroll();
     $('edit-dialog').classList.remove('viewport-fit');
     $('edit-dialog').scrollTop = 0;
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
@@ -1982,6 +1996,9 @@
   });
   window.visualViewport?.addEventListener('resize',fitEditToViewport);
   window.visualViewport?.addEventListener('scroll',fitEditToViewport);
+  window.addEventListener('scroll',fitEditToViewport,{passive:true});
+  // The keyboard can grow while typing (suggestion bar), sometimes without a viewport event.
+  $('edit-form').addEventListener('input',() => requestAnimationFrame(fitEditToViewport));
   $('edit-field').addEventListener('focusin',settleEditViewport);
   $('edit-field').addEventListener('focusout',() => requestAnimationFrame(settleEditViewport));
   $('edit-field').addEventListener('click',event => {
