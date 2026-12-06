@@ -253,12 +253,12 @@ form select { appearance: none; padding-right: 1.85rem; background: linear-gradi
 #edit-dialog.viewport-fit {
   position: fixed;
   inset: auto;
-  top: calc(var(--edit-bottom) - .3rem);
+  top: calc(var(--edit-bottom) - .5rem);
   left: var(--edit-center);
   translate: -50% -100%;
   margin: 0;
   width: min(var(--edit-max-width,440px), calc(var(--edit-width) - .7rem));
-  max-height: calc(var(--edit-height) - .6rem);
+  max-height: calc(var(--edit-height) - .8rem);
   padding-bottom: .5rem;
   overflow: auto;
 }

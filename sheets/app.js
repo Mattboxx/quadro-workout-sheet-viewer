@@ -1352,9 +1352,15 @@
   function settleEditViewport() {
     editorViewportChecks.forEach(clearTimeout);
     if (!$('edit-dialog').open) { editorViewportChecks = []; return; }
+    if (document.activeElement?.tagName !== 'INPUT') resetPageScroll();
     fitEditToViewport();
     // Re-read after the platform has animated the keyboard, even if an event was dropped.
-    editorViewportChecks = [50,150,300,550,850].map(delay => setTimeout(fitEditToViewport,delay));
+    editorViewportChecks = [50,150,300,550,850,1200,1700].map(delay => setTimeout(fitEditToViewport,delay));
+  }
+  function resetPageScroll() {
+    // The page never scrolls itself; iOS can leave it shifted after the keyboard closes,
+    // and the next keyboard then covers the bottom of the editor.
+    if (window.scrollX || window.scrollY) window.scrollTo(0,0);
   }
   function options(cell) {
     const choices = cell.rule?.picks ?? book.options(active, cell, source.kind === 'google' ? remote : changes);
@@ -1836,6 +1842,7 @@
     if ($('edit-dialog').open) return;
     editorViewportChecks.forEach(clearTimeout);
     editorViewportChecks = [];
+    resetPageScroll();
     $('edit-dialog').classList.remove('viewport-fit');
     $('edit-dialog').scrollTop = 0;
     if (edited && !reconnecting && source?.kind === 'google') clearGoogleDraft(active.name,edited.name);
@@ -1989,6 +1996,9 @@
   });
   window.visualViewport?.addEventListener('resize',fitEditToViewport);
   window.visualViewport?.addEventListener('scroll',fitEditToViewport);
+  window.addEventListener('scroll',fitEditToViewport,{passive:true});
+  // The keyboard can grow while typing (suggestion bar), sometimes without a viewport event.
+  $('edit-form').addEventListener('input',() => requestAnimationFrame(fitEditToViewport));
   $('edit-field').addEventListener('focusin',settleEditViewport);
   $('edit-field').addEventListener('focusout',() => requestAnimationFrame(settleEditViewport));
   $('edit-field').addEventListener('click',event => {
