@@ -131,6 +131,7 @@
         date: [14,15,16,17,22,27,30,36,50,57].includes(fmtId) || /[yd]/.test(strip),
         time: [18,19,20,21,45,46,47].includes(fmtId) || /h|s/.test(strip),
         percent: fmtId === 9 || fmtId === 10 || strip.includes('%'),
+        text: fmtId === 49 || strip === '@',
         numeric: numeric ? { minimumFractionDigits:Math.min(10, (decimal?.match(/0/g) || []).length),
           maximumFractionDigits:Math.min(10, decimal?.length || 0), useGrouping:standard.includes(',') } : null };
     });

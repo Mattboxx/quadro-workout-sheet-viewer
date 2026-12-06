@@ -13,6 +13,8 @@
   const indexWidth = () => showCoordinates ? 35 : 0;
   const headerHeight = () => showCoordinates ? 29 : 0;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  // The workout template links its return confirmation to the mode menu; accept any arrow style.
+  const returnConfirmation = /^Conferma Rientro(?:\s*(?:→|➡️?))?$/u;
   const draftKey = 'quadro:google:draft';
   const pendingPrefix = 'quadro:google:pending:';
   const renewLead = 2 * 60 * 1000;
@@ -546,7 +548,7 @@
     }
     if (cell.link) {
       const destination = cell.link.internal;
-      if (destination && (!destination.sheet || destination.sheet === active.name) && text === 'Conferma Rientro →') {
+      if (destination && (!destination.sheet || destination.sheet === active.name) && returnConfirmation.test(String(text).trim())) {
         const mode = presentCell(active.cells.get(destination.name));
         if (mode && valueOf(mode) === 'Rientro') return node('span', { class:'cell-content' }, t('Rientro registrato'));
         if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
@@ -1371,7 +1373,12 @@
     return label ? t(label[2]) : '';
   }
   function optionValue(cell, raw) {
-    return typeof valueOf(cell) === 'number' && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
+    const current = valueOf(cell);
+    if (raw === '' || !Number.isFinite(Number(raw))) return raw;
+    if (typeof current === 'number') return Number(raw);
+    // Sheets and Excel store a numeric dropdown choice as a number, so formulas such as ISNUMBER see it.
+    const plainNumber = /^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) && !/^[-+]?0\d/.test(raw);
+    return current === '' && plainNumber && !cell.style?.text ? Number(raw) : raw;
   }
   function parseValue(cell, raw) {
     const text = raw.trim();
