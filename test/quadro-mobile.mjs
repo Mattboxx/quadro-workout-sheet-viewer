@@ -306,6 +306,7 @@ async function mockGoogleSheets(ctx) {
           if (observed.readError) return Promise.resolve(json({error:{message:'Unable to parse range'}},400));
         } else {
           observed.guardReads++;
+          observed.guardFields = fields;
           if (!['protectedRanges(', 'themeColors(colorType,color)'].every(field => fields?.includes(field))) {
             return Promise.resolve(json({error:{message:'Controllo di salvataggio incompleto'}},400));
           }
@@ -332,7 +333,7 @@ async function mockGoogleSheets(ctx) {
                   { effectiveFormat:{backgroundColorStyle:{themeColor:'ACCENT1'}} } : {}) };
               }
               return { userEnteredValue,dataValidation:nativeRule(ref),
-                ...(observed.inactive && isA && ref === 'C4' ? { effectiveFormat:{backgroundColorStyle:{
+                ...(observed.inactive && isA && ref === 'C4' && fields.includes('effectiveFormat') ? { effectiveFormat:{backgroundColorStyle:{
                   rgbColor:{red:238/255,green:242/255,blue:245/255}}} } : {}),
                 userEnteredFormat:{backgroundColorStyle:{rgbColor:{red:1,green:.945,blue:.74}}} };
             }) })) });
@@ -500,7 +501,28 @@ async function connectedGoogleTest() {
     await saved(1);
     await setFlag('conflict',false);
     await blocked('protected','C4','57',/La cella è protetta o il foglio è stato spostato/);
-    await blocked('inactive','C4','57',/Il foglio ha disattivato questa cella/);
+    // A recent read lets the save guard skip computed fields; without one it still checks the live format.
+    assert.doesNotMatch(await live.evaluate(() => window.googleTest.guardFields),/effective|hyperlink/);
+    await setFlag('inactive',true);
+    const writesBeforeGuard = (await seenWrites()).length;
+    const guard = await live.evaluate(async () => {
+      const source = { id:'fake-book', canEdit:true };
+      const cell = { row:4, col:3, name:'C4', style:{} };
+      const attempt = async seen => {
+        try { await window.QuadroGoogle.writeBatch(source,[{ sheet:'Allenamento A',name:'C4',cell,value:58,expected:'diverso',seen }],{ mode:'auto' }); return 'salvato'; }
+        catch (error) { return (error.issues || []).map(issue => issue.message).join(' ') || error.message; }
+      };
+      const stale = await attempt(undefined);
+      const staleFields = window.googleTest.guardFields;
+      const fresh = await attempt({ style:{ fill:'#fff1bd' } });
+      return { stale, staleFields, fresh, freshFields:window.googleTest.guardFields };
+    });
+    assert.match(guard.stale,/Il foglio ha disattivato questa cella/);
+    assert.match(guard.staleFields,/effectiveFormat/);
+    assert.match(guard.fresh,/La cella è cambiata in Google Fogli/);
+    assert.doesNotMatch(guard.freshFields,/effective/);
+    assert.equal((await seenWrites()).length,writesBeforeGuard);
+    await setFlag('inactive',false);
     await setFlag('writeError',true);
     await stage('C3','66,5');
     await manual();

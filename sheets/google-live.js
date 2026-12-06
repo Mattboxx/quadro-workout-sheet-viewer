@@ -44,14 +44,16 @@
     return '#' + ['red','green','blue'].map(k => Math.round((rgb[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
   }
   const bg = (format, theme) => hex(format?.backgroundColorStyle, format?.backgroundColor, theme);
-  function checkCell(cell, sheet, theme, pos, policy, label) {
+  function checkCell(cell, sheet, theme, pos, policy, label, seen) {
     if (sheet.properties.hidden || protectedCell(sheet, pos)) throw new Error(t('La cella è protetta o il foglio è stato spostato.'));
-    if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || (!cell.userEnteredValue && cell.effectiveValue)) {
+    // Computed parts (effective value and format, hyperlink) come from the last read when the guard skipped them.
+    const spilled = !cell.userEnteredValue && ('effectiveValue' in cell ? !!cell.effectiveValue : !!seen?.calculated);
+    if (cell.userEnteredValue?.formulaValue || cell.dataSourceFormula || spilled) {
       throw new Error(t('La cella appartiene a un calcolo. Aggiorna il foglio per rivedere i campi.'));
     }
-    if (cell.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error(t('La cella è un collegamento.'));
+    if (cell.hyperlink || seen?.hyperlink || cell.textFormatRuns?.some(run => run.format?.link)) throw new Error(t('La cella è un collegamento.'));
     const original = bg(cell.userEnteredFormat, theme);
-    const effective = bg(cell.effectiveFormat, theme);
+    const effective = cell.effectiveFormat || !seen ? bg(cell.effectiveFormat, theme) : seen.style?.fill || '';
     if (W.inactiveFill(original,effective) || pos.placeholder && W.inactiveFill('',effective || original)) {
       throw new Error(t('Il foglio ha disattivato questa cella. Aggiorna i dati da Google.'));
     }
@@ -72,8 +74,10 @@
       canEdit: meta.capabilities?.canEdit === true, gids, bounds, theme: grid.properties?.spreadsheetTheme,
       url: 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(target.id) + '/edit' } };
   }
-  const guardFields = 'userEnteredValue,effectiveValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
-    + 'effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink,textFormatRuns(format(link)),dataSourceFormula,dataValidation';
+  // Stored fields answer at once; computed ones wait for Google to recalculate the whole book (several seconds).
+  const guardFields = 'userEnteredValue,userEnteredFormat(backgroundColor,backgroundColorStyle),'
+    + 'textFormatRuns(format(link)),dataSourceFormula,dataValidation';
+  const computedGuardFields = ',effectiveValue,effectiveFormat(backgroundColor,backgroundColorStyle),hyperlink';
   const gridKey = (row,col) => row + ':' + col;
   function indexedCells(sheet) {
     const cells = new Map();
@@ -114,16 +118,17 @@
     for (let i=0; i<entries.length; i+=35) {
       const group = entries.slice(i,i+35);
       const ranges = group.filter(entry => entry.cell).map(inspectionRange);
-      const grid = ranges.length ? await client.grid(source.id,ranges,guardFields,{ protection:true }) : {};
+      const computed = group.some(entry => entry.cell && !entry.seen);
+      const grid = ranges.length ? await client.grid(source.id,ranges,guardFields + (computed ? computedGuardFields : ''),{ protection:true }) : {};
       const tabs = new Map((grid.sheets || []).map(sheet => [sheet.properties.title,{ sheet,cells:indexedCells(sheet) }]));
       for (const entry of group) {
-        const { sheet, name, cell, value, expected } = entry;
+        const { sheet, name, cell, value, expected, seen } = entry;
         try {
           const tab = tabs.get(sheet);
           if (!cell || !tab) throw new Error(t('Cella non trovata. Aggiorna il foglio e verifica la posizione.'));
           const data = tab.cells.get(gridKey(cell.row,cell.col)) || {};
           const label = raw(tab.cells.get(gridKey(cell.row,cell.col-1))?.userEnteredValue);
-          const validation = checkCell(data,tab.sheet,grid.properties?.spreadsheetTheme,cell,policy,label);
+          const validation = checkCell(data,tab.sheet,grid.properties?.spreadsheetTheme,cell,policy,label,computed ? undefined : seen);
           const current = raw(data.userEnteredValue);
           if (Object.is(current,value)) continue;
           checkValue(validation,cell,value);

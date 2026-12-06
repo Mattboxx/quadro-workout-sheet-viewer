@@ -25,6 +25,8 @@
   let googleSessionTimer, reconnecting = false;
   let rule = { mode: 'auto', color: '' };
   let changes = new Map(), remote = new Map(), appearance = new Map(), linkHistory = [], reading, saving = false;
+  // When each sheet's appearance was last read from Google in this session; saves trust it for a few minutes.
+  const appearanceReadAt = new Map(), appearanceTrust = 10 * 60 * 1000;
   let pending = new Map(), batchIssues = new Map();
   let sending = new Map();
   let batchTimer, batchPaused = false, batchRetry = 0, rawDirty = false;
@@ -942,6 +944,7 @@
         else styles.delete(name);
       }
       appearance.set(sheet.name, styles);
+      appearanceReadAt.set(sheet.name, Date.now());
       redrawAtScroll(); persist();
     } catch (error) {
       if (reading === start && source === target && active === sheet) {
@@ -1080,7 +1083,9 @@
       const entries = [...pending.values()];
       if (!entries.length) return;
       sending = new Map(pending);
-      await google.writeBatch(target,entries.map(entry => ({ ...entry,cell:book.sheet(entry.sheet)?.cells.get(entry.name) })),rule);
+      const fresh = sheet => Date.now() - (appearanceReadAt.get(sheet) || 0) < appearanceTrust;
+      await google.writeBatch(target,entries.map(entry => ({ ...entry,cell:book.sheet(entry.sheet)?.cells.get(entry.name),
+        seen:fresh(entry.sheet) ? appearance.get(entry.sheet)?.get(entry.name) : undefined })),rule);
       for (const entry of entries) {
         acceptRemote(entry.sheet,[[entry.name,entry.value]]);
         appearance.get(entry.sheet)?.delete(entry.name);
