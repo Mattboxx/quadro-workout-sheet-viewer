@@ -220,7 +220,7 @@ Per restare coerente con le evidenze: sostituisci con lo stesso schema motorio e
 
 ### Adaptation prompt
 
-Copy one block into an AI assistant and fill in the first four lines. The prompt is self-contained, and the assistant does not need to open this page. If the assistant can read your Google Sheet, it can make the edits. Otherwise it gives you step-by-step instructions.
+Copy one block into an AI assistant and fill in the first lines. The prompt is self-contained, and the assistant does not need to open this page. If the assistant can read your Google Sheet, it can make the edits. Otherwise it gives you step-by-step instructions. The English prompt also has the assistant translate your copy into English.
 
 <details open>
 <summary>Italiano · Prompt per adattare la scheda</summary>
@@ -365,8 +365,9 @@ Goal, level and training experience: […]
 Available equipment, days per week, minutes per session, limitations or discomfort: […]
 What I would like to remove, add or change, even vaguely: […]
 Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
+Units (kg or lb): […]
 
-You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian and its algorithms are elaborate. Adapt it by changing only what is needed, without breaking the calculations, and keep it consistent with the scientific evidence. Reply in my language. Work in four phases and stop at the end of each one for my answer.
+You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian and its algorithms are elaborate. Adapt it by changing only what is needed, without breaking the calculations, and keep it consistent with the scientific evidence. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
 
 PHASE 1 · EXPLAIN THE CURRENT MODEL
 Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
@@ -380,12 +381,14 @@ For each change, state:
 - why it is consistent: movement pattern, muscles, role, reps, RIR, rest;
 - weekly sets per muscle before and after;
 - how hard it is in the workbook (easy, medium, hard) and which cells it touches.
+Add the translation plan: what you will translate, what must stay in Italian and why, and how you will check it.
 If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Do not invent sources: cite only studies or guidelines you are sure exist, otherwise say so. Wait for my approval.
 
 PHASE 4 · APPLY AND VERIFY
 - If you can edit the sheet, work only on my copy. Read the cells before and after each change and check that no formula returns an error.
 - If you cannot, give me step-by-step instructions, sheet by sheet, with exact cells and old → new values. Group repeated edits, e.g. "Calcoli, column F, rows 8, 38, 68 … 698: 8 → 10".
 - Do not have me re-import an Excel file as a new Google Sheet: tab IDs would change and internal links would stop working.
+- Apply the exercise changes first and check them, then translate.
 Finally, walk me through this check. Open the edited session at week 1 in Quadro and check the name, prescription and guide load. Enter test data (kg, reps, final RIR), then check the message under the sets and "Prossima: X kg". Check Volumi and Tempi. Then delete the test data.
 
 CURRENT MODEL (Italian names as they appear in the workbook)
@@ -479,6 +482,25 @@ SCIENTIFIC RULES
 - Keep the six-block structure, the RIR wave, and the push/pull and quad/hamstring balance.
 - Check in Tempi that each session fits the available minutes. If you must cut, remove isolation sets first.
 - Pain or medical conditions: do not diagnose; recommend a professional and suggest better-tolerated variants.
+
+TRANSLATING THE WORKBOOK
+Translate my copy into English: tab names, headings, labels, instructions, notes, the GUIDA tab and the guide sections of INIZIA QUI, exercise names, menu items and the text that formulas display (card titles, prescriptions, outcome messages, warnings, link labels). The result must work exactly like the Italian original.
+- Displayed text vs compared text. A text that is only displayed can be translated where it is. A text that formulas compare must change everywhere at once, or the logic breaks silently. That covers menu items (Sotto tono, Saltata, Rientro, Scarica, Non scaricare, Facile, Giusta, Molto dura, Pulita, Da migliorare, the Nota / stato items, Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta…) and status codes (MANCANO DATI, DATI NON VALIDI, VERIFICA DATI, OK, SALTATA, PARZIALE, Normale, Scarico, Fatto, Da fare…). Change it in all formulas on all tabs, in conditional formatting rules, in data validation lists and in values already entered in cells.
+- Method: replace the quoted literal inside formulas, e.g. "Saltata" → "Skipped" including the quotes, so longer strings are not hit by accident. Then fix what a replace cannot: validation lists, conditional formatting and cell values.
+- Watch for:
+  - formulas that test a prefix with a fixed length, e.g. LEFT(AO7;11)="MICROCARICO" or LEFT(x;7)="SCARICO": update the length too;
+  - texts built by joining pieces ("Serie "&n, "SETT. "&n);
+  - codes that start with another code (SCARICO and SCARICO FATICOSO).
+- Before each compared-text change, search every formula, rule and validation for the exact text. After the whole translation, compare the computed values of Calcoli, INIZIA QUI and every session against the values before: the only differences allowed are the translated words.
+- Keep these exactly as they are, because Quadro's code looks for them:
+  - "Altre settimane", the collapsible week calendar; Quadro shows its own translated label;
+  - "Conferma Rientro →", the inline confirm button.
+  Week labels may become "WEEK 1" … "WEEK 24", because Quadro accepts SETT. or WEEK. Write timers as "Rest 3:00": Quadro's timer recognises rest, recovery, timer and cardio followed by a duration.
+- Tab names: renaming a tab updates normal references automatically, and internal links use tab IDs, so they keep working. Conditional formatting reads Calcoli through text such as INDIRECT("Calcoli!BS3"): keep the names Calcoli and Archivio (both hidden), or update those rules.
+- Locale: the file uses Italian settings (decimal comma). You may keep them. If you switch to an English locale, check number entry, TEXT() formats and dates afterwards.
+- Units: keep kg unless I ask for lb. For lb, review smallest increments, starting loads and every kg limit in formulas and validations (e.g. 0–1000 kg loads, 30–350 kg bodyweight).
+- Without direct access to the sheet, a full translation by hand is not realistic, because there are thousands of formulas. In that case translate only the texts that formulas do not compare: labels, instructions, notes, GUIDA, exercise names. Give me a short Italian–English glossary for the menus and messages that stay in Italian.
+- Check: open every tab in Quadro at phone width. Make sure every menu opens and accepts a choice. Enter test data in week 1 of each session and check the outcome messages, "next load", the INIZIA QUI agenda and the deload decision in Recupero. Then delete the test data.
 
 DO NOT
 - Insert or delete rows or columns in the logs or in Calcoli.
