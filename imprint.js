@@ -419,7 +419,7 @@
         addAt(stat('caps', 'addome-ai-cavi'), p, 'C', row);
       }
     }
-    addAt(stat('renewBw'), 'Rinnovo', 'B', seek('Rinnovo', 'Peso ciclo nuovo'));
+    addAt(stat('renewBw'), 'Rinnovo', 'B', seek('Rinnovo', 'Nuovo peso (kg)') || seek('Rinnovo', 'Peso ciclo nuovo'));
     for (const row of grid.rowNumbers('Massimali', 'A')) {
       const name = v('Massimali', at('A', row));
       const found = program.sessions.flatMap(s => s.items.map(it => ({ s, it })))
