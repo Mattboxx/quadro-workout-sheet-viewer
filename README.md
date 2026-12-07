@@ -8,6 +8,8 @@ The example is a blank, Italian-language workout template. Sign in to Google to 
 
 **Building a plan with an AI assistant?** [Copy the workbook-authoring prompt](#workbook-authoring-prompt). Italian and English versions are included.
 
+**Adapting the example template?** Read [how it works and what you can change](#adapt-the-example-template), then copy the [adaptation prompt](#adaptation-prompt).
+
 ## Open a workbook
 
 | Source | How to open it | Where edits go |
@@ -133,6 +135,362 @@ Open [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/s
 The previous `/fogli/` address in this repository redirects to `/sheets/`. The GitHub project root and the Home Screen app scope stay the same.
 
 If iPhone opens a different web app after the timer shortcut runs, add Quadro to the Home Screen from `/sheets/` and test again. Check that edits have synced before removing a previous installation.
+
+## Adapt the example template
+
+The [example template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) is more than a log. It chooses loads, sets and deloads on its own. To swap exercises without breaking those calculations, read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
+
+<details open>
+<summary>Italiano · Com'è fatta la scheda e come adattarla</summary>
+
+### 1. In breve
+
+- **Quattro sedute fisse più una facoltativa:** Tirata, Gambe A, Spinta, Gambe B e Spalle (facoltativa). I giorni sono liberi; l'ordine proposto è Tirata, Gambe A, Spinta, Gambe B.
+- **Ciclo di 24 settimane** diviso in 6 blocchi da 4. Serie, ripetizioni, RIR e pause cambiano da un blocco all'altro.
+- **Carichi automatici:** dopo ogni seduta la scheda legge kg, ripetizioni e RIR finale e propone i kg della volta dopo.
+- **Scarico automatico** quando due settimane di fila mostrano cali e fatica. In ogni momento puoi forzarlo o annullarlo.
+- **Tutto è nel foglio:** formule normali di Google Fogli, senza script. Quadro serve solo a leggerlo e compilarlo dal telefono.
+
+### 2. Gli esercizi
+
+| Seduta | Esercizi in ordine | Scelte già previste |
+| --- | --- | --- |
+| Tirata | Trazioni zavorrate + back-off · Rematore bilanciere · Alzate posteriori · Alzate laterali · Curl bicipiti · Avambracci · Addome ai cavi · cyclette | Varianti ai cavi per posteriori e laterali. «Rematore supportato» è un posto libero, spento |
+| Gambe A | Bulgarian squat al multipower · Hip thrust · Leg curl seduto · Leg extension · Iperestensioni 45° · Calf raise in piedi | Back squat al posto del Bulgarian (Personalizza, righe 73–98) |
+| Spinta | Panca piana + back-off · Dips zavorrate · Alzate laterali (1 serie) · Pushdown tricipiti · Dragon flag + addome ai cavi · cyclette | Croci al posto dei dips; panca inclinata facoltativa (Personalizza B38); rotella, crunch con peso o alla sbarra per l'addome |
+| Gambe B | RDL bilanciere · Leg extension · Leg curl seduto · Adductor machine · Abductor machine · Calf raise seduto | Polpacci +1 serie per seduta, anche in Gambe A, quando il recupero è buono (Personalizza B39) |
+| Spalle (fac.) | Military press al multipower, 2 serie + 1 back-off · circuito di alzate · circolari facoltative | Sotto la panca, in Spinta, scegli se fare la Military qui, in Spinta o saltarla |
+
+**Ruoli.** Ogni esercizio ha un ruolo, e dal ruolo dipendono ripetizioni, RIR e pause.
+
+| Ruolo | Esempi | Ripetizioni | RIR | Pausa |
+| --- | --- | --- | --- | --- |
+| Fondamentale | trazioni, panca, rematore, dips, Military, Bulgarian, hip thrust, RDL | 4–12 secondo il blocco | 3 nella prima settimana del blocco, poi 2 | 2:30–4:00 |
+| Back-off | serie più leggere dopo trazioni, panca e Military | 6–12 | 3 | 2:30 |
+| Complementare | leg curl, leg extension, curl, pushdown, rematore supportato | 8–12 o 10–15 | 3 · 2 · 1 · 2 nelle 4 settimane | 2:00 |
+| Isolamento | alzate, adductor, abductor, avambracci, polpacci | 10–15 o 12–20 | 3 · 2 · 1 · 2 (avambracci e iperestensioni sempre 3) | 1:30–2:00 |
+| Addome | Dragon flag, crunch ai cavi e alternative | 4–15 | 1–3 | 1:30 |
+
+### 3. Il ciclo di 24 settimane
+
+| Blocco | Settimane | Fondamentali | Complementari | Isolamento |
+| --- | --- | --- | --- | --- |
+| Base e calibrazione | 1–4 | panca e trazioni 6–8, rematore e dips 8–10, gambe 8–12, RDL 6–10 | 8–12 | 10–15 |
+| Ipertrofia I | 5–8 | 8–10 (Bulgarian e hip thrust 8–12, RDL 6–10) | 10–15 | 12–20 |
+| Forza I | 9–12 | panca e trazioni 4–6, gli altri 6–8 | 8–12 | 10–15 |
+| Ipertrofia II | 13–16 | panca, trazioni e gambe 8–12; rematore e dips 8–10; RDL 6–10 | 10–15 | 12–20 |
+| Forza II | 17–20 | come Forza I | 8–12 | 10–15 |
+| Forza e massa | 21–23 | panca e trazioni 6–10, gli altri come nel blocco base | 8–12 | 10–15 |
+| Confronto | 24 | serie ridotte, per confrontare i risultati a fine ciclo | | |
+
+La prima settimana del ciclo usa 2 serie invece di 3 per calibrare i carichi. Con la Military in Spalle, le serie dirette pianificate in una settimana tipo sono: petto 7–8, dorsali 7–8, quadricipiti 8, femorali 9, glutei 3 (più 6 indirette), polpacci 6, deltoidi laterali 4, deltoidi posteriori 2–3, bicipiti 2 (più 7–8 indirette), tricipiti 2 (più 10–11 indirette), addome 4, adduttori 2, abduttori 2. Il foglio **Volumi** le conta per ogni settimana; le indirette valgono mezza serie.
+
+### 4. Come decide i carichi
+
+Dopo ogni seduta la scheda guarda kg usati, ripetizioni di ogni serie e RIR dell'ultima serie, e decide uno di questi esiti.
+
+- **Aggiungi ripetizioni:** stessi kg, finché tutte le serie arrivano in cima al range con il margine previsto.
+- **Microincrementa:** in cima al range con margine, i kg salgono di un passo minimo. Se succede due volte di fila con ampio margine, possono salire di due passi.
+- **Passo troppo grande:** se un passo vale più del 10% del carico, chiede ripetizioni oltre il range, fino a 20. Poi suggerisce un passo più piccolo o un altro attrezzo.
+- **Mantieni:** RIR più basso del previsto, oppure recupero settimanale scarso (1–2 su 5).
+- **Riduci:** seduta negativa, cioè tecnica non pulita, ripetizioni sotto il minimo o RIR molto sotto il previsto. I kg scendono di un passo; con due sedute negative di fila suggerisce di rivedere il volume.
+- **Stallo:** tre sedute confrontabili senza miglioramenti, con recupero buono.
+- **Cambio di blocco:** i nuovi kg si ricavano dall'1RM stimato, kg × (1 + (ripetizioni + RIR) / 30), entro −20% e +7,5% dell'ultimo carico.
+- **Zavorre:** per trazioni e dips il calcolo usa peso corporeo più zavorra; il peso viene da Monitoraggio.
+- **Scarico:** metà serie, RIR 4, circa il 12% di kg in meno e pause più brevi di 30 secondi. Scatta da solo dalla settimana 3, quando in ciascuna delle due settimane precedenti ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. In Recupero puoi scegliere «Scarica» o «Non scaricare».
+- **Pause adattive:** 30 secondi in più dopo una seduta negativa, con recupero scarso o se le ripetizioni calano più del 20% tra la prima e la seconda serie.
+- **Casi particolari:** una seduta «Sotto tono» non cambia il riferimento. «Rientro» alleggerisce le sedute dopo una pausa. «Stop mentale» e «Causa incerta» restano nel diario senza abbassare i carichi. Con dolore articolare la guida si sospende.
+
+### 5. Cosa puoi cambiare
+
+| Modifica | Difficoltà | Dove |
+| --- | --- | --- |
+| Usare le varianti già previste: Back squat, Croci, cavi, panca inclinata, addome, polpacci extra, Military | Facile | Menu in Personalizza e nelle sedute |
+| Sostituire un esercizio con uno dello stesso ruolo e degli stessi muscoli, per esempio rematore bilanciere → rematore con manubrio | Facile | Nome con Trova e sostituisci, anche nelle formule; per i fondamentali anche il menu di Massimali B47; passo minimo e nota in Personalizza |
+| Togliere un esercizio | Facile | Serie base a 0 nelle sue 24 righe di Calcoli |
+| Cambiare serie, ripetizioni, RIR o pausa | Media | Colonne E–I di Calcoli, una riga per settimana |
+| Sostituire con un esercizio che allena altri muscoli | Media | Come sopra, più le formule di Volumi |
+| Passare da un esercizio a zavorra a uno con carico esterno, per esempio trazioni → lat machine | Media | Colonne L e AX di Calcoli, testi e note |
+| Aggiungere un esercizio in Tirata | Media | Riaccendi il posto libero «Rematore supportato», riga 10 di Calcoli, e rinominalo |
+| Aggiungere un esercizio dove non c'è un posto libero, cambiare il numero di sedute o la durata del ciclo | Difficile, sconsigliato | Servono nuove righe in Calcoli, nuove carte nei diari e nuovi controlli |
+
+Per restare coerente con le evidenze: sostituisci con lo stesso schema motorio e gli stessi muscoli, mantieni il ruolo e il suo range di ripetizioni, cambia il volume per gradi e controlla in **Volumi** e **Tempi** che la settimana resti equilibrata e nei minuti disponibili. Lavora sempre su una copia, mai sul modello pubblico.
+
+</details>
+
+### Adaptation prompt
+
+Copy one block into an AI assistant and fill in the first four lines. The prompt is self-contained, and the assistant does not need to open this page. If the assistant can read your Google Sheet, it can make the edits. Otherwise it gives you step-by-step instructions.
+
+<details open>
+<summary>Italiano · Prompt per adattare la scheda</summary>
+
+```text
+Obiettivo, livello ed esperienza: […]
+Attrezzatura disponibile, giorni a settimana, minuti per seduta, limiti o fastidi: […]
+Cosa vorrei togliere, aggiungere o cambiare, anche in modo vago: […]
+Accesso alla mia copia (Google Fogli collegato / file .xlsx allegato / nessuno, guidami a mano): […]
+
+Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati che voglio conservare: adattala cambiando solo ciò che serve, senza rompere i calcoli e restando coerente con le evidenze scientifiche. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
+
+FASE 1 · SPIEGAMI COM'È FATTA
+Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
+
+FASE 2 · CHIEDIMI COSA VOGLIO CAMBIARE
+Fammi poche domande alla volta. Chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), poi priorità muscolari, tempo e livello. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
+
+FASE 3 · PROPONI IL PIANO
+Per ogni modifica indica:
+- cosa cambia;
+- perché è coerente: schema motorio, muscoli, ruolo, ripetizioni, RIR, pausa;
+- le serie settimanali per muscolo prima e dopo;
+- la difficoltà sul foglio (facile, media, difficile) e le celle coinvolte.
+Se una richiesta è difficile da realizzare, proponi l'alternativa più semplice che ottiene lo stesso scopo. Distingui ciò che è sostenuto da prove solide da ciò che è una scelta pratica. Non inventare fonti: cita solo studi o linee guida che conosci con certezza, altrimenti dillo. Aspetta il mio ok.
+
+FASE 4 · APPLICA E VERIFICA
+- Se puoi modificare il foglio: lavora solo sulla mia copia. Rileggi le celle prima di cambiarle e dopo, e controlla che le formule non diano errori.
+- Se non puoi: dammi istruzioni passo passo, foglio per foglio, con celle esatte e valore vecchio → nuovo. Raggruppa le modifiche ripetute, per esempio «Calcoli, colonna F, righe 8, 38, 68 … 698: 8 → 10».
+- Non farmi reimportare un file Excel come nuovo foglio Google: cambierebbero gli identificativi delle linguette e i collegamenti interni smetterebbero di funzionare.
+Alla fine fammi fare questo collaudo. Apri in Quadro la seduta modificata alla settimana 1 e controlla nome, prescrizione e kg guida. Scrivi dati di prova (kg, ripetizioni, RIR finale) e controlla il messaggio sotto le serie e «Prossima: X kg». Controlla Volumi e Tempi. Poi cancella i dati di prova.
+
+MODELLO ATTUALE
+- Sedute: Tirata, Gambe A, Spinta, Gambe B (obbligatorie) e Spalle (facoltativa). Giorni liberi.
+  Tirata: trazioni zavorrate + back-off, rematore bilanciere, alzate posteriori, alzate laterali, curl bicipiti, avambracci, addome ai cavi, cyclette. Posto libero spento: rematore supportato.
+  Gambe A: Bulgarian squat al multipower (o Back squat), hip thrust, leg curl seduto, leg extension, iperestensioni 45°, calf raise in piedi.
+  Spinta: panca piana + back-off, dips zavorrate (o croci), alzate laterali (1 serie), pushdown tricipiti, Dragon flag + addome ai cavi (o rotella, crunch con peso, crunch alla sbarra), cyclette. Panca inclinata facoltativa.
+  Gambe B: RDL bilanciere, leg extension, leg curl seduto, adductor, abductor, calf raise seduto.
+  Spalle: Military press al multipower 2 serie + 1 back-off (oppure in Spinta, o saltata), circuito di alzate, circolari facoltative.
+- Ciclo di 24 settimane in 6 blocchi da 4: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, serie ridotte). La settimana 1 usa 2 serie per calibrare.
+- Ruoli (colonna Famiglia di Calcoli):
+  fondamentale (power, legs, hinge): 4–12 rip secondo il blocco; RIR 3 nella prima settimana del blocco, poi 2; pausa 2:30–4:00;
+  back-off: 6–12 rip, RIR 3, pausa 2:30;
+  complementare (mid): 8–12 o 10–15 rip, RIR 3/2/1/2 nelle 4 settimane, pausa 2:00;
+  isolamento (iso, calf): 10–15 o 12–20 rip, RIR 3/2/1/2, pausa 1:30–2:00;
+  addome (core, leva, corpo libero): 4–15 rip.
+  Nei blocchi di forza i fondamentali scendono a 4–6 o 6–8; in quelli di ipertrofia salgono a 8–12 e gli accessori a 10–15 o 12–20.
+- Serie dirette pianificate in una settimana tipo: petto 7–8, dorsali 7–8, quadricipiti 8, femorali 9, glutei 3 (+6 indirette), polpacci 6, deltoidi laterali 4, posteriori 2–3, bicipiti 2 (+7–8 indirette), tricipiti 2 (+10–11 indirette), addome 4, adduttori 2, abduttori 2. Volumi conta le indirette come mezza serie.
+- Carichi: doppia progressione con il passo minimo dell'attrezzo.
+  Stessi kg finché tutte le serie arrivano in cima al range con il RIR previsto; poi +1 passo, o +2 se due sedute di fila hanno avuto ampio margine.
+  Se il passo supera il 10% del carico: ripetizioni oltre il range fino a 20, poi un passo più piccolo o un altro attrezzo.
+  Mantiene con RIR più basso del previsto o con recupero settimanale 1–2/5.
+  Riduce di un passo dopo una seduta negativa (tecnica non pulita, ripetizioni sotto il minimo, RIR molto sotto il previsto); dopo due negative di fila suggerisce di rivedere il volume.
+  Segnala lo stallo dopo tre sedute confrontabili senza progressi.
+  Al cambio di blocco ricava i kg dall'1RM stimato, kg totali × (1 + (rip + RIR) / 30), entro −20% e +7,5% dell'ultimo carico.
+  Per trazioni e dips il totale è peso corporeo (da Monitoraggio) + zavorra.
+- Scarico: metà serie, RIR 4, circa −12% di kg, pause −30 s. Automatico dalla settimana 3 se, in ciascuna delle 2 settimane precedenti, ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. L'utente può scegliere «Scarica» o «Non scaricare» in Recupero.
+- Pause adattive: +30 s dopo una seduta negativa, con recupero scarso, o se le ripetizioni calano più del 20% tra la serie 1 e la 2.
+- Altri stati: «Sotto tono» non cambia il riferimento; «Rientro» alleggerisce dopo una pausa; «Stop mentale» e «Causa incerta» non abbassano i carichi; con dolore articolare la guida si sospende. Polpacci +1 serie dopo 2 settimane con buon recupero (se attivato in Personalizza B39).
+
+COSA SI PUÒ CAMBIARE, DAL PIÙ FACILE AL PIÙ DIFFICILE
+1. Varianti già previste: Back squat, Croci, varianti ai cavi, panca inclinata, alternative per l'addome, polpacci extra, posizione della Military. Si scelgono dai menu.
+2. Sostituzione con lo stesso ruolo e gli stessi muscoli: cambia il nome ovunque, passo minimo e nota in Personalizza, eventuali testi di istruzione nella seduta.
+3. Togliere un esercizio: serie base (colonna E di Calcoli) a 0 nelle sue 24 righe. La carta resta ma risulta «non pianificata» ed esce da volumi e tempi.
+4. Cambiare serie, ripetizioni, RIR o pausa: colonne E–I di Calcoli, per settimana, rispettando l'alternanza dei blocchi.
+5. Esercizio che allena altri muscoli: come sopra, più l'aggiornamento delle formule di Volumi.
+6. Da esercizio a zavorra a carico esterno o viceversa: colonne L (peso corporeo) e AX (zavorra) di Calcoli, testi e note.
+7. Aggiungere un esercizio: usa un posto libero (in Tirata «Rematore supportato», riga 10 di Calcoli, spento in tutte le settimane) e rinominalo. Creare nuove carte, nuove sedute o cambiare la durata del ciclo è sconsigliato: richiede nuove righe in Calcoli, nuove carte nei diari e nuovi controlli. Proponimelo solo se non c'è alternativa e spiegami il lavoro.
+
+MAPPA TECNICA
+- Linguette:
+  INIZIA QUI (home e agenda);
+  Tirata, Gambe A, Spinta, Gambe B, Spalle (fac.) (diari);
+  Cardio, Monitoraggio, Recupero, Rientro;
+  Progressi, Massimali, Calcola 1RM;
+  Personalizza (impostazioni);
+  Controllo;
+  GUIDA;
+  Tempi, Volumi, Rinnovo;
+  Calcoli e Archivio (nascoste: mostrale dall'elenco dei fogli).
+- Diari: un blocco per settimana. In Tirata e Spinta ogni 75 righe dalla riga 16, in Gambe A e Gambe B ogni 51 righe dalla 16, in Spalle ogni 30 righe dalla 12.
+  Ogni carta ha: titolo (testo fisso, a volte con un'aggiunta come «· cambia variante ➡️»); prescrizione (formula); campi di input con convalida (kg, RIR finale, serie 1–4, Sforzo, Tecnica, Nota / stato); esito (formula con link) e «Prossima: X kg».
+- Calcoli: una riga per esercizio e per settimana.
+  Righe 7–726, le quattro sedute: riga = posto + 30 × (settimana − 1). Posti della settimana 1:
+  7 trazioni zavorrate · 8 rematore bilanciere · 9 trazioni back-off · 10 rematore supportato (spento) · 11 alzate posteriori · 12 alzate laterali · 13 curl bicipiti · 14 avambracci · 15 addome ai cavi (Tirata) ·
+  16 Bulgarian/Back squat · 17 hip thrust · 18 leg curl · 19 leg extension · 20 iperestensioni 45° · 21 calf raise in piedi ·
+  22 panca piana · 23 Military in Spinta (attiva solo se scelta) · 24 dips zavorrate · 25 panca inclinata · 26 panca back-off · 27 alzate laterali (Spinta) · 28 pushdown · 29 Dragon flag · 30 addome ai cavi (Spinta) ·
+  31 RDL · 32 leg extension · 33 leg curl · 34 adductor · 35 abductor · 36 calf raise seduto.
+  Righe 727–798: Spalle, 3 per settimana (Military, back-off, circuito). 799–822: croci. 823–894: alternative per l'addome, 3 per settimana. 895–918: circolari facoltative.
+- Colonne di Calcoli che puoi cambiare:
+  C nome (testo);
+  D famiglia (etichetta);
+  E serie base (0 = spento; alcune celle sono formule legate a una scelta, per esempio la panca inclinata o il Back squat: in quel caso modifica i numeri dentro la formula);
+  F ripetizioni minime;
+  G ripetizioni massime (formula =IF(CE…;MIN(max;F…+1);max): cambia entrambe le costanti);
+  H RIR;
+  I pausa base in secondi;
+  AR pausa massima;
+  AS secondi per serie e AT secondi di transizione e rampe (servono a Tempi);
+  L peso corporeo e AX zavorra (solo trazioni e dips).
+  J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle.
+- Personalizza: righe 7–36 kg di partenza (C), passo minimo (D), nota (E), 1RM noto (F); righe 37–39 scelte; 43–46 minuti disponibili; 48–49 data e prima settimana; 54–55 back-off; 58–72 Spalle, varianti, Back squat, croci, accessori.
+- Volumi: ogni settimana ha un blocco di 17 righe, una per gruppo muscolare. «Dirette» e «Indirette» sommano la colonna W di Calcoli (serie previste) di righe precise.
+- Nomi degli esercizi. Compaiono in tre modi:
+  1. come testo fisso nei diari (24 volte), in Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo e INIZIA QUI;
+  2. dentro alcune formule: titoli delle carte composti come ="Alzate laterali · "&variante, e Massimali, che confronta l'esercizio scelto nel menu B47 con i nomi dei fondamentali (per esempio "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
+  3. nei menu: Massimali B47 elenca i fondamentali, a volte con un nome abbreviato come «Military multipower». Progressi e Personalizza hanno il menu Bulgarian / Back squat.
+  Per rinominare: mostra i fogli nascosti, poi Modifica → Trova e sostituisci su tutti i fogli, con maiuscole e minuscole e con «Cerca anche all'interno delle formule». Sostituisci il nome completo, mai una parola sola. Controlla il numero di sostituzioni. Poi aggiorna a mano le voci dei menu che contengono il nome, perché Trova e sostituisci non modifica le convalide. Infine rileggi le note che parlano del vecchio esercizio.
+- Testi che le formule confrontano: voci dei menu e stati, per esempio Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto, le voci di Nota / stato. Non cambiarli. Se è indispensabile, cerca il testo in tutte le formule, nella formattazione condizionale e nelle convalide e aggiorna tutto insieme.
+- Formule: il file usa le impostazioni italiane. Nella barra della formula le funzioni sono in italiano e il separatore è «;». Via API scrivi i nomi inglesi con «;». In TESTO() i formati usano il punto decimale, per esempio "0.0#". Un nome di variabile di LET non può coincidere con il nome italiano di una funzione.
+- Quadro: una cella si può compilare solo se ha una convalida dati, quindi conservale. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id.
+
+REGOLE SCIENTIFICHE
+- Sostituisci con lo stesso schema motorio (spinta o tirata orizzontale o verticale, squat o affondo, hip hinge, isolamento dello stesso distretto) e gli stessi muscoli principali. Considera stabilità, profilo di resistenza e rischio tecnico.
+- Mantieni il ruolo e il suo range: carichi pesanti e poche ripetizioni solo su multiarticolari stabili e con buona tecnica; isolamenti e macchine da 8–10 ripetizioni in su.
+- Volume: per l'ipertrofia più serie settimanali danno in media più crescita, con rendimenti decrescenti. Parti dal volume attuale, cambia per gradi (poche serie per muscolo a blocco) e conta le indirette a metà, come fa Volumi.
+- Frequenza: quando possibile, almeno due stimoli a settimana per muscolo.
+- Intensità: RIR 0–3 funziona per l'ipertrofia. Sui fondamentali pesanti resta di solito a RIR 2–3; non portare a cedimento gli esercizi tecnici.
+- Pause: 2–4 minuti sui multiarticolari, 1–2 sugli isolamenti.
+- Progressione: scegli attrezzi con un passo minimo adatto. Se il passo è grande rispetto al carico, usa un range di ripetizioni più ampio.
+- Mantieni la struttura a 6 blocchi, l'onda del RIR e l'equilibrio fra spinta e tirata e fra quadricipiti e femorali.
+- Controlla in Tempi che ogni seduta resti nei minuti disponibili. Se serve tagliare, togli prima serie di isolamento.
+- Dolore o patologie: non fare diagnosi, consiglia un professionista e proponi varianti meglio tollerate.
+
+COSE DA NON FARE
+- Inserire o eliminare righe o colonne nei diari o in Calcoli.
+- Rinominare le linguette o spostare le carte.
+- Togliere convalide dagli input.
+- Toccare le colonne del motore.
+- Modificare il modello pubblico.
+- Reimportare un .xlsx come nuovo foglio.
+- Cambiare testi confrontati dalle formule senza aggiornare i confronti.
+```
+
+</details>
+
+<details>
+<summary>English · Adaptation prompt</summary>
+
+```text
+Goal, level and training experience: […]
+Available equipment, days per week, minutes per session, limitations or discomfort: […]
+What I would like to remove, add or change, even vaguely: […]
+Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
+
+You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian and its algorithms are elaborate. Adapt it by changing only what is needed, without breaking the calculations, and keep it consistent with the scientific evidence. Reply in my language. Work in four phases and stop at the end of each one for my answer.
+
+PHASE 1 · EXPLAIN THE CURRENT MODEL
+Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
+
+PHASE 2 · ASK WHAT I WANT TO CHANGE
+Ask a few questions at a time. Ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), then muscle priorities, time and level. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
+
+PHASE 3 · PROPOSE THE PLAN
+For each change, state:
+- what changes;
+- why it is consistent: movement pattern, muscles, role, reps, RIR, rest;
+- weekly sets per muscle before and after;
+- how hard it is in the workbook (easy, medium, hard) and which cells it touches.
+If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Do not invent sources: cite only studies or guidelines you are sure exist, otherwise say so. Wait for my approval.
+
+PHASE 4 · APPLY AND VERIFY
+- If you can edit the sheet, work only on my copy. Read the cells before and after each change and check that no formula returns an error.
+- If you cannot, give me step-by-step instructions, sheet by sheet, with exact cells and old → new values. Group repeated edits, e.g. "Calcoli, column F, rows 8, 38, 68 … 698: 8 → 10".
+- Do not have me re-import an Excel file as a new Google Sheet: tab IDs would change and internal links would stop working.
+Finally, walk me through this check. Open the edited session at week 1 in Quadro and check the name, prescription and guide load. Enter test data (kg, reps, final RIR), then check the message under the sets and "Prossima: X kg". Check Volumi and Tempi. Then delete the test data.
+
+CURRENT MODEL (Italian names as they appear in the workbook)
+- Sessions: Tirata (pull), Gambe A (legs A), Spinta (push), Gambe B (legs B) are required; Spalle (shoulders) is optional. Any weekdays.
+  Tirata: weighted pull-ups + back-off, barbell row, rear delt raises, lateral raises, biceps curl, forearms, cable crunch, stationary bike. Free slot, switched off: supported row.
+  Gambe A: Smith-machine Bulgarian split squat (or Back squat), hip thrust, seated leg curl, leg extension, 45° back extension, standing calf raise.
+  Spinta: bench press + back-off, weighted dips (or dumbbell flyes), lateral raises (1 set), triceps pushdown, dragon flag + cable crunch (or ab wheel, weighted crunch, hanging crunch), stationary bike. Optional incline bench.
+  Gambe B: barbell RDL, leg extension, seated leg curl, adductor, abductor, seated calf raise.
+  Spalle: Smith-machine military press, 2 sets + 1 back-off (or in Spinta, or skipped), raise circuit, optional circles.
+- 24-week cycle in six 4-week blocks: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, reduced sets). Week 1 uses 2 sets to calibrate.
+- Roles (Famiglia column in Calcoli):
+  main lift (power, legs, hinge): 4–12 reps depending on the block; RIR 3 in the block's first week, then 2; rest 2:30–4:00;
+  back-off: 6–12 reps, RIR 3, rest 2:30;
+  secondary (mid): 8–12 or 10–15 reps, RIR 3/2/1/2 across the 4 weeks, rest 2:00;
+  isolation (iso, calf): 10–15 or 12–20 reps, RIR 3/2/1/2, rest 1:30–2:00;
+  core (core, leva, corpo libero): 4–15 reps.
+  Strength blocks drop main lifts to 4–6 or 6–8; hypertrophy blocks raise them to 8–12 and accessories to 10–15 or 12–20.
+- Direct sets planned in a typical week: chest 7–8, lats 7–8, quads 8, hamstrings 9, glutes 3 (+6 indirect), calves 6, side delts 4, rear delts 2–3, biceps 2 (+7–8 indirect), triceps 2 (+10–11 indirect), abs 4, adductors 2, abductors 2. Volumi counts indirect sets as half.
+- Loads: double progression using the equipment's smallest increment.
+  Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 after two sessions in a row with a wide margin.
+  If one increment exceeds 10% of the load: reps beyond the range up to 20, then a smaller increment or other equipment.
+  Hold with a lower RIR than planned or weekly recovery of 1–2/5.
+  One increment down after a negative session (poor technique, reps below the minimum, RIR well below plan); after two negatives in a row it suggests reviewing volume.
+  A plateau is flagged after three comparable sessions without progress.
+  At a block change the load comes from estimated 1RM, total kg × (1 + (reps + RIR) / 30), within −20% and +7.5% of the last load.
+  For pull-ups and dips the total is bodyweight (from Monitoraggio) plus added weight.
+- Deload: half the sets, RIR 4, about −12% load, rest −30 s. Automatic from week 3 when each of the 2 previous weeks has at least 2 performance drops, recovery or sleep ≤ 2/5 and at least 4 valid performances across 2 or more sessions. The user can choose «Scarica» (deload) or «Non scaricare» (skip it) in Recupero.
+- Adaptive rest: +30 s after a negative session, with poor recovery, or when reps drop more than 20% from set 1 to set 2.
+- Other states: «Sotto tono» (off day) keeps the reference; «Rientro» lightens sessions after a break; «Stop mentale» and «Causa incerta» do not lower loads; joint pain suspends guidance. Calves +1 set after 2 weeks of good recovery, if enabled in Personalizza B39.
+
+WHAT CAN BE CHANGED, EASIEST FIRST
+1. Built-in variants: Back squat, flyes, cable variants, incline bench, core alternatives, extra calf set, military press placement. Chosen from menus.
+2. Same-role, same-muscle swap: change the name everywhere, the increment and note in Personalizza, and any instruction text in the session.
+3. Remove an exercise: base sets (Calcoli column E) to 0 in its 24 rows. The card stays, shows as not planned and leaves volume and time totals.
+4. Change sets, reps, RIR or rest: Calcoli columns E–I, per week, keeping the block alternation.
+5. Exercise for different muscles: as above, plus updating the Volumi formulas.
+6. Weighted bodyweight ↔ external load: Calcoli columns L (bodyweight) and AX (added weight), texts and notes.
+7. Add an exercise: reuse a free slot (in Tirata, "Rematore supportato", Calcoli row 10, off in every week) and rename it. New cards, new sessions or a different cycle length are not recommended: they need new Calcoli rows, new cards in the logs and new checks. Suggest that only if there is no alternative, and explain the work.
+
+TECHNICAL MAP
+- Tabs:
+  INIZIA QUI (home and agenda);
+  Tirata, Gambe A, Spinta, Gambe B, Spalle (fac.) (logs);
+  Cardio, Monitoraggio, Recupero, Rientro;
+  Progressi, Massimali, Calcola 1RM;
+  Personalizza (settings);
+  Controllo;
+  GUIDA;
+  Tempi, Volumi, Rinnovo;
+  Calcoli and Archivio (hidden: show them from the sheet list).
+- Logs: one block per week. Tirata and Spinta every 75 rows from row 16, Gambe A and Gambe B every 51 rows from 16, Spalle every 30 rows from 12.
+  Each card has: a title (static text, sometimes with an extra such as "· cambia variante ➡️"); a prescription (formula); validated inputs (kg, final RIR, sets 1–4, Sforzo, Tecnica, Nota / stato); an outcome (formula with a link) and "Prossima: X kg".
+- Calcoli: one row per exercise per week.
+  Rows 7–726, the four sessions: row = slot + 30 × (week − 1). Week-1 slots:
+  7 weighted pull-ups · 8 barbell row · 9 pull-up back-off · 10 supported row (off) · 11 rear delt raises · 12 lateral raises · 13 biceps curl · 14 forearms · 15 cable crunch (Tirata) ·
+  16 Bulgarian/Back squat · 17 hip thrust · 18 leg curl · 19 leg extension · 20 45° back extension · 21 standing calf raise ·
+  22 bench press · 23 military press in Spinta (active only if chosen) · 24 weighted dips · 25 incline bench · 26 bench back-off · 27 lateral raises (Spinta) · 28 pushdown · 29 dragon flag · 30 cable crunch (Spinta) ·
+  31 RDL · 32 leg extension · 33 leg curl · 34 adductor · 35 abductor · 36 seated calf raise.
+  Rows 727–798: Spalle, 3 per week (military press, back-off, circuit). 799–822: flyes. 823–894: core alternatives, 3 per week. 895–918: optional circles.
+- Calcoli columns you may change:
+  C name (text);
+  D role (label);
+  E base sets (0 = off; some cells are formulas tied to a choice, e.g. incline bench or Back squat: edit the numbers inside the formula);
+  F min reps;
+  G max reps (formula =IF(CE…;MIN(max;F…+1);max): change both constants);
+  H RIR;
+  I base rest in seconds;
+  AR max rest;
+  AS seconds per set and AT transition and warm-up seconds (used by Tempi);
+  L bodyweight and AX added weight (pull-ups and dips only).
+  J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it.
+- Personalizza: rows 7–36 starting kg (C), increment (D), note (E), known 1RM (F); rows 37–39 choices; 43–46 available minutes; 48–49 start date and first week; 54–55 back-offs; 58–72 shoulders, variants, Back squat, flyes, accessories.
+- Volumi: each week has a block of 17 rows, one per muscle group. "Dirette" and "Indirette" add up Calcoli column W (planned sets) for specific rows.
+- Exercise names appear in three ways:
+  1. as static text in the logs (24 times), Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo and INIZIA QUI;
+  2. inside some formulas: card titles built as ="Alzate laterali · "&variant, and Massimali, which compares the exercise picked in menu B47 with main-lift names (e.g. "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
+  3. in menus: Massimali B47 lists the main lifts, sometimes under a short name such as «Military multipower». Progressi and Personalizza have the Bulgarian / Back squat menu.
+  To rename: show hidden sheets, then use Edit → Find and replace on all sheets, matching case and with "Also search within formulas". Replace the full name, never a single word. Check the replacement count. Then update by hand the menu items that contain the name, because Find and replace does not change data validation. Finally reread notes that mention the old exercise.
+- Texts compared by formulas: menu items and states, such as Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto and the Nota / stato items. Do not change them. If unavoidable, search all formulas, conditional formatting and validations and update them together.
+- Formulas: the file uses Italian locale settings. The formula bar shows Italian function names and «;» as separator. Through the API write English names with «;». TEXT() formats use a decimal point, e.g. "0.0#". A LET variable name must not match an Italian function name.
+- Quadro: a cell is editable only when it has data validation, so keep validations. Phones show the first 4 columns. Internal links look like #gid=<id>&range=A1; a copy of the file keeps the IDs.
+
+SCIENTIFIC RULES
+- Swap within the same movement pattern (horizontal or vertical push or pull, squat or lunge, hip hinge, isolation of the same area) and the same prime movers. Weigh stability, resistance profile and technical risk.
+- Keep the role and its rep range: heavy low-rep work only on stable compound lifts with good technique; isolation and machines from 8–10 reps up.
+- Volume: more weekly sets give more hypertrophy on average, with diminishing returns. Start from the current volume, change it gradually (a few sets per muscle per block) and count indirect sets as half, as Volumi does.
+- Frequency: when possible, at least two sessions per muscle per week.
+- Effort: RIR 0–3 works for hypertrophy. Heavy main lifts usually stay at RIR 2–3; do not take technical lifts to failure.
+- Rest: 2–4 minutes on compound lifts, 1–2 on isolation.
+- Progression: pick equipment with a suitable smallest increment. If the increment is large relative to the load, use a wider rep range.
+- Keep the six-block structure, the RIR wave, and the push/pull and quad/hamstring balance.
+- Check in Tempi that each session fits the available minutes. If you must cut, remove isolation sets first.
+- Pain or medical conditions: do not diagnose; recommend a professional and suggest better-tolerated variants.
+
+DO NOT
+- Insert or delete rows or columns in the logs or in Calcoli.
+- Rename tabs or move cards.
+- Remove validation from inputs.
+- Touch the engine columns.
+- Edit the public template.
+- Re-import an .xlsx as a new sheet.
+- Change texts that formulas compare without updating the comparisons.
+```
+
+</details>
 
 ## Work offline
 
