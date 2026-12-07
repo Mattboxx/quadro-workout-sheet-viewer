@@ -138,7 +138,7 @@ If iPhone opens a different web app after the timer shortcut runs, add Quadro to
 
 ## Adapt the example template
 
-The example template is more than a log. It chooses loads, sets and deloads on its own. To swap exercises without breaking those calculations, read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
+The example template is more than a log. It chooses loads, sets and deloads on its own. Use it as a working base. Keep the tested formulas and change a few exercises, or change the goal of the whole program: strength, hypertrophy, general fitness, home training and so on. Read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
 
 1. [View the template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) (read-only) to evaluate it.
 2. [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): sign in to Google and choose **Make a copy**. The copy is saved to your Google Drive and is yours to edit. The original stays read-only.
@@ -228,6 +228,28 @@ Dopo ogni seduta la scheda guarda kg usati, ripetizioni di ogni serie e RIR dell
 
 Per restare coerente con le evidenze: sostituisci con lo stesso schema motorio e gli stessi muscoli, mantieni il ruolo e il suo range di ripetizioni, cambia il volume per gradi e controlla in **Volumi** e **Tempi** che la settimana resti equilibrata e nei minuti disponibili. Lavora sempre su una copia, mai sul modello pubblico.
 
+### 6. Cambiare obiettivo
+
+La scheda non è legata ai miei obiettivi. Il motore tratta ogni riga di Calcoli allo stesso modo: legge serie, range di ripetizioni, RIR, pausa e passo minimo, settimana per settimana. Se cambi questi numeri e gli esercizi, ottieni un programma diverso che usa le stesse formule già collaudate: carichi guida, progressione, scarico, rientro, volumi e tempi.
+
+| Obiettivo | Come si ottiene con il motore |
+| --- | --- |
+| Forza | Fondamentali con poche ripetizioni (per esempio 3–6) e RIR 1–3, pause lunghe, meno accessori, blocchi che preparano il confronto di fine ciclo |
+| Ipertrofia | Più serie per muscolo, range da 6–12 a 12–20, RIR 0–3, accessori per i muscoli prioritari |
+| Forma generale, principiante, ritorno all'attività | Esercizi stabili e facili da imparare, RIR 2–4, range ampi, volume moderato |
+| Allenamento a casa con manubri | Esercizi con manubri o a corpo libero, passo minimo piccolo, range di ripetizioni ampi |
+| Sedute diverse, per esempio full body | I posti di ogni seduta accettano qualsiasi esercizio: rinomina le linguette, riempi i posti e aggiorna Volumi |
+
+**Limiti del motore da conoscere:**
+- **Sedute e posti:** 4 sedute base più una facoltativa, 24 settimane e un numero fisso di posti per seduta (9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle).
+- **Giorni:** l'agenda segue le sedute registrate, non il calendario. Con 3 giorni a settimana una settimana del programma dura circa 9 giorni.
+- **Valori ammessi:** al massimo 4 serie per esercizio, ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa solo serie con RIR da 0 a 3 e con ripetizioni + RIR fino a 10.
+- **Tipo di progressione:** doppia progressione guidata dal RIR, adatta a forza e ipertrofia. Percentuali fisse dell'1RM, velocità, tempo sotto tensione e circuiti a tempo si possono solo approssimare.
+- **Back-off:** calcolano i kg dal fondamentale della stessa seduta, quindi tienili in coppia con il loro fondamentale.
+- **Posti con logica propria:** Bulgarian / Back squat, Military, dips / croci, panca inclinata, addome, alzate con variante ai cavi, polpacci extra e zavorre. Per esercizi molto diversi usa prima i posti normali.
+- **Ricalcolo dei kg:** il motore divide il ciclo in blocchi di 4 settimane. Un RIR diverso a inizio blocco ricalcola i kg; un range di ripetizioni diverso li ricalcola in qualsiasi settimana.
+- **Togliere una seduta intera** (tutte le serie a 0) si può, ma va collaudato: l'agenda la considera chiusa, mentre alcuni promemoria la usano ancora.
+
 </details>
 
 ### Adaptation prompt
@@ -238,7 +260,7 @@ Copy one block into an AI assistant and fill in the first lines. The prompt is s
 <summary>Italiano · Prompt per adattare la scheda</summary>
 
 ```text
-Obiettivo, livello ed esperienza: […]
+Obiettivo del programma (come il modello oppure nuovo: forza, ipertrofia, forma generale, casa…), livello ed esperienza: […]
 Attrezzatura disponibile, giorni a settimana, minuti per seduta, limiti o fastidi: […]
 Cosa vorrei togliere, aggiungere o cambiare, anche in modo vago: […]
 Accesso alla mia copia (Google Fogli collegato / file .xlsx allegato / nessuno, guidami a mano): […]
@@ -248,7 +270,7 @@ Modello originale, in sola lettura: https://docs.google.com/spreadsheets/d/1tpDg
 Per creare la propria copia nel proprio Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
 Quadro, per usare la copia dal telefono: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
-Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati che voglio conservare: adattala cambiando solo ciò che serve, senza rompere i calcoli e restando coerente con le evidenze scientifiche. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
+Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati e formule già collaudate che voglio usare come base. Posso cambiare solo alcuni esercizi oppure l'obiettivo dell'intero programma. In ogni caso conserva il motore e cambia solo i dati che lo guidano (esercizi, serie, ripetizioni, RIR, pause, passi minimi), senza rompere i calcoli e restando coerente con le evidenze scientifiche per il mio obiettivo. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
 
 PRIMA DI INIZIARE
 Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi di aprirla in Quadro con «Apri foglio → Collega Google Fogli». Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
@@ -257,7 +279,7 @@ FASE 1 · SPIEGAMI COM'È FATTA
 Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
 
 FASE 2 · CHIEDIMI COSA VOGLIO CAMBIARE
-Fammi poche domande alla volta. Chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), poi priorità muscolari, tempo e livello. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
+Fammi poche domande alla volta. Prima chiedimi se voglio tenere l'obiettivo del modello o cambiarlo. Se lo cambio, chiedi obiettivo, livello, giorni, tempo e attrezzatura, e poi proponi tu la struttura. In ogni caso chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), e le priorità muscolari. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
 
 FASE 3 · PROPONI IL PIANO
 Per ogni modifica indica:
@@ -265,6 +287,7 @@ Per ogni modifica indica:
 - perché è coerente: schema motorio, muscoli, ruolo, ripetizioni, RIR, pausa;
 - le serie settimanali per muscolo prima e dopo;
 - la difficoltà sul foglio (facile, media, difficile) e le celle coinvolte.
+Se l'obiettivo cambia, presenta prima il nuovo programma completo: una tabella per seduta con esercizio per ogni posto, ruolo e, per ogni blocco, serie, ripetizioni, RIR e pausa; poi le serie settimanali per muscolo. Spiega perché è adatto all'obiettivo e dove il motore lo può solo approssimare (vedi LIMITI DEL MOTORE).
 Se una richiesta è difficile da realizzare, proponi l'alternativa più semplice che ottiene lo stesso scopo. Distingui ciò che è sostenuto da prove solide da ciò che è una scelta pratica. Non inventare fonti: cita solo studi o linee guida che conosci con certezza, altrimenti dillo. Aspetta il mio ok.
 
 FASE 4 · APPLICA E VERIFICA
@@ -309,6 +332,22 @@ COSA SI PUÒ CAMBIARE, DAL PIÙ FACILE AL PIÙ DIFFICILE
 5. Esercizio che allena altri muscoli: come sopra, più l'aggiornamento delle formule di Volumi.
 6. Da esercizio a zavorra a carico esterno o viceversa: colonne L (peso corporeo) e AX (zavorra) di Calcoli, testi e note.
 7. Aggiungere un esercizio: usa un posto libero (in Tirata «Rematore supportato», riga 10 di Calcoli, spento in tutte le settimane) e rinominalo. Creare nuove carte, nuove sedute o cambiare la durata del ciclo è sconsigliato: richiede nuove righe in Calcoli, nuove carte nei diari e nuovi controlli. Proponimelo solo se non c'è alternativa e spiegami il lavoro.
+8. Cambiare obiettivo: tieni il motore e riscrivi i dati. Le parti da cambiare sono:
+   - gli esercizi nei posti;
+   - le colonne E–I, AR, AS e AT di Calcoli, settimana per settimana;
+   - i nomi dei blocchi, che sono testi nelle formule delle intestazioni settimanali dei diari (per esempio «Base e calibrazione»);
+   - passi minimi, note e minuti disponibili in Personalizza;
+   - la mappa di Volumi.
+   Le linguette delle sedute si possono rinominare.
+
+LIMITI DEL MOTORE
+- 4 sedute base più Spalle facoltativa, 24 settimane, posti fissi: 9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle. Ogni posto accetta qualsiasi esercizio.
+- L'agenda avanza quando le 4 sedute base sono chiuse, non con il calendario. Con 3 giorni a settimana una settimana del programma dura circa 9 giorni. Una seduta con tutte le serie a 0 risulta chiusa, ma il promemoria di peso, recupero e sonno dipende dalle sedute di gambe: collauda prima di proporlo.
+- Al massimo 4 serie per esercizio (colonne Serie 1–4). Ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa serie con RIR da 0 a 3 e ripetizioni + RIR fino a 10.
+- Progressione: doppia progressione guidata dal RIR con passo minimo. Non gestisce percentuali fisse dell'1RM, velocità, tempo sotto tensione o circuiti a tempo: puoi solo approssimarli con range e RIR.
+- I back-off calcolano i kg dal fondamentale della stessa settimana, tra l'80 e il 95% del suo totale: riga 9 da 7, 26 da 22, 728 da 727, e così via nelle settimane seguenti. Tienili in coppia.
+- Posti con logica propria: 11–12 (variante ai cavi), 16–17 (Bulgarian / Back squat), 21 e 36 (polpacci extra), 23 e 727–729 (Military e Spalle), 24 e 799 (dips / croci), 25 (panca inclinata), 29–30 e 823–825 (addome), 7, 9 e 24 (zavorre). Per esercizi molto diversi preferisci gli altri posti.
+- Il motore usa blocchi di 4 settimane (INT((settimana−1)/4)). Un RIR diverso a inizio blocco ricalcola i kg dall'1RM stimato; un RIR diverso dentro il blocco no. Un range di ripetizioni diverso ricalcola i kg in qualsiasi settimana.
 
 MAPPA TECNICA
 - Linguette:
@@ -361,7 +400,7 @@ REGOLE SCIENTIFICHE
 - Intensità: RIR 0–3 funziona per l'ipertrofia. Sui fondamentali pesanti resta di solito a RIR 2–3; non portare a cedimento gli esercizi tecnici.
 - Pause: 2–4 minuti sui multiarticolari, 1–2 sugli isolamenti.
 - Progressione: scegli attrezzi con un passo minimo adatto. Se il passo è grande rispetto al carico, usa un range di ripetizioni più ampio.
-- Mantieni la struttura a 6 blocchi, l'onda del RIR e l'equilibrio fra spinta e tirata e fra quadricipiti e femorali.
+- Se l'obiettivo resta quello del modello, mantieni la struttura a 6 blocchi e l'onda del RIR. Se cambia, progetta una periodizzazione adatta al nuovo obiettivo, settimana per settimana. In ogni caso mantieni l'equilibrio fra spinta e tirata e fra quadricipiti e femorali, salvo richieste precise.
 - Controlla in Tempi che ogni seduta resti nei minuti disponibili. Se serve tagliare, togli prima serie di isolamento.
 - Dolore o patologie: non fare diagnosi, consiglia un professionista e proponi varianti meglio tollerate.
 
@@ -381,7 +420,7 @@ COSE DA NON FARE
 <summary>English · Adaptation prompt</summary>
 
 ```text
-Goal, level and training experience: […]
+Program goal (same as the template or new: strength, hypertrophy, general fitness, home training…), level and training experience: […]
 Available equipment, days per week, minutes per session, limitations or discomfort: […]
 What I would like to remove, add or change, even vaguely: […]
 Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
@@ -392,7 +431,7 @@ Original template, read-only: https://docs.google.com/spreadsheets/d/1tpDgrYlmZj
 To make your own copy in your Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
 Quadro, to use the copy from a phone: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
-You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian and its algorithms are elaborate. Adapt it by changing only what is needed, without breaking the calculations, and keep it consistent with the scientific evidence. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
+You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian; its algorithms are elaborate and its formulas already tested, and I want to use them as a base. I may change only a few exercises or the goal of the whole program. Either way, keep the engine and change only the data that drives it (exercises, sets, reps, RIR, rest, smallest increments), without breaking the calculations, and keep it consistent with the scientific evidence for my goal. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
 
 BEFORE YOU START
 If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me to open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
@@ -401,7 +440,7 @@ PHASE 1 · EXPLAIN THE CURRENT MODEL
 Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
 
 PHASE 2 · ASK WHAT I WANT TO CHANGE
-Ask a few questions at a time. Ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), then muscle priorities, time and level. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
+Ask a few questions at a time. First ask whether I want to keep the template's goal or change it. If I change it, ask about goal, level, days, time and equipment, then propose the structure yourself. Either way, ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), and my muscle priorities. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
 
 PHASE 3 · PROPOSE THE PLAN
 For each change, state:
@@ -410,6 +449,7 @@ For each change, state:
 - weekly sets per muscle before and after;
 - how hard it is in the workbook (easy, medium, hard) and which cells it touches.
 Add the translation plan: what you will translate, what must stay in Italian and why, and how you will check it.
+If the goal changes, first present the complete new program: one table per session with the exercise for each slot, its role and, for each block, sets, reps, RIR and rest; then weekly sets per muscle. Explain why it suits the goal and where the engine can only approximate it (see ENGINE LIMITS).
 If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Do not invent sources: cite only studies or guidelines you are sure exist, otherwise say so. Wait for my approval.
 
 PHASE 4 · APPLY AND VERIFY
@@ -455,6 +495,22 @@ WHAT CAN BE CHANGED, EASIEST FIRST
 5. Exercise for different muscles: as above, plus updating the Volumi formulas.
 6. Weighted bodyweight ↔ external load: Calcoli columns L (bodyweight) and AX (added weight), texts and notes.
 7. Add an exercise: reuse a free slot (in Tirata, "Rematore supportato", Calcoli row 10, off in every week) and rename it. New cards, new sessions or a different cycle length are not recommended: they need new Calcoli rows, new cards in the logs and new checks. Suggest that only if there is no alternative, and explain the work.
+8. Change the goal: keep the engine and rewrite the data. The parts to change are:
+   - the exercises in the slots;
+   - Calcoli columns E–I, AR, AS and AT, week by week;
+   - block names, which are text in the formulas of the weekly headers in the logs (e.g. «Base e calibrazione»);
+   - increments, notes and available minutes in Personalizza;
+   - the Volumi mapping.
+   Session tabs can be renamed.
+
+ENGINE LIMITS
+- 4 base sessions plus optional Spalle, 24 weeks, fixed slots: 9 in Tirata and Spinta, 6 in Gambe A and Gambe B, 3 in Spalle. Any slot accepts any exercise.
+- The agenda advances when the 4 base sessions are closed, not by calendar. With 3 training days a week, a program week lasts about 9 days. A session with every set at 0 counts as closed, but the bodyweight, recovery and sleep reminder depends on the leg sessions: test before suggesting it.
+- At most 4 sets per exercise (Serie 1–4 columns). Reps are whole numbers from 0 to 50, RIR whole numbers from 0 to 10. The 1RM estimate uses sets with RIR 0–3 and reps + RIR up to 10.
+- Progression: RIR-guided double progression with the smallest increment. It does not handle fixed 1RM percentages, velocity, time under tension or timed circuits; approximate them with rep ranges and RIR.
+- Back-off rows take their load from the same week's main lift, at 80–95% of its total: row 9 from 7, 26 from 22, 728 from 727, and likewise in later weeks. Keep them paired.
+- Slots with their own logic: 11–12 (cable variant), 16–17 (Bulgarian / Back squat), 21 and 36 (extra calf set), 23 and 727–729 (military press and Spalle), 24 and 799 (dips / flyes), 25 (incline bench), 29–30 and 823–825 (core), 7, 9 and 24 (added weight). For very different exercises prefer the other slots.
+- The engine uses 4-week blocks (INT((week−1)/4)). A different RIR at the start of a block recalculates loads from estimated 1RM; a RIR change inside a block does not. A different rep range recalculates loads in any week.
 
 TECHNICAL MAP
 - Tabs:
@@ -507,7 +563,7 @@ SCIENTIFIC RULES
 - Effort: RIR 0–3 works for hypertrophy. Heavy main lifts usually stay at RIR 2–3; do not take technical lifts to failure.
 - Rest: 2–4 minutes on compound lifts, 1–2 on isolation.
 - Progression: pick equipment with a suitable smallest increment. If the increment is large relative to the load, use a wider rep range.
-- Keep the six-block structure, the RIR wave, and the push/pull and quad/hamstring balance.
+- If the goal stays the template's, keep the six-block structure and the RIR wave. If it changes, design a periodization that suits the new goal, week by week. Either way keep the push/pull and quad/hamstring balance unless I ask otherwise.
 - Check in Tempi that each session fits the available minutes. If you must cut, remove isolation sets first.
 - Pain or medical conditions: do not diagnose; recommend a professional and suggest better-tolerated variants.
 
