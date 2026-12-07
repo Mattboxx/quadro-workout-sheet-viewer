@@ -138,10 +138,22 @@ If iPhone opens a different web app after the timer shortcut runs, add Quadro to
 
 ## Adapt the example template
 
-The [example template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) is more than a log. It chooses loads, sets and deloads on its own. To swap exercises without breaking those calculations, read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
+The example template is more than a log. It chooses loads, sets and deloads on its own. To swap exercises without breaking those calculations, read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
+
+1. [View the template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) (read-only) to evaluate it.
+2. [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): sign in to Google and choose **Make a copy**. The copy is saved to your Google Drive and is yours to edit. The original stays read-only.
+3. Open your copy in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) with **Open spreadsheet → Connect Google Sheets**.
+4. Read the overview, then paste the adaptation prompt into an AI assistant.
 
 <details open>
 <summary>Italiano · Com'è fatta la scheda e come adattarla</summary>
+
+### Come iniziare
+
+1. [Guarda il modello](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) in sola lettura per valutarlo.
+2. [Crea la tua copia](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): accedi con Google e tocca **Crea una copia**. La copia finisce nel tuo Google Drive ed è tua: puoi modificarla quanto vuoi. Il modello originale resta in sola lettura.
+3. Apri la copia in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) da **Apri foglio → Collega Google Fogli**.
+4. Leggi lo schema qui sotto, poi copia il [prompt](#adaptation-prompt) in un assistente IA.
 
 ### 1. In breve
 
@@ -230,8 +242,16 @@ Obiettivo, livello ed esperienza: […]
 Attrezzatura disponibile, giorni a settimana, minuti per seduta, limiti o fastidi: […]
 Cosa vorrei togliere, aggiungere o cambiare, anche in modo vago: […]
 Accesso alla mia copia (Google Fogli collegato / file .xlsx allegato / nessuno, guidami a mano): […]
+Link della mia copia, se l'ho già creata: […]
+
+Modello originale, in sola lettura: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+Per creare la propria copia nel proprio Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
+Quadro, per usare la copia dal telefono: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
 Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati che voglio conservare: adattala cambiando solo ciò che serve, senza rompere i calcoli e restando coerente con le evidenze scientifiche. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
+
+PRIMA DI INIZIARE
+Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi di aprirla in Quadro con «Apri foglio → Collega Google Fogli». Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
 
 FASE 1 · SPIEGAMI COM'È FATTA
 Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
@@ -366,8 +386,16 @@ Available equipment, days per week, minutes per session, limitations or discomfo
 What I would like to remove, add or change, even vaguely: […]
 Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
 Units (kg or lb): […]
+Link to my copy, if I already made one: […]
+
+Original template, read-only: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+To make your own copy in your Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
+Quadro, to use the copy from a phone: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
 You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian and its algorithms are elaborate. Adapt it by changing only what is needed, without breaking the calculations, and keep it consistent with the scientific evidence. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
+
+BEFORE YOU START
+If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me to open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
 
 PHASE 1 · EXPLAIN THE CURRENT MODEL
 Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
