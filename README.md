@@ -220,6 +220,7 @@ Dopo ogni seduta la scheda guarda kg usati, ripetizioni di ogni serie e RIR dell
 | Usare le varianti già previste: Back squat, Croci, cavi, panca inclinata, addome, polpacci extra, Military | Facile | Menu in Personalizza e nelle sedute |
 | Sostituire un esercizio con uno dello stesso ruolo e degli stessi muscoli, per esempio rematore bilanciere → rematore con manubrio | Facile | Nome con Trova e sostituisci, anche nelle formule; per i fondamentali anche il menu di Massimali B47; passo minimo e nota in Personalizza |
 | Togliere un esercizio | Facile | Serie base a 0 nelle sue 24 righe di Calcoli |
+| Cambiare un'opzione del motore a ciclo avviato | Facile | Registro «Modifiche a ciclo avviato» in Opzioni, righe 43–54: il valore iniziale non va toccato |
 | Cambiare serie, ripetizioni, RIR o pausa | Media | Colonne E–I di Calcoli, una riga per settimana |
 | Sostituire con un esercizio che allena altri muscoli | Media | Come sopra, più le formule di Volumi |
 | Passare da un esercizio a zavorra a uno con carico esterno, per esempio trazioni → lat machine | Media | Colonne L e AX di Calcoli, testi e note |
@@ -355,11 +356,11 @@ MAPPA TECNICA
   Tirata, Gambe A, Spinta, Gambe B, Spalle (fac.) (diari);
   Cardio, Monitoraggio, Recupero, Rientro;
   Progressi, Massimali, Calcola 1RM;
-  Personalizza (impostazioni);
+  Personalizza (impostazioni) e Opzioni (opzioni del motore e modifiche a ciclo avviato);
   Controllo;
   GUIDA;
-  Tempi, Volumi, Rinnovo;
-  Calcoli e Archivio (nascoste: mostrale dall'elenco dei fogli).
+  Tempi, Volumi, Muscoli, Rinnovo;
+  Calcoli, Archivio e Storico (nascoste: mostrale dall'elenco dei fogli).
 - Diari: un blocco per settimana. In Tirata e Spinta ogni 75 righe dalla riga 16, in Gambe A e Gambe B ogni 51 righe dalla 16, in Spalle ogni 30 righe dalla 12.
   Ogni carta ha: titolo (testo fisso, a volte con un'aggiunta come «· cambia variante ➡️»); prescrizione (formula); campi di input con convalida (kg, RIR finale, serie 1–4, Sforzo, Tecnica, Nota / stato); esito (formula con link) e «Prossima: X kg».
 - Calcoli: una riga per esercizio e per settimana.
@@ -380,9 +381,10 @@ MAPPA TECNICA
   AR pausa massima;
   AS secondi per serie e AT secondi di transizione e rampe (servono a Tempi);
   L peso corporeo e AX zavorra (solo trazioni e dips).
-  J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle.
+  J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle. Calcoli arriva fino alla colonna DT; le colonne CU:DT contengono il valore di ogni opzione del motore settimana per settimana.
 - Personalizza: righe 7–36 kg di partenza (C), passo minimo (D), nota (E), 1RM noto (F); righe 37–39 scelte; 43–46 minuti disponibili; 48–49 data e prima settimana; 54–55 back-off; 58–72 Spalle, varianti, Back squat, croci, accessori.
-- Volumi: ogni settimana ha un blocco di 17 righe, una per gruppo muscolare. «Dirette» e «Indirette» sommano la colonna W di Calcoli (serie previste) di righe precise.
+- Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Le settimane precedenti restano calcolate con il valore di prima. La linguetta nascosta Storico conserva una fotografia delle settimane concluse; Controllo, righe 65–66, segnala prescrizioni ricalcolate ed errori del motore.
+- Volumi: ogni settimana ha un blocco di 17 righe, una per gruppo muscolare. «Dirette» e «Indirette» sommano la colonna W di Calcoli (serie previste) di righe precise. Muscoli mostra il dettaglio di erettori, flessori del gomito ed extra.
 - Nomi degli esercizi. Compaiono in tre modi:
   1. come testo fisso nei diari (24 volte), in Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo e INIZIA QUI;
   2. dentro alcune formule: titoli delle carte composti come ="Alzate laterali · "&variante, e Massimali, che confronta l'esercizio scelto nel menu B47 con i nomi dei fondamentali (per esempio "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
@@ -390,7 +392,7 @@ MAPPA TECNICA
   Per rinominare: mostra i fogli nascosti, poi Modifica → Trova e sostituisci su tutti i fogli, con maiuscole e minuscole e con «Cerca anche all'interno delle formule». Sostituisci il nome completo, mai una parola sola. Controlla il numero di sostituzioni. Poi aggiorna a mano le voci dei menu che contengono il nome, perché Trova e sostituisci non modifica le convalide. Infine rileggi le note che parlano del vecchio esercizio.
 - Testi che le formule confrontano: voci dei menu e stati, per esempio Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto, le voci di Nota / stato. Non cambiarli. Se è indispensabile, cerca il testo in tutte le formule, nella formattazione condizionale e nelle convalide e aggiorna tutto insieme.
 - Formule: il file usa le impostazioni italiane. Nella barra della formula le funzioni sono in italiano e il separatore è «;». Via API scrivi i nomi inglesi con «;». In TESTO() i formati usano il punto decimale, per esempio "0.0#". Un nome di variabile di LET non può coincidere con il nome italiano di una funzione.
-- Quadro: una cella si può compilare solo se ha una convalida dati, quindi conservale. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id.
+- Quadro: una cella si può compilare solo se ha una convalida dati, quindi conservale. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Quadro riconosce alcune celle dal testo: non cambiare «Altre settimane», «Conferma Rientro →», «Peso medio sett. 1» (Monitoraggio) e «Nuovo peso (kg)» (Rinnovo).
 
 REGOLE SCIENTIFICHE
 - Sostituisci con lo stesso schema motorio (spinta o tirata orizzontale o verticale, squat o affondo, hip hinge, isolamento dello stesso distretto) e gli stessi muscoli principali. Considera stabilità, profilo di resistenza e rischio tecnico.
@@ -409,6 +411,7 @@ COSE DA NON FARE
 - Rinominare le linguette o spostare le carte.
 - Togliere convalide dagli input.
 - Toccare le colonne del motore.
+- Cambiare il valore iniziale di Opzioni a ciclo avviato: usa il registro «Modifiche a ciclo avviato».
 - Modificare il modello pubblico.
 - Reimportare un .xlsx come nuovo foglio.
 - Cambiare testi confrontati dalle formule senza aggiornare i confronti.
@@ -518,11 +521,11 @@ TECHNICAL MAP
   Tirata, Gambe A, Spinta, Gambe B, Spalle (fac.) (logs);
   Cardio, Monitoraggio, Recupero, Rientro;
   Progressi, Massimali, Calcola 1RM;
-  Personalizza (settings);
+  Personalizza (settings) and Opzioni (engine options and mid-cycle changes);
   Controllo;
   GUIDA;
-  Tempi, Volumi, Rinnovo;
-  Calcoli and Archivio (hidden: show them from the sheet list).
+  Tempi, Volumi, Muscoli, Rinnovo;
+  Calcoli, Archivio and Storico (hidden: show them from the sheet list).
 - Logs: one block per week. Tirata and Spinta every 75 rows from row 16, Gambe A and Gambe B every 51 rows from 16, Spalle every 30 rows from 12.
   Each card has: a title (static text, sometimes with an extra such as "· cambia variante ➡️"); a prescription (formula); validated inputs (kg, final RIR, sets 1–4, Sforzo, Tecnica, Nota / stato); an outcome (formula with a link) and "Prossima: X kg".
 - Calcoli: one row per exercise per week.
@@ -543,9 +546,10 @@ TECHNICAL MAP
   AR max rest;
   AS seconds per set and AT transition and warm-up seconds (used by Tempi);
   L bodyweight and AX added weight (pull-ups and dips only).
-  J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it.
+  J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it. Calcoli runs to column DT; columns CU:DT hold the value of each engine option week by week.
 - Personalizza: rows 7–36 starting kg (C), increment (D), note (E), known 1RM (F); rows 37–39 choices; 43–46 available minutes; 48–49 start date and first week; 54–55 back-offs; 58–72 shoulders, variants, Back squat, flyes, accessories.
-- Volumi: each week has a block of 17 rows, one per muscle group. "Dirette" and "Indirette" add up Calcoli column W (planned sets) for specific rows.
+- Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). Earlier weeks keep the old value. The hidden Storico tab keeps a snapshot of finished weeks; Controllo rows 65–66 flag recalculated prescriptions and engine errors.
+- Volumi: each week has a block of 17 rows, one per muscle group. "Dirette" and "Indirette" add up Calcoli column W (planned sets) for specific rows. Muscoli shows the detail for spinal erectors, elbow flexors and extras.
 - Exercise names appear in three ways:
   1. as static text in the logs (24 times), Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo and INIZIA QUI;
   2. inside some formulas: card titles built as ="Alzate laterali · "&variant, and Massimali, which compares the exercise picked in menu B47 with main-lift names (e.g. "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
@@ -578,7 +582,8 @@ Translate my copy into English: tab names, headings, labels, instructions, notes
 - Before each compared-text change, search every formula, rule and validation for the exact text. After the whole translation, compare the computed values of Calcoli, INIZIA QUI and every session against the values before: the only differences allowed are the translated words.
 - Keep these exactly as they are, because Quadro's code looks for them:
   - "Altre settimane", the collapsible week calendar; Quadro shows its own translated label;
-  - "Conferma Rientro →", the inline confirm button.
+  - "Conferma Rientro →", the inline confirm button;
+  - "Peso medio sett. 1" (Monitoraggio) and "Nuovo peso (kg)" (Rinnovo), which locate the bodyweight inputs.
   Week labels may become "WEEK 1" … "WEEK 24", because Quadro accepts SETT. or WEEK. Write timers as "Rest 3:00": Quadro's timer recognises rest, recovery, timer and cardio followed by a duration.
 - Tab names: renaming a tab updates normal references automatically, and internal links use tab IDs, so they keep working. Conditional formatting reads Calcoli through text such as INDIRECT("Calcoli!BS3"): keep the names Calcoli and Archivio (both hidden), or update those rules.
 - Locale: the file uses Italian settings (decimal comma). You may keep them. If you switch to an English locale, check number entry, TEXT() formats and dates afterwards.
@@ -591,6 +596,7 @@ DO NOT
 - Rename tabs or move cards.
 - Remove validation from inputs.
 - Touch the engine columns.
+- Change an Opzioni starting value after the cycle has started: use the "Modifiche a ciclo avviato" log.
 - Edit the public template.
 - Re-import an .xlsx as a new sheet.
 - Change texts that formulas compare without updating the comparisons.
