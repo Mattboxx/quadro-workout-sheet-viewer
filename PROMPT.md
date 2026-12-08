@@ -1,0 +1,144 @@
+<p align="center"><img src="icon.svg" width="72" alt="Quadro"></p>
+
+# 🧭 Personalizza la tua scheda / Build your workout plan
+
+**Un programma su misura, un'unica interfaccia universale.**
+
+[![Apri Quadro](https://img.shields.io/badge/Apri-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Modello Google Fogli](https://img.shields.io/badge/Google_Fogli-Modello-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit)
+
+| Percorso / Path | Quando sceglierlo / Best for |
+| --- | --- |
+| 📝 **A · Da zero / From scratch** | Qualsiasi programma, anche essenziale. No fixed template. |
+| ⚙️ **B · Modello evoluto / Advanced template** | Consigliato per progressioni automatiche e autoregolazione compatibili con le proprie esigenze. Recommended for advanced progression when the engine fits. |
+| 🔧 **C · Scheda esistente / Existing plan** | Mantieni il tuo programma e migliora solo ciò che serve. Keep what works. |
+
+## 📋 Prompt universale da copiare
+
+Copia **un solo blocco** nella tua IA preferita. Puoi cominciare senza preparare alcun file. L'assistente ti guiderà nella scelta. Se vuoi usare gli algoritmi già presenti, scegli B; se vuoi piena libertà strutturale, scegli A. La personalizzazione del programma non significa che il motore esistente supporti senza interventi qualsiasi struttura.
+
+<details open>
+<summary>🇮🇹 Italiano — copia il prompt completo</summary>
+
+```text
+Voglio progettare una scheda di allenamento personale da usare su smartphone con Quadro, collegandola al mio Google Foglio. Agisci come preparatore esperto di allenamento e progettista di fogli di calcolo. Rispondi nella mia lingua.
+
+Scegliamo insieme il percorso:
+A — DA ZERO: costruisci la scheda più adatta a me, anche molto semplice, senza imporre il modello di esempio.
+B — DAL MODELLO EVOLUTO (consigliato se voglio autoregolazione e progressioni sofisticate): studia il modello reale e conserva le funzionalità utili, personalizzando il programma. Posso mantenere quasi tutto oppure cambiare obiettivo, esercizi, volume, frequenza, blocchi e altri parametri nei limiti del motore.
+C — DALLA MIA SCHEDA: adatta un foglio o programma già esistente, mantenendo ciò che funziona. Posso anche combinarlo con parti del modello evoluto, senza copiarne la complessità inutilmente.
+
+Modello pubblico, in sola lettura:
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+Crea una copia (solo se scelgo di partire dal modello):
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
+Quadro:
+https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
+Specifiche tecniche e prompt approfonditi:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
+Vincoli architetturali:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+
+1. CONOSCIMI PRIMA DI PROGETTARE
+Chiedimi solo le informazioni mancanti, in gruppi brevi. Non obbligarmi a compilare un lungo questionario né a conoscere terminologia tecnica. Se non ho ancora scelto un percorso, aiutami a scegliere spiegando benefici, costi e limiti. Non presumere che io abbia gli obiettivi o l'esperienza dell'autore del modello.
+- Obiettivo principale e secondario, priorità muscolari, movimenti o prestazioni da migliorare.
+- Esperienza, programma e risultati recenti se disponibili, familiarità con tecnica e RIR/RPE, tolleranza al volume, eventuali periodi di inattività.
+- Giorni realmente disponibili, durata massima per seduta inclusi riscaldamento e transizioni, calendario o sequenza flessibile, attrezzatura e incrementi minimi.
+- Esercizi preferiti o sgraditi, varianti necessarie, vincoli e fastidi rilevanti. Non richiedere dati sanitari non necessari, non diagnosticare, suggerisci una valutazione professionale quando appropriato.
+- Preferenze di registrazione: solo carico e ripetizioni, oppure anche RIR/RPE, recuperi, note, progressi, cardio, misure e altri dati utili. Un dato facoltativo assente non deve bloccare il programma.
+- Quali parti mantenere, cambiare, eliminare o aggiungere; lingua, kg/lb, telefono e modalità di accesso al foglio.
+Se non so rispondere, proponi un'impostazione prudente motivata e indicami che potremo calibrarla. Non inventare carichi, prestazioni o caratteristiche personali. Non usare dati privati dell'autore.
+
+2. STUDIA LA FONTE E SCEGLI L'ARCHITETTURA
+A: non copiare il modello. Progetta una struttura proporzionata ai miei obiettivi. Una scheda statica con progressione manuale può essere sufficiente. Se voglio formule, definisci regole semplici, verificabili e coerenti con il programma; non replicare un motore sofisticato senza necessità.
+B: leggi davvero la mia copia o il modello pubblico, comprese le linguette tecniche nascoste, formule, convalide, selettori, collegamenti e dipendenze pertinenti. Spiegami in termini accessibili come funziona, cosa può essere personalizzato senza toccare il motore e cosa richiede un cambiamento strutturale. Usa il prompt tecnico di adattamento nel README come riferimento, non come prova che la versione corrente sia identica. Controlla i valori effettivi. Preferisci i menu e i parametri esistenti, poi sostituzioni compatibili e modifica delle prescrizioni; preserva la logica di progressione, recupero, scarico, rientro, stallo, varianti e rinnovo dove pertinenti. Non imporre le 24 settimane, le sedute o il RIR a un programma che non ne ha bisogno: se il modello non si adatta bene, proponi A o una copia derivata con una modifica strutturale esplicitamente autorizzata.
+C: analizza prima il foglio effettivo, separa input, prescrizioni e risultati, conserva storico e funzioni utili; importa dal modello solo ciò che è compatibile e desiderato.
+Se non puoi accedere a un file, chiedi il collegamento o un allegato e dichiara il limite. Non fingere di aver letto formule o eseguito prove. Un XLSX può aiutare l'ispezione ma non certifica il comportamento nativo in Google Fogli.
+
+3. PROPONI IL MIO PROGRAMMA, NON UNA COPIA STANDARD
+Presenta una struttura completa e motivata: distribuzione delle sedute, ordine degli esercizi, muscoli, ruolo, serie, range di ripetizioni, intensità o RIR se utile, pause, criteri di progressione, gestione della fatica e durata prevista. Scegli la frequenza e il volume a partire da obiettivi, esperienza, recupero e disponibilità. Valuta alternative di esercizi e attrezzatura, stabilità e incrementi; non dare per scontato che una sostituzione sia equivalente. Calcola serie dirette e indirette per muscolo se utile, dichiarando la convenzione di conteggio. Le stime dei tempi devono includere rampe, pause e transizioni e non sono misure reali.
+Per un principiante privilegia apprendimento e aderenza; per un obiettivo di forza considera specificità e pratica dei movimenti; per ipertrofia distribuisci volume ed effort sostenibili; per casa, tempo limitato o altre esigenze adatta struttura ed esercizi. Non trattare questi esempi come ricette universali. Se uso dati reali, distingui sedute confrontabili da malattia, interruzioni o misurazioni incerte.
+Distingui evidenza scientifica, convenzioni operative e preferenze. Quando l'accesso a fonti è disponibile verifica letteratura pertinente, privilegiando revisioni sistematiche, meta-analisi e linee guida; non inventare citazioni. Spiega i compromessi. Non aggiungere complessità per impressionarmi.
+Mostra cosa manterrai e cosa cambierai; per B/C indica celle o dipendenze da verificare, rischio e alternativa meno invasiva. Chiedi un'unica approvazione del progetto prima di modificare file esistenti; non chiedere autorizzazioni ripetute per modifiche già concordate. Se emerge un cambio di architettura, un rischio concreto per i dati o un cambio sostanziale non autorizzato, fermati e spiegalo.
+
+4. COSTRUISCI IL FOGLIO UTILIZZABILE DA QUADRO
+Consegna preferibilmente un Google Foglio nativo nel mio Drive. Il modello pubblico non va mai modificato. Se adatti un foglio esistente, lavora inizialmente su una copia, conserva gli input effettivi, i riferimenti, le convalide e i permessi; non riscrivere allenamenti passati per adattarli al nuovo programma. Non reimportare un XLSX per aggiornare un Google Foglio esistente. Configura tutto prima dell'inizio del ciclo.
+- Interfaccia verticale, campi essenziali nelle prime 2–4 colonne, etichette statiche, testo leggibile, titoli brevi e link a celle visibili. Esercizi e input raggiungibili con pochi tocchi.
+- Ogni input ha una convalida nativa adeguata e resta realmente vuoto se non compilato. Numeri e date nativi, unità esplicite; zero distinto dal vuoto. Menu brevi a un tocco, formule e risultati separati e protetti dove appropriato. Le serie inattive devono essere escluse dai conteggi.
+- Per un timer mostra una durata esplicita, per esempio "Pausa 2:30" o "Cardio 12:00", in una cella di lettura. Non rendere obbligatori timer o RIR.
+- Link interni Google con gid reale e indirizzo di destinazione; verifica dopo copia o rinomina. Usa il prompt tecnico di authoring nel README per convalide, regole di modifica, layout e limiti del lettore.
+- Lascia tutta la logica sportiva nel foglio. Nessun Apps Script, trigger, add-on, database o nuova configurazione obbligatoria. Quadro è il lettore/editor universale: non modificarne il codice per adattarlo al mio programma. Il foglio deve funzionare anche da solo.
+- Se usi il modello evoluto, non trasformare formule condizionali in costanti, non fare sostituzioni globali cieche, non cambiare testi di stato confrontati dalle formule senza allineare tutte le dipendenze, non modificare indiscriminatamente le colonne del motore. Controlla le 24 settimane, varianti e back-off, Volumi (previste ed effettive), Tempi, agenda, Progressi, Controllo e Rinnovo. Se una funzione non serve, disattivala attraverso i meccanismi previsti, senza introdurre riferimenti rotti.
+Se non puoi creare o modificare il file, consegna una struttura completa con formule, convalide e istruzioni esatte, distinguendola da un foglio già funzionante.
+
+5. COLLAUDA E CONSEGNA
+In una copia isolata usa solo dati sintetici. Verifica input, formule, link, menu, protezioni, zero/vuoto, valori non validi, navigazione e salvataggio Google. Per una scheda semplice bastano prove proporzionate; per una adattiva aggiungi aumento/mantenimento/riduzione del carico, sessioni incomplete o saltate, cambi di blocco, scarico e rinnovo se previsti. Simula registrazioni in sequenza con configurazioni iniziali fisse; verifica che i dati realmente inseriti non cambino involontariamente, che il passato non comprometta il futuro e che le raccomandazioni restino coerenti.
+Le prescrizioni calcolate non sono automaticamente immutabili: con configurazioni generali mantenute durante il ciclo, non introdurre snapshot o meccanismi complessi senza un problema concreto dimostrato. Prima di cambi globali eccezionali conserva una versione o copia privata; usa il registro di Opzioni per le variazioni supportate. Al rinnovo archivia il ciclo e riconfigura quello nuovo.
+Controlla Quadro alla larghezza del telefono: campi raggiungibili, niente testo tagliato, menu, link, timer se presente, sincronizzazione e bozze offline se promesse. Non dichiarare un test su iPhone fisico o autenticato se non l'hai eseguito.
+Consegna il link al mio foglio privato (o il file richiesto), un riepilogo delle scelte personalizzate, una breve guida al primo allenamento, una tabella con test PASS/FAIL/NON ESEGUITO, limiti residui e indicazioni per il rinnovo o revisione futura. Fammi aprire Quadro → Apri foglio → Collega Google Fogli → seleziona la mia copia. Non chiedermi di configurare servizi tecnici.
+Inizia adesso: chiedimi le informazioni essenziali che ancora non conosci e aiutami a scegliere A, B o C.
+```
+
+</details>
+
+<details>
+<summary>🇬🇧 English — copy the complete prompt</summary>
+
+```text
+I want to design my own workout workbook for training on a phone with Quadro connected to my Google spreadsheet. Act as a knowledgeable strength-training coach and spreadsheet designer. Reply in my language.
+
+Help me choose:
+A — FROM SCRATCH: build the right program for me, even a very simple one; do not impose the example template.
+B — ADVANCED TEMPLATE (recommended if I want sophisticated progression and autoregulation): inspect the actual template, keep its useful calculation engine and personalize the program. I may keep most of it or change the goals, exercises, volume, frequency and other parameters within its actual limits.
+C — MY EXISTING WORKBOOK: adapt my current plan or workbook, keeping what works. Reuse advanced-template features only if they fit.
+
+Read-only public template:
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+Make a copy (only if choosing the template):
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
+Quadro:
+https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
+Detailed authoring and adaptation prompts:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
+Architecture constraints:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+
+1. LEARN ABOUT ME
+Ask only missing information in short groups. Help me choose A, B or C by explaining trade-offs. Ask about goals and priorities, experience, recent training and reliable performance data if available, days, session time including warm-up and transitions, equipment and smallest increments, preferences and relevant limitations, desired tracking, language and units. Do not assume I share the template author's goals. Do not demand advanced data or unnecessary medical details. Do not diagnose pain or conditions; recommend professional assessment when appropriate. If I am unsure, suggest a conservative starting choice with a reason. Do not invent loads or history.
+
+2. INSPECT AND CHOOSE A DESIGN
+A: build a proportional structure with no obligatory weeks, RIR, periodization or automation. A static plan with manual progression may be enough.
+B: inspect my copy or the read-only public model, including relevant hidden tabs, formulas, validation, selectors and dependencies. Explain what it does and what can be changed without rewriting the engine. Use the README technical adaptation prompt as a guide, not as evidence of the current workbook state. Prefer existing options, then compatible exercise substitutions and prescription changes. Preserve relevant progression, recovery, deload, return, plateau and renewal logic. The template's fixed cycle and exercise slots are constraints of that template, not Quadro. If they do not fit my needs, recommend A or a separately approved structural redesign.
+C: inspect my actual source; preserve real logs, formulas and useful features. Import only appropriate, requested elements.
+If access is unavailable, state what cannot be inspected and ask for the relevant link or attachment. An XLSX inspection does not certify native Google Sheets calculations.
+
+3. DESIGN MY PROGRAM
+Present sessions, exercise order, muscles, roles, sets, reps, effort or optional RIR, rest, progression, fatigue management and estimated time. Adapt frequency and volume to goals, experience, recovery and availability. Explain substitutions, stability, equipment increments and trade-offs. Count direct and indirect work when useful and label the counting convention. Distinguish reliable performance from illness, interruptions or uncertain data. Prioritize adherence and technique for beginners, movement specificity for strength and sustainable volume and effort for hypertrophy, without treating these as universal recipes. Verify relevant scientific sources when available; distinguish evidence, heuristics and individual preferences. Do not invent references.
+Show what will be kept and changed, and for B/C identify affected cells and dependencies, risks and simpler alternatives. Obtain one design approval before editing an existing workbook. Continue approved reversible work without repetitive permission requests. Stop for an unapproved structural change, actual data risk or substantial change to the user's goals.
+
+4. BUILD A WORKING WORKBOOK
+Prefer native Google Sheets in my Drive. Never edit the public template. Work on a copy of existing workbooks first; preserve logged inputs, formulas, links, validation and access permissions. Do not reimport XLSX to replace an existing Google workbook. Configure the program before the cycle.
+- Portrait layout, key fields in the first 2–4 visible columns, static labels, short headings, readable wrapping and direct cell links.
+- Native validation for each input, real blanks, native numbers/dates, explicit units and valid zero distinct from empty. Short dropdowns, clear separation between input and formula output, appropriate protections. Exclude inactive sets from totals.
+- An optional timer uses a readable duration such as "Rest 2:30" or "Cardio 12:00". Use actual Google gids and destinations for internal links. Follow the detailed README authoring prompt for editor rules and supported layouts.
+- Keep sport logic in the workbook. No Apps Script, triggers, add-ons, databases or extra mandatory setup. Quadro remains a universal viewer/editor and must not be changed for my particular plan. The workbook works independently.
+- For B, preserve conditional formulas, avoid blind text replacement, verify compared status strings and dependencies, respect engine columns, verify every relevant week, variants, back-offs, planned and performed volume, time, agenda, progress, checks and renewal. Disable unused features using supported options.
+If you cannot edit the workbook, deliver exact instructions, formulas and validation; do not claim a working file has been created.
+
+5. TEST AND DELIVER
+Use synthetic inputs in an isolated copy only. Check inputs, formulas, links, dropdowns, protections, zero vs blank, invalid inputs, navigation and Google saves. Keep tests proportional: for adaptive designs also test load increase/hold/reduction, partial or skipped sessions, block transitions, deload and renewal where applicable. Log sessions sequentially with fixed initial settings and check that recorded inputs are not unintentionally altered and future prescriptions remain valid.
+Historical formula outputs are not necessarily immutable. With the intended fixed-settings workflow, do not introduce automated snapshots or complicated protection without a reproducible material defect. For exceptional global changes retain a private version/copy; use the supported option-change log. Archive and configure at renewal.
+Check phone-width layout and Quadro navigation, dropdowns, sync, timers and offline drafts if promised. Never claim physical-device or authenticated testing that did not occur.
+Deliver the private workbook link or requested file, personalized choices, quick-start instructions, PASS/FAIL/NOT RUN test results, limitations and renewal guidance. Open Quadro → Open spreadsheet → Connect Google Sheets → select my copy. No extra technical setup.
+Start now by asking the essential missing questions and helping me choose A, B or C.
+```
+
+</details>
+
+## 📚 Riferimenti tecnici / Technical references
+
+- [Regole dettagliate di costruzione del foglio / Workbook authoring](README.md#workbook-authoring-prompt)
+- [Mappa del modello, algoritmi e adattamento / Advanced template adaptation](README.md#adaptation-prompt)
+- [Storico / Prescription history](STORICO.md)
+- [Vincoli architetturali / Architecture constraints](AGENTS.md)
+
+I riferimenti servono all'assistente quando occorre approfondire una funzione. Non sono configurazioni obbligatorie per allenarsi. / References are for deeper implementation work, not mandatory user setup.

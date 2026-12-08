@@ -1,4 +1,16 @@
+<p align="center"><img src="../icon.svg" width="72" alt="Quadro"></p>
+
 # Quadro · Lettore fogli
+
+## 🧭 Crea la tua scheda con l'IA
+
+Non serve usare una scheda particolare: puoi creare un programma da zero, adattare il modello evoluto oppure mantenere il tuo foglio attuale.
+
+**[Copia il prompt universale (italiano o inglese)](../PROMPT.md)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
+
+Quando hai il tuo foglio, apri Quadro → **Apri foglio → Collega Google Fogli** e selezionalo. Nessuna configurazione di script è necessaria.
+
+## 📱 Il lettore
 
 Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/). Apre file Excel, copie da link Google Fogli e fogli Google collegati tramite l'accesso facoltativo. Il sito è statico e il browser conserva l'ultima copia e le modifiche locali sul dispositivo.
 
