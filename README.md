@@ -1,4 +1,4 @@
-<p align="center"><img src="icon.svg" width="88" alt="Quadro"></p>
+<p align="center"><img src="icon-180.png" width="88" alt="Quadro app icon"></p>
 
 # Quadro · Workout Spreadsheet Viewer
 
@@ -32,6 +32,10 @@ The example is a blank, Italian-language workout template. Its training engine r
 
 **Percorso guidato:** l'IA fa poche domande per volta, aspetta le tue risposte, riutilizza le informazioni degli allegati e ti consiglia una scelta se non sai decidere. Quando il programma è pronto, ti mostra un'anteprima mobile e ti chiede di approvarlo; poi crea o adatta il foglio, verifica le funzioni pertinenti e ti accompagna nel collegamento a Quadro. La creazione diretta del file dipende dagli strumenti dell'assistente; in alternativa ricevi istruzioni operative precise. / A guided conversation, not a long questionnaire: answer a few questions at a time, review the plan, build the workbook and connect it to Quadro.
 
+**♻️ Prima riusa, poi progetta:** per tutti i percorsi, l'IA consulta le soluzioni pertinenti già presenti nel modello evoluto prima di inventarne di nuove. Riutilizza o adatta formule, progressioni, convalide, navigazione e altri meccanismi quando sono appropriati; verifica le dipendenze e preferisci una soluzione più semplice se basta. Non è obbligatorio adottare il programma o il motore completo. / Inspect the existing template before reinventing recurring solutions, reuse selectively, and keep the user's goals and simplicity first.
+
+**🔗 Collega Google alla tua IA:** per consentire all'assistente di lavorare sul tuo Google Foglio, collega Google Drive e Google Fogli (se disponibile separatamente) dalle App/Connettori/Integrazioni dell'assistente. Verifica che supporti davvero lettura e modifica: la connessione da sola non garantisce accesso in scrittura. Non condividere pubblicamente il foglio privato. Se l'IA non dispone degli strumenti necessari, usa allegati e istruzioni manuali. Questo collegamento è distinto dall'accesso Google in Quadro. / Connect Drive and Sheets to your AI assistant if supported, check read/write access, and use the separate Google connection in Quadro once the workbook is ready.
+
 ### 📲 Dal foglio al primo allenamento / From workbook to first workout
 
 L'assistente non termina con la consegna del foglio: ti spiega cos'è Quadro e ti accompagna nell'aggiunta alla Home, nel collegamento Google, nella navigazione, nella prima registrazione, nei timer e nel salvataggio, anche offline quando disponibile. Le istruzioni si adattano al telefono e alle funzioni della tua scheda.
@@ -54,7 +58,13 @@ prima spiegami in parole semplici le sedute, tutti gli esercizi,
 la programmazione e come funziona la progressione avanzata. Poi chiedimi
 se voglio mantenerlo intatto, cambiare pochi dettagli o adattarlo molto.
 Se scelgo da zero o la mia vecchia scheda, salta le domande specifiche
-sul modello; prendi spunto dalle sue formule solo se pertinenti.
+sul modello. In tutti i percorsi studia prima le soluzioni pertinenti
+che il modello contiene già: riusa o adatta quelle utili, verificandole,
+prima di progettare nuove formule. Non imporre il motore completo.
+Se Google Drive e Google Fogli non sono collegati alla mia IA, consigliami
+di collegarli tramite le integrazioni disponibili. Verifica lettura e
+scrittura native; se non puoi modificare il file, dichiaralo e guidami
+manualmente. Non chiedere credenziali o condivisione pubblica.
 Leggi e applica il prompt universale nella mia lingua:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md
 Modello pubblico da studiare se scelgo di adattarlo:
