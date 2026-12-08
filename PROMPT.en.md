@@ -52,7 +52,7 @@ https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 Detailed authoring and adaptation prompts:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.en.md
 Architecture constraints:
-https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.en.md
 
 0. GUIDED SETUP — LEAD THE CONVERSATION
 Do not merely give me a checklist, a generic guide or an invented finished routine. Guide me interactively from the first question to a usable personal workbook. Start by asking only whether I have an existing plan or exercise list to share, whether I want to start from scratch or the advanced template, and my goal, unless I have already supplied this information. Explain the paths and recommend one if I am unsure.
@@ -152,6 +152,6 @@ Start now with the first guided step: ask only about my starting point and goal,
 - [Workbook authoring](README.en.md#workbook-authoring-prompt)
 - [Advanced template: structure and adaptation](README.en.md#adapt-the-example-template)
 - [Quadro user guide](sheets/README.en.md)
-- [Prescription history](STORICO.md#english) · [Architecture constraints (Italian)](AGENTS.md)
+- [Prescription history](STORICO.md#english) · [Architecture constraints](AGENTS.en.md)
 
 [Versione italiana](PROMPT.md)
