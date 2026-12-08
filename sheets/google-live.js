@@ -149,11 +149,11 @@
       error.issues = issues;
       throw error;
     }
+    const history = window.QuadroHistory;
+    const archive = history?.enabled(source) && history.relevant(entries);
     if (writes.length) {
-      const history = window.QuadroHistory;
-      const archive = history?.enabled(source);
       // Protect the previous prescription before global configuration is changed.
-      if (archive && entries.some(entry => ['Personalizza','Opzioni','Monitoraggio','Recupero','Rientro'].includes(entry.sheet))) {
+      if (archive && history.protectBefore(entries)) {
         try { await history.capture(client,source); }
         catch { throw new Error(t('Storico non aggiornato: la modifica alle impostazioni resta nella bozza.')); }
       }
@@ -163,9 +163,10 @@
         error.status = 0;
         throw error;
       }
-      // The write is already committed. Do not retry or report it as unsaved if archival fails.
-      if (archive) return { captureHistory: () => history.capture(client,source) };
     }
+    // Also recover an archive when a previous write succeeded but its acknowledgement was lost.
+    // A caller must acknowledge the ordinary data first, then execute this independent operation.
+    if (archive) return { captureHistory: () => history.capture(client,source) };
     return {};
   }
   async function read(source, sheet, rows, left, right) {
@@ -221,6 +222,7 @@
     disconnect: () => client.clearAuth(),
     choose: () => client.chooseFile(),
     pickerSupported: !!client?.pickerConfigured, list: () => client.listSheets(),
-    loadFile, editorRule, read, writeBatch
+    loadFile, editorRule, read, writeBatch,
+    captureHistory: source => window.QuadroHistory?.capture(client,source) ?? Promise.resolve({enabled:false,added:0})
   };
 })();
