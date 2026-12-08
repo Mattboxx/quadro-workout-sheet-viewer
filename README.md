@@ -32,8 +32,9 @@ Allega una scheda, PDF, Word, testo, Excel, Google Fogli, foto o lista di eserci
 
 L'IA presenta il modello (solo se lo scegli), ti chiede cosa vuoi cambiare, mostra il programma e un'anteprima mobile, chiede un'unica approvazione, crea o adatta il foglio e lo collauda. Ti guida poi nell'aggiunta di Quadro alla Home, nel collegamento Google, nella navigazione, nei timer e nel salvataggio, anche offline quando disponibile. Le azioni e i test dipendono dagli strumenti dell'assistente.
 
-[Guida a Quadro](sheets/README.md) · [Timer iPhone e schermata Home](sheets/README.md#-aggiungi-quadro-alla-home)
+[Guida a Quadro](sheets/README.md) · [Timer iPhone e schermata Home](sheets/README.md)
 
+<a name="iphone-timer-and-home-screen"></a>
 <a name="prompt-universale"></a>
 <a name="workbook-authoring-prompt"></a>
 <a name="adapt-the-example-template"></a>
@@ -73,7 +74,7 @@ Prima di presentarlo o proporre una modifica, verifica accesso e versione della 
 Per la richiesta concreta, leggi le vere convalide (voci del menu), l'input, le formule dipendenti e le settimane interessate, non soltanto il testo visualizzato. Verifica prima settimana, settimane successive, transizioni di blocco e ultima settimana pertinente. Cerca anche nei fogli nascosti, nei selettori e nelle righe di configurazione. Prima di scrivere, registra in modo sintetico: fonte/cella, valore ammesso, ambito temporale, effetti attesi, dati da preservare e prova da eseguire. Se l'utente vuole soltanto configurare, non serve riscrivere o collaudare tutto il motore. Non dichiarare di aver ispezionato celle che non hai letto. Se non hai strumenti per leggere formule, convalide o dipendenze, chiedi la copia o un allegato leggibile; usa la mappa seguente come istruzione provvisoria, esplicitamente non verificata sulla copia. Non autorizza modifiche a formule. L'assenza di accesso non dimostra l'assenza di un'opzione.
 ESEMPIO VINCOLANTE: "Mi piace il modello, voglio Back squat invece del Bulgarian". Risposta corretta: la variante è già prevista. In Gambe A tocca il titolo del fondamentale (A18 nella settimana 1) che porta a Personalizza; scegli Back squat in B75 per il primo ciclo o nella riga della prima settimana senza serie registrate (B75:B98, numero di settimana in A, verifica C). Lascia le righe future vuote per ereditare la scelta, salvo una variante futura esplicita da conservare o cambiare su richiesta. Configura C67/D67 ed eventuale F67 se conosci il carico/1RM del Back squat. Il motore aggiorna automaticamente titolo, famiglia, range, pause, tempi, carichi e riferimenti separati: Calcoli BV7:BX30, C:I e J:K delle righe 16+30×(settimana locale−1), AE per lo storico. Non rinominare Bulgarian, non riscrivere 24 righe, non trasferire i kg dal Bulgarian al Back squat. Se non hai accesso, guida la scelta del menu e chiedi conferma che esista; non inventare una modifica strutturale.
 
-MAPPA DELLE OPZIONI NATIVE — riferimento verificato sul modello pubblico l'8 dicembre 2026; controlla la versione della copia prima di applicarlo.
+MAPPA DELLE OPZIONI NATIVE — riferimento verificato sul modello pubblico l'8 dicembre 2026; controlla la versione della copia prima di applicarlo. Solo per Bulgarian/Back squat è confermata l'eredità della scelta precedente quando le righe future sono vuote; per gli altri menu settimanali verifica formule e default. Per una modifica richiesta in tutte le settimane future, cambia solo i selettori futuri necessari e autorizzati; conserva scelte esplicite e settimane registrate.
 - Bulgarian ↔ Back squat: Personalizza B75:B98; Gambe A A18+51×(settimana locale−1) apre la riga della settimana. Il vuoto eredita la variante precedente; modifica solo dalla prima settimana senza dati (colonna C). C16/D16/F16 Bulgarian, C67/D67/F67 Back squat. Massimali separati (Back squat e Bulgarian sono anche nel menu B47). Le formule BV:BX e AE mantengono storico distinto. Non cambiare il valore iniziale se hai già registrato Bulgarian.
 - Dips ↔ Croci: Spinta D46 nella prima settimana, +75 righe per settimana. Scegli Dips/Croci; carico e passo di Croci in Personalizza C68:D68 (kg per manubrio). Controlla la scelta effettiva e le serie W24 e W799 (e righe successive); non sostituire il nome o i riferimenti di zavorra.
 - Military: Spinta D34+75×(settimana locale−1), voci 5ª seduta / In Spinta / Saltata. Il motore collega la seduta facoltativa e gestisce i back-off; non duplicare le serie. Carico/step Personalizza C23:D23.
@@ -192,8 +193,9 @@ Concludi solo quando mi hai accompagnato nei passaggi pertinenti o ho scelto esp
 
 8. RIFERIMENTO TECNICO DEL MODELLO EVOLUTO — solo per B o riuso selettivo su A/C; leggi il foglio corrente. Tutte le modifiche sono subordinate alla regola prioritaria di configurazione. Prima di ogni modifica non prevista da un selettore, mostra impatto e volume settimanale diretto/indiretto prima e dopo, celle, rischio e alternativa. Applica e verifica soltanto quanto approvato. Le indicazioni Excel valgono solo se richieste per file diversi dal modello nativo; non certificano la sua compatibilità.
 MODELLO ATTUALE
+Quello che segue è un catalogo di posti e varianti, non un elenco di esercizi obbligatori. Leggi W per ogni settimana pertinente: per esempio, nel modello pubblico l'addome ai cavi in Tirata alla settimana 1 è disattivato, anche se E15 vale 2. Alcuni accessori e sedute facoltative hanno attivazione condizionale.
 - Sedute: Tirata, Gambe A, Spinta, Gambe B (obbligatorie) e Spalle (facoltativa). Giorni liberi.
-  Tirata: trazioni zavorrate + back-off, rematore bilanciere, alzate posteriori, alzate laterali, curl bicipiti, avambracci, addome ai cavi, cyclette. Posto libero spento: rematore supportato.
+  Tirata: trazioni zavorrate + back-off, rematore bilanciere, alzate posteriori, alzate laterali, curl bicipiti, avambracci, addome ai cavi (se attivo), cyclette. Posto libero spento: rematore supportato.
   Gambe A: Bulgarian squat al multipower (o Back squat), hip thrust, leg curl seduto, leg extension, iperestensioni 45°, calf raise in piedi.
   Spinta: panca piana + back-off, dips zavorrate (o croci), alzate laterali (1 serie), pushdown tricipiti, Dragon flag + addome ai cavi (o rotella, crunch con peso, crunch alla sbarra), cyclette. Panca inclinata facoltativa.
   Gambe B: RDL bilanciere, leg extension, leg curl seduto, adductor, abductor, calf raise seduto.
@@ -203,7 +205,7 @@ MODELLO ATTUALE
   fondamentale (power, legs, hinge): 4–12 rip secondo il blocco; RIR 3 nella prima settimana del blocco, poi 2; pausa 2:30–4:00;
   back-off: 6–12 rip, RIR 3, pausa 2:30;
   complementare (mid): 8–12 o 10–15 rip, RIR 3/2/1/2 nelle 4 settimane, pausa 2:00;
-  isolamento (iso, calf): 10–15 o 12–20 rip, RIR 3/2/1/2, pausa 1:30–2:00;
+  isolamento (iso, calf): generalmente 10–15 o 12–20 rip (polpacci anche 8–12: verifica le righe correnti), RIR 3/2/1/2, pausa 1:30–2:00;
   addome (core, leva, corpo libero): 4–15 rip.
   Nei blocchi di forza i fondamentali scendono a 4–6 o 6–8; in quelli di ipertrofia salgono a 8–12 e gli accessori a 10–15 o 12–20.
 - Calcola i volumi effettivi del programma da Volumi e Muscoli per le varianti selezionate, distinguendo dirette, indirette, previste ed effettive. Il peso delle indirette in Opzioni è una convenzione di conteggio, non una misura fisiologica.
