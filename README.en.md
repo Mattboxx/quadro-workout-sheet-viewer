@@ -238,9 +238,9 @@ After each session, the workbook reads actual load, reps per set and final RIR.
 
 - **Add reps:** keep the same load until all sets reach the top of the range with the required margin.
 - **Microincrease:** add one equipment increment at the top of the range with margin; possibly two increments after two consecutive performances with ample margin.
-- **Large increment:** if one step exceeds 10% of load, use more reps up to 20; then suggest smaller increments or another implement.
+- **Large increment:** if one step exceeds 10% of total load and the increase is not sustainable, extend the target within the margin configured in Opzioni (default +2 reps); then suggest microloads or another implement.
 - **Hold:** when RIR is below target or weekly recovery is poor (1–2/5).
-- **Reduce:** after a negative session (poor technique, reps below minimum or RIR well below target), reduce as specified by the engine; two negatives suggest reviewing volume.
+- **Reduce:** after a negative session (poor technique, reps below minimum or RIR well below target), use a graded correction on total load according to Opzioni (default 5% prudent, 15% maximum), rounded to the equipment increment. If the increment requires an excessive reduction, calibrate instead. Two comparable negative performances suggest reviewing volume.
 - **Plateau:** three comparable sessions without progress, with good recovery.
 - **Block change:** estimated 1RM, total kg × (1 + (last-set reps + RIR)/30), subject to eligibility and transition limits of −20% to +7.5% of the previous total. A single-rep estimate uses total kg.
 - **Added weight:** for pull-ups and dips use bodyweight from Monitoraggio plus added load.
@@ -353,13 +353,13 @@ CURRENT MODEL (Italian names as they appear in the workbook)
 - Calculate actual program volume from Volumi and Muscoli for the selected variants; distinguish direct, indirect, planned and performed sets. The indirect-set coefficient in Opzioni is an accounting convention, not a physiological measurement.
 - Loads: double progression using the equipment's smallest increment.
   Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 after two sessions in a row with a wide margin.
-  If one increment exceeds 10% of the load: reps beyond the range up to 20, then a smaller increment or other equipment.
+  If one increment exceeds 10% of total load and the increase is not sustainable, extend the target within the configured Opzioni margin (default +2 reps), then suggest microloads or other equipment.
   Hold with a lower RIR than planned or weekly recovery of 1–2/5.
-  One increment down after a negative session (poor technique, reps below the minimum, RIR well below plan); after two negatives in a row it suggests reviewing volume.
+  After a negative performance the engine may reduce load using a graded correction on total load according to Opzioni (default 5% prudent, 15% maximum), rounded to the increment. If the increment requires an excessive correction, it suggests calibration. Two comparable negative performances suggest reviewing volume.
   A plateau is flagged after three comparable sessions without progress.
-  At a block change the load comes from estimated 1RM, total kg × (1 + (reps + RIR) / 30), within −20% and +7.5% of the last load.
+  At a block change the load comes from estimated 1RM, total kg × (1 + (last-set reps + final RIR) / 30) when eligible; for a single rep use total kg. The transition is limited to −20% / +7.5% of the preceding total.
   For pull-ups and dips the total is bodyweight (from Monitoraggio) plus added weight.
-- Deload: half the sets, RIR 4, about −12% load, rest −30 s. Automatic from week 3 when each of the 2 previous weeks has at least 2 performance drops, recovery or sleep ≤ 2/5 and at least 4 valid performances across 2 or more sessions. The user can choose «Scarica» (deload) or «Non scaricare» (skip it) in Recupero.
+- Deload: half the sets rounded up, RIR 4, about −12% load, rest −30 s subject to the minimum. Automatic from week 3 when each of the 2 previous weeks has at least 2 performance drops, recovery or sleep ≤ 2/5 and at least 4 valid performances across 2 or more sessions. The user can choose «Scarica» (deload) or «Non scaricare» (skip it) in Recupero.
 - Adaptive rest: +30 s after a negative session, with poor recovery, or when reps drop more than 20% from set 1 to set 2.
 - Other states: «Sotto tono» (off day) keeps the reference; «Rientro» lightens sessions after a break; «Stop mentale» and «Causa incerta» do not lower loads; joint pain suspends guidance. Calves +1 set after 2 weeks of good recovery, if enabled in Personalizza B39.
 
@@ -475,7 +475,7 @@ DO NOT
 - Re-import an .xlsx as a new sheet.
 - Change texts that formulas compare without updating the comparisons.
 
-PRIORITY: this is a reference for path B, not a second questionnaire. Follow the universal prompt's workflow, explain the model before template-specific questions and skip unnecessary questions if I want to keep it intact. Verify current workbook data, references, formulas and dependencies before editing. Ask about language/units only when relevant; do not automatically translate. The Opzioni log and manual snapshot are optional for exceptional global changes, not prerequisites for training. With fixed settings, demonstrate a reproducible defect before proposing structural history changes. Use the universal prompt for proportional testing and guided Quadro onboarding.
+PRIORITY: this is a reference for path B, not a second questionnaire. Follow the universal prompt's workflow, explain the model before template-specific questions and skip unnecessary questions if I want to keep it intact. Verify current workbook data, references, formulas and dependencies before editing. Ask about language/units only when relevant; do not automatically translate. For exceptional changes use the Opzioni log when the parameter is supported; manual snapshots are optional, not prerequisites for training. With fixed settings, demonstrate a reproducible defect before proposing structural history changes. Use the universal prompt for proportional testing and guided Quadro onboarding.
 ```
 
 </details>
