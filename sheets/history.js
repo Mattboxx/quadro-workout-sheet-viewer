@@ -33,7 +33,7 @@
   }
   async function capture(client,source,{hash=digest,now=()=>new Date().toISOString()}={}){
     if(!enabled(source))return {enabled:false,added:0};
-    const values=await client.values(source.id,RANGES);
+    const values=await client.values(source.id,RANGES,'UNFORMATTED_VALUE',45000);
     const candidates=plan(values.map(r=>r.values||[]),'Quadro',now());
     const rows=[];
     for(const c of candidates){const h=await hash(c.payload);if(h!==c.previous)rows.push([c.key,h,c.stamp,c.origin,c.cycle,c.week,c.row,c.exercise,c.state,c.payload]);}
