@@ -8,7 +8,7 @@
 
 Non serve usare una scheda particolare: puoi creare un programma da zero, adattare il modello evoluto oppure mantenere il tuo foglio attuale.
 
-**[Copia il prompt universale](../PROMPT.md)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
+**[Copia il prompt universale](../README.md#prompt-universale)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
 
 Per far creare o adattare direttamente il foglio all'IA, collega Google Drive e Google Fogli all'assistente, se dispone delle relative integrazioni, e verifica che supporti la modifica. Questo accesso è separato dal collegamento a Quadro.
 

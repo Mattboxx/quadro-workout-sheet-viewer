@@ -1,6 +1,6 @@
 # Formato del foglio e del programma
 
-> **Archivio storico.** Documento storico del lettore basato su impronta (imprint.js). Conservato come riferimento di implementazione, **non** come formato obbligatorio per Quadro /sheets/. Il lettore attuale usa celle, convalide, protezioni e link del foglio; per costruire nuove schede usa il [README](README.md#workbook-authoring-prompt).
+> **Archivio storico.** Documento storico del lettore basato su impronta (imprint.js). Conservato come riferimento di implementazione, **non** come formato obbligatorio per Quadro /sheets/. Il lettore attuale usa celle, convalide, protezioni e link del foglio; per costruire nuove schede usa il [README](README.md#prompt-universale).
 
 ## Struttura riconosciuta
 
