@@ -296,7 +296,7 @@ FASE 4 · APPLICA E VERIFICA
 - Se puoi modificare il foglio: lavora solo sulla mia copia. Rileggi le celle prima di cambiarle e dopo, e controlla che le formule non diano errori.
 - Se non puoi: dammi istruzioni passo passo, foglio per foglio, con celle esatte e valore vecchio → nuovo. Raggruppa le modifiche ripetute, per esempio «Calcoli, colonna F, righe 8, 38, 68 … 698: 8 → 10».
 - Non farmi reimportare un file Excel come nuovo foglio Google: cambierebbero gli identificativi delle linguette e i collegamenti interni smetterebbero di funzionare.
-Alla fine fammi fare questo collaudo. Apri in Quadro la seduta modificata alla settimana 1 e controlla nome, prescrizione e kg guida. Scrivi dati di prova (kg, ripetizioni, RIR finale) e controlla il messaggio sotto le serie e «Prossima: X kg». Controlla Volumi e Tempi. Poi cancella i dati di prova.
+Alla fine fammi fare questo collaudo in una copia di prova senza dati reali. Apri in Google Fogli la seduta modificata alla settimana 1 (anche in Quadro, se lo uso) e controlla nome, prescrizione e kg guida. Scrivi dati di prova (kg, ripetizioni, RIR finale) e controlla il messaggio sotto le serie e «Prossima: X kg». Controlla Volumi e Tempi. Poi cancella i dati di prova.
 
 MODELLO ATTUALE
 - Sedute: Tirata, Gambe A, Spinta, Gambe B (obbligatorie) e Spalle (facoltativa). Giorni liberi.
@@ -440,7 +440,7 @@ Quadro, to use the copy from a phone: https://mattboxx.github.io/quadro-workout-
 You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian; its algorithms are elaborate and its formulas already tested, and I want to use them as a base. I may change only a few exercises or the goal of the whole program. Either way, keep the engine and change only the data that drives it (exercises, sets, reps, RIR, rest, smallest increments), without breaking the calculations, and keep it consistent with the scientific evidence for my goal. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
 
 BEFORE YOU START
-If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me to open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
+If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me I can use it directly in Google Sheets or optionally open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
 
 PHASE 1 · EXPLAIN THE CURRENT MODEL
 Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
@@ -463,7 +463,7 @@ PHASE 4 · APPLY AND VERIFY
 - If you cannot, give me step-by-step instructions, sheet by sheet, with exact cells and old → new values. Group repeated edits, e.g. "Calcoli, column F, rows 8, 38, 68 … 698: 8 → 10".
 - Do not have me re-import an Excel file as a new Google Sheet: tab IDs would change and internal links would stop working.
 - Apply the exercise changes first and check them, then translate.
-Finally, walk me through this check. Open the edited session at week 1 in Quadro and check the name, prescription and guide load. Enter test data (kg, reps, final RIR), then check the message under the sets and "Prossima: X kg". Check Volumi and Tempi. Then delete the test data.
+Finally, walk me through this check on a test copy without real training data. Open the edited session at week 1 in Google Sheets (and in Quadro if I use it) and check the name, prescription and guide load. Enter test data (kg, reps, final RIR), then check the message under the sets and "Prossima: X kg". Check Volumi and Tempi. Then delete the test data.
 
 CURRENT MODEL (Italian names as they appear in the workbook)
 - Sessions: Tirata (pull), Gambe A (legs A), Spinta (push), Gambe B (legs B) are required; Spalle (shoulders) is optional. Any weekdays.
