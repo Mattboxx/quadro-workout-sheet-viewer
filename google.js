@@ -164,14 +164,14 @@
       });
     }
 
-    async function request(url, body, binary = false, writing = false) {
+    async function request(url, body, binary = false, writing = false, timeoutMs) {
       if (!valid()) throw new GoogleError(errorMessage(401), 401);
       const bearer = token.value;
       const payload = body === undefined ? undefined : JSON.stringify(body);
       const controller = new AbortController();
       const interrupt = () => controller.abort('offline');
       env.addEventListener?.('offline',interrupt,{once:true});
-      const timeout = setTimeout(() => controller.abort(), binary ? 45000 : 15000);
+      const timeout = setTimeout(() => controller.abort(), timeoutMs ?? (binary ? 45000 : 15000));
       try {
         const response = await env.fetch(url, {
           method: body === undefined ? 'GET' : 'POST',
@@ -239,8 +239,8 @@
           'sheets(' + sheetFields + ',data(startRow,startColumn,rowData(values(' + cellFields + '))))'
       }, ranges));
     }
-    function values(id, ranges, option = 'UNFORMATTED_VALUE') {
-      return request(url(book(id) + '/values:batchGet', { valueRenderOption: option, dateTimeRenderOption: 'SERIAL_NUMBER' }, ranges))
+    function values(id, ranges, option = 'UNFORMATTED_VALUE', timeoutMs) {
+      return request(url(book(id) + '/values:batchGet', { valueRenderOption: option, dateTimeRenderOption: 'SERIAL_NUMBER' }, ranges), undefined, false, false, timeoutMs)
         .then(result => result.valueRanges || []);
     }
     function write(id, entries, valueInputOption = 'USER_ENTERED') {
@@ -248,6 +248,9 @@
         valueInputOption,
         data: entries.map(entry => ({ range: entry.ref, values: [[entry.value]] }))
       }, false, true);
+    }
+    function appendRows(id, range, rows) {
+      return request(url(book(id) + '/values/' + encodeURIComponent(range) + ':append', { valueInputOption:'RAW', insertDataOption:'INSERT_ROWS' }), { values:rows }, false, true, 45000);
     }
     function clear(id, range) {
       return request(book(id) + '/values:batchClear', { ranges: [range] }, false, true);
@@ -293,7 +296,7 @@
     const expiresAt = () => valid() ? token.until : 0;
     const onAuthChange = listener => { listeners.add(listener); };
     return { configured, pickerConfigured, valid, expiresAt, onAuthChange, callback, signIn, warmGis, popupSignIn, clearAuth,
-      metadata, driveMeta, listSheets, account, grid, values, write, clear, chooseFile, exportXlsx };
+      metadata, driveMeta, listSheets, account, grid, values, write, appendRows, clear, chooseFile, exportXlsx };
   }
 
   return { makeClient, GoogleError, authorizationUrl, redirectUri, SCOPE };
