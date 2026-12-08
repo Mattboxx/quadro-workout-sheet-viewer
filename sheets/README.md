@@ -1,4 +1,6 @@
-<p align="center"><img src="../icon-180.png" width="72" alt="Icona originale Quadro"></p>
+<p align="center"><img src="../icon-180.png" width="88" alt="Quadro"></p>
+
+<p align="center"><strong>Italiano</strong> · <a href="README.en.md">English</a> · <a href="../README.md">Progetto</a></p>
 
 # Quadro · Lettore fogli
 
@@ -6,7 +8,7 @@
 
 Non serve usare una scheda particolare: puoi creare un programma da zero, adattare il modello evoluto oppure mantenere il tuo foglio attuale.
 
-**[Copia il prompt universale (italiano o inglese)](../PROMPT.md)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
+**[Copia il prompt universale](../PROMPT.md)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
 
 Per far creare o adattare direttamente il foglio all'IA, collega Google Drive e Google Fogli all'assistente, se dispone delle relative integrazioni, e verifica che supporti la modifica. Questo accesso è separato dal collegamento a Quadro.
 
@@ -17,6 +19,10 @@ Quando hai il tuo foglio, apri Quadro → **Apri foglio → Collega Google Fogli
 Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/). Apre file Excel, copie da link Google Fogli e fogli Google collegati tramite l'accesso facoltativo. Il sito è statico e il browser conserva l'ultima copia e le modifiche locali sul dispositivo.
 
 Quadro segue la lingua del dispositivo se è italiano o inglese. Per scegliere una lingua manualmente, apri **Impostazioni → Lingua** e tocca **Applica**. I dati e i nomi delle schede restano nella lingua del foglio originale.
+
+## 📲 Aggiungi Quadro alla Home
+
+Apri [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) nel browser che userai in palestra. Su iPhone, in Safari, scegli **Condividi → Aggiungi alla schermata Home**, attivando Apri come app web se presente. Su Android, in Chrome, usa **⋮ → Installa app** oppure **Aggiungi alla schermata Home**, se disponibile. Apri l'icona appena creata e collega il foglio in quell'installazione. Se preferisci puoi continuare nel browser.
 
 ## Utilizzo
 
@@ -49,4 +55,6 @@ Quadro riusa il permesso temporaneo nello stesso browser. Se scade, puoi continu
 
 Dalla radice del repository avvia `python -m http.server 8769 --bind 127.0.0.1` e apri `http://127.0.0.1:8769/sheets/`. Il primo avvio mostra **Apri foglio**. I dati dei fogli caricati restano nel browser.
 
-Il test `test/quadro-mobile.mjs` usa Playwright WebKit. Imposta `QUADRO_XLSX` per usare un modello di collaudo, `QUADRO_PUBLIC_TEST=1` per leggere un campione Google pubblico e `QUADRO_LIVE_TEST=1` per collaudare la scrittura con API simulate. Il test locale `test/quadro-layout.mjs` verifica una cartella privata, i riferimenti Google e tutte le schede in quattro dimensioni del viewport. Usa `QUADRO_XLSX` e `QUADRO_NATIVE` per indicare i dati di collaudo. Il pacchetto incluso `fflate` 0.8.2 è distribuito con la sua licenza.
+Il test `test/quadro-mobile.mjs` usa Playwright WebKit. Imposta `QUADRO_XLSX` per usare un modello di collaudo, `QUADRO_PUBLIC_TEST=1` per leggere un campione Google pubblico e `QUADRO_LIVE_TEST=1` per collaudare la scrittura con API simulate. Il test locale `test/quadro-layout.mjs` verifica una cartella di prova locale, i riferimenti Google e tutte le schede in quattro dimensioni del viewport. Usa `QUADRO_XLSX` e `QUADRO_NATIVE` per indicare i dati di collaudo. Il pacchetto incluso `fflate` 0.8.2 è distribuito con la sua licenza.
+
+[English version](README.en.md) · [README del progetto](../README.md)
