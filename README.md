@@ -4,7 +4,7 @@ Quadro is a mobile-friendly viewer and editor for workout plans built in Google 
 
 [Open Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) · [Preview the example workout template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit?usp=drivesdk) · [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy)
 
-The example is a blank, Italian-language workout template. Sign in to Google to make your own copy. Quadro supports English and Italian. It follows your device language by default, with English as the fallback. Change this under **Settings → Language**. Workbook text and dropdown options come from the original spreadsheet.
+The example is a blank, Italian-language workout template. Its training engine runs in a normal Google Sheets copy, with no Apps Script, add-ons, triggers, external databases or additional account required. Quadro is optional. Excel-file viewing is a separate feature of Quadro; the example engine is supported in native Google Sheets, not certified for Excel recalculation. Sign in to Google to make your own copy. Quadro supports English and Italian. It follows your device language by default, with English as the fallback. Change this under **Settings → Language**. Workbook text and dropdown options come from the original spreadsheet.
 
 **Building a plan with an AI assistant?** [Copy the workbook-authoring prompt](#workbook-authoring-prompt). Italian and English versions are included.
 
@@ -142,7 +142,7 @@ The example template is more than a log. It chooses loads, sets and deloads on i
 
 1. [View the template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) (read-only) to evaluate it.
 2. [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): sign in to Google and choose **Make a copy**. The copy is saved to your Google Drive and is yours to edit. The original stays read-only.
-3. Open your copy in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) with **Open spreadsheet → Connect Google Sheets**.
+3. Use your copy directly in Google Sheets, or optionally open it in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) with **Open spreadsheet → Connect Google Sheets**.
 4. Read the overview, then paste the adaptation prompt into an AI assistant.
 
 <details open>
@@ -152,7 +152,7 @@ The example template is more than a log. It chooses loads, sets and deloads on i
 
 1. [Guarda il modello](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) in sola lettura per valutarlo.
 2. [Crea la tua copia](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): accedi con Google e tocca **Crea una copia**. La copia finisce nel tuo Google Drive ed è tua: puoi modificarla quanto vuoi. Il modello originale resta in sola lettura.
-3. Apri la copia in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) da **Apri foglio → Collega Google Fogli**.
+3. Usa la copia direttamente in Google Fogli oppure, se preferisci, aprila in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) da **Apri foglio → Collega Google Fogli**.
 4. Leggi lo schema qui sotto, poi copia il [prompt](#adaptation-prompt) in un assistente IA.
 
 ### 1. In breve
@@ -161,7 +161,8 @@ The example template is more than a log. It chooses loads, sets and deloads on i
 - **Ciclo di 24 settimane** diviso in 6 blocchi da 4. Serie, ripetizioni, RIR e pause cambiano da un blocco all'altro.
 - **Carichi automatici:** dopo ogni seduta la scheda legge kg, ripetizioni e RIR finale e propone i kg della volta dopo.
 - **Scarico automatico** quando due settimane di fila mostrano cali e fatica. In ogni momento puoi forzarlo o annullarlo.
-- **Tutto è nel foglio:** formule normali di Google Fogli, senza script. Quadro serve solo a leggerlo e compilarlo dal telefono.
+- **Tutto è nel foglio:** formule normali di Google Fogli, senza script, trigger, componenti aggiuntivi o configurazioni esterne. La sola copia nel proprio Drive è sufficiente; Quadro è facoltativo.
+- **Storico:** i dati registrati nei diari restano nel foglio. Le prescrizioni calcolate non sono automaticamente immutabili: prima di cambiare impostazioni o programma a ciclo avviato, conserva una versione nella cronologia di Google Fogli. Usa il registro in Opzioni per le modifiche supportate e consulta Controllo, righe 65–67. Per la fotografia tecnica a soli valori, vedi [protezione dello storico](STORICO.md).
 
 ### 2. Gli esercizi
 
@@ -274,7 +275,7 @@ Quadro, per usare la copia dal telefono: https://mattboxx.github.io/quadro-worko
 Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati e formule già collaudate che voglio usare come base. Posso cambiare solo alcuni esercizi oppure l'obiettivo dell'intero programma. In ogni caso conserva il motore e cambia solo i dati che lo guidano (esercizi, serie, ripetizioni, RIR, pause, passi minimi), senza rompere i calcoli e restando coerente con le evidenze scientifiche per il mio obiettivo. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
 
 PRIMA DI INIZIARE
-Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi di aprirla in Quadro con «Apri foglio → Collega Google Fogli». Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
+Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi che posso usarla direttamente in Google Fogli o, facoltativamente, in Quadro con «Apri foglio → Collega Google Fogli». Non richiedere Apps Script, trigger, componenti aggiuntivi, servizi esterni o un account diverso da Google. Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
 
 FASE 1 · SPIEGAMI COM'È FATTA
 Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
@@ -383,7 +384,7 @@ MAPPA TECNICA
   L peso corporeo e AX zavorra (solo trazioni e dips).
   J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle. Calcoli arriva fino alla colonna DT; le colonne CU:DT contengono il valore di ogni opzione del motore settimana per settimana.
 - Personalizza: righe 7–36 kg di partenza (C), passo minimo (D), nota (E), 1RM noto (F); righe 37–39 scelte; 43–46 minuti disponibili; 48–49 data e prima settimana; 54–55 back-off; 58–72 Spalle, varianti, Back squat, croci, accessori.
-- Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Le settimane precedenti restano calcolate con il valore di prima. La linguetta nascosta Storico conserva una fotografia delle settimane concluse; Controllo, righe 65–66, segnala prescrizioni ricalcolate ed errori del motore.
+- Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Per i parametri gestiti dal registro, le settimane precedenti restano calcolate con il valore di prima. Gli altri dati globali possono ancora ricalcolarle. La linguetta nascosta Storico può conservare una fotografia a soli valori, salvata manualmente: non è un archivio automatico. Controllo, righe 65–67, segnala fotografie mancanti, ricalcoli rilevati ed errori del motore o dei diari. Prima di cambiare un'impostazione globale, conserva una versione nominata o copia privata. Non riscrivere settimane già registrate. Vedi STORICO.md nel repository.
 - Volumi: ogni settimana ha un blocco di 17 righe, una per gruppo muscolare. «Dirette» e «Indirette» sommano la colonna W di Calcoli (serie previste) di righe precise. Muscoli mostra il dettaglio di erettori, flessori del gomito ed extra.
 - Nomi degli esercizi. Compaiono in tre modi:
   1. come testo fisso nei diari (24 volte), in Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo e INIZIA QUI;
@@ -411,7 +412,8 @@ COSE DA NON FARE
 - Rinominare le linguette o spostare le carte.
 - Togliere convalide dagli input.
 - Toccare le colonne del motore.
-- Cambiare il valore iniziale di Opzioni a ciclo avviato: usa il registro «Modifiche a ciclo avviato».
+- Cambiare il valore iniziale di Opzioni a ciclo avviato: usa il registro «Modifiche a ciclo avviato». Non riscrivere settimane già registrate e non presentare una fotografia manuale come automatica.
+- Aggiungere Apps Script, trigger, componenti aggiuntivi, servizi esterni o formule circolari per congelare lo storico: il modello deve funzionare con la sola copia in Google Drive.
 - Modificare il modello pubblico.
 - Reimportare un .xlsx come nuovo foglio.
 - Cambiare testi confrontati dalle formule senza aggiornare i confronti.
@@ -427,6 +429,7 @@ Program goal (same as the template or new: strength, hypertrophy, general fitnes
 Available equipment, days per week, minutes per session, limitations or discomfort: […]
 What I would like to remove, add or change, even vaguely: […]
 Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
+Constraint: the copied Google Sheet must work standalone, without Apps Script, triggers, add-ons or external services. Quadro is optional. Protect logged weeks and use the mid-cycle change log for supported options.
 Units (kg or lb): […]
 Link to my copy, if I already made one: […]
 
@@ -548,7 +551,7 @@ TECHNICAL MAP
   L bodyweight and AX added weight (pull-ups and dips only).
   J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it. Calcoli runs to column DT; columns CU:DT hold the value of each engine option week by week.
 - Personalizza: rows 7–36 starting kg (C), increment (D), note (E), known 1RM (F); rows 37–39 choices; 43–46 available minutes; 48–49 start date and first week; 54–55 back-offs; 58–72 shoulders, variants, Back squat, flyes, accessories.
-- Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). Earlier weeks keep the old value. The hidden Storico tab keeps a snapshot of finished weeks; Controllo rows 65–66 flag recalculated prescriptions and engine errors.
+- Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). For parameters supported by the change log, earlier weeks keep the old value. Other global inputs can still recalculate them. The hidden Storico tab can hold a manually saved values-only snapshot; it is not an automatic archive. Controllo rows 65–67 flag missing snapshots, detected recalculations, and engine or diary errors. Before changing global settings, retain a named version or private copy. Do not rewrite logged weeks. See STORICO.md in the repository.
 - Volumi: each week has a block of 17 rows, one per muscle group. "Dirette" and "Indirette" add up Calcoli column W (planned sets) for specific rows. Muscoli shows the detail for spinal erectors, elbow flexors and extras.
 - Exercise names appear in three ways:
   1. as static text in the logs (24 times), Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo and INIZIA QUI;
@@ -596,7 +599,8 @@ DO NOT
 - Rename tabs or move cards.
 - Remove validation from inputs.
 - Touch the engine columns.
-- Change an Opzioni starting value after the cycle has started: use the "Modifiche a ciclo avviato" log.
+- Change an Opzioni starting value after the cycle has started: use the "Modifiche a ciclo avviato" log. Do not rewrite logged weeks or describe manual snapshots as automatic.
+- Add Apps Script, triggers, add-ons, external services or circular formulas to freeze history: the template must work with a plain Google Drive copy.
 - Edit the public template.
 - Re-import an .xlsx as a new sheet.
 - Change texts that formulas compare without updating the comparisons.
