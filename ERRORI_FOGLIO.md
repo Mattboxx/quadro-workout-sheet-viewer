@@ -1,5 +1,7 @@
 # Controllo del foglio Google · possibili errori
 
+> **Archivio storico.** Registro storico di osservazioni e prove sulla precedente versione del modello e del lettore. I risultati si riferiscono agli scenari e alle date indicati: non considerarli bug attuali senza una nuova verifica riproducibile nel modello corrente. Quadro /sheets/ non replica il motore sportivo.
+
 Mentre porto la logica nell'app, controllo le formule del foglio. L'app non deve copiare un errore. Ogni voce dice cosa è stato controllato, come e con quale esito. Nel foglio Google non si corregge nulla senza la tua conferma.
 
 Esiti: **OK** = nessun errore · **DA DECIDERE** = comportamento strano, forse voluto · **ERRORE** = confermato con un caso concreto.
