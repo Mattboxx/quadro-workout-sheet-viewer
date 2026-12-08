@@ -1,4 +1,10 @@
+<p align="center"><img src="icon.svg" width="88" alt="Quadro"></p>
+
 # Quadro · Workout Spreadsheet Viewer
+
+**Your workout. Your spreadsheet. One mobile interface.**
+
+[![Open Quadro](https://img.shields.io/badge/Open-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Google Sheets](https://img.shields.io/badge/Google_Sheets-Template-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) [![AI prompt](https://img.shields.io/badge/AI-Copy_prompt-19354c)](PROMPT.md)
 
 Quadro is a mobile-friendly viewer and editor for workout plans built in Google Sheets or Excel. It opens the spreadsheet as a full-screen grid, keeps internal links inside the viewer, and lets you enter values or choose from dropdowns with a tap. It works with your own workbook layouts.
 
@@ -6,9 +12,23 @@ Quadro is a mobile-friendly viewer and editor for workout plans built in Google 
 
 The example is a blank, Italian-language workout template. Its training engine runs in a normal Google Sheets copy, with no Apps Script, add-ons, triggers, external databases or additional account required. Quadro is optional. Excel-file viewing is a separate feature of Quadro; the example engine is supported in native Google Sheets, not certified for Excel recalculation. Sign in to Google to make your own copy. Quadro supports English and Italian. It follows your device language by default, with English as the fallback. Change this under **Settings → Language**. Workbook text and dropdown options come from the original spreadsheet.
 
-**Building a plan with an AI assistant?** [Copy the workbook-authoring prompt](#workbook-authoring-prompt). Italian and English versions are included.
+## 🧭 Create your own program / Crea la tua scheda
 
-**Adapting the example template?** Read [how it works and what you can change](#adapt-the-example-template), then copy the [adaptation prompt](#adaptation-prompt).
+**[Copy the universal AI prompt — Italiano / English](PROMPT.md#-prompt-universale-da-copiare)**. Start with one prompt, then choose your path. You do not need to know spreadsheet formulas or advanced training terminology.
+
+| Path | Choose this when… |
+| --- | --- |
+| 📝 **From scratch · Da zero** | You want a simple or fully custom structure, without a fixed template. |
+| ⚙️ **Advanced template · Modello evoluto** | You want the existing Google Sheets progression and autoregulation engine. Recommended when its structure fits your goals. |
+| 🔧 **Existing workbook · Scheda esistente** | You want to retain your own program and improve its layout, formulas or training design. |
+
+**Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
+
+### 📚 Detailed references
+
+- [Workbook authoring prompt](#workbook-authoring-prompt): technical layout and editing rules for any workbook.
+- [Adapt the example template](#adapt-the-example-template) and [adaptation prompt](#adaptation-prompt): engine map and advanced-template constraints.
+- [History and intended workflow](STORICO.md) · [Architecture and development guardrails](AGENTS.md).
 
 ## Open a workbook
 
@@ -32,7 +52,7 @@ Use ordinary worksheet links and explicit dropdown or input validation rules. Fo
 
 ## Workbook authoring prompt
 
-Copy one block into your assistant, fill in the first three lines and attach your plan if you have one. Both prompts use the [blank workout template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) as a layout reference. Each works on its own. Quadro reads ordinary spreadsheet cells, so your program can have different exercises, tab names, languages and cycle lengths.
+Start with the [universal personalization prompt](PROMPT.md) if you have not designed your program yet. For implementation details, copy one of the following technical blocks into your assistant, fill in the first three lines and attach your plan if you have one. Both prompts use the [blank workout template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) as a layout reference. Each works on its own. Quadro reads ordinary spreadsheet cells, so your program can have different exercises, tab names, languages and cycle lengths. The reference layout is optional; a simple plan does not require RIR, a weekly cycle, adaptive loads or the advanced template's structure.
 
 <details open>
 <summary>Italiano · Prompt da copiare</summary>
@@ -58,7 +78,7 @@ Mantieni esercizi, frequenza, progressioni e terminologia del mio programma salv
    A    Serie 3 (rip)   B [ ]
    Usa A:D come unione orizzontale solo per il titolo o la prescrizione. Lascia ogni input indipendente. Imposta testo a capo, altezze sufficienti, buon contrasto e titoli brevi. Sposta dettagli e colonne di servizio a destra o in un foglio nascosto. Evita spazi vuoti iniziali, intere colonne formattate e comandi sovrapposti alle celle. Per i progressi affianca ai grafici un valore leggibile con unità e periodo.
 
-3. Rendi ogni input riconoscibile anche con le coordinate nascoste. Preferisci un’etichetta statica subito a sinistra. Nelle tabelle usa una riga di intestazioni statiche in grassetto con almeno due etichette, entro otto righe sopra il campo, e ripetila nei blocchi lunghi quando serve. Specifica kg totali, per mano o di zavorra, ripetizioni per lato, secondi e significato del RIR. Per il RIR dell’ultima serie usa «RIR finale». Scegli e dichiara la scala utilizzata. Scrivi numeri e date come valori nativi e metti le unità nell’etichetta o nel formato. Un numero con «kg» digitato accanto diventa testo.
+3. Rendi ogni input riconoscibile anche con le coordinate nascoste. Usa RIR solo se previsto dal programma; l'esempio di carta sopra è illustrativo, non obbligatorio. Preferisci un’etichetta statica subito a sinistra. Nelle tabelle usa una riga di intestazioni statiche in grassetto con almeno due etichette, entro otto righe sopra il campo, e ripetila nei blocchi lunghi quando serve. Specifica kg totali, per mano o di zavorra, ripetizioni per lato, secondi e significato del RIR. Per il RIR dell’ultima serie usa «RIR finale». Scegli e dichiara la scala utilizzata. Scrivi numeri e date come valori nativi e metti le unità nell’etichetta o nel formato. Un numero con «kg» digitato accanto diventa testo.
 
 4. Progetta per la regola di modifica automatica predefinita. Applica una convalida nativa specifica a ogni input, anche se vuoto. In Excel puoi inoltre sbloccare esplicitamente le celle di input e proteggere il resto. Per note libere usa ad esempio una convalida di lunghezza testo compatibile con il formato scelto. Materializza con stile/riempimento le celle vuote previste e limita gli intervalli ai blocchi usati. Quadro genera le celle vuote mancanti da una singola area di convalida solo fino a 4.000 celle. Il giallo è un aiuto visivo. In modalità automatica il solo colore non basta, salvo il caso specifico di una cella gialla con «Nota», «Note» o «Obiettivo» statico a sinistra. Sono disponibili anche le modalità solo convalida e colore esatto. Se suggerisci quest’ultima, riserva quel riempimento esclusivamente agli input.
 
@@ -105,7 +125,7 @@ Keep my exercises, frequency, progression and terminology unless I request chang
    A    Set 3 (reps)   B [ ]
    Merge horizontally only for titles or prescriptions. Keep inputs separate. Wrap text, size rows for the longest label and use contrasting colors. Move secondary details to the right or a helper tab. Avoid leading blank space, styled whole columns and shapes over cells. Give charts a readable numeric result with unit and period.
 
-3. Make inputs understandable with grid coordinates hidden. Use a static label immediately to the left. For tables, use at least two static bold labels on a header-only row within eight rows above the field. Repeat headers in long blocks as needed. Specify total, per-hand or added weight, reps per side, seconds and which set RIR refers to. Use “Final RIR” for the last set and declare the scale. Store numbers and dates as native values. Put units in the label or number format.
+3. Make inputs understandable with grid coordinates hidden. Use RIR only when required by the program; the card above is illustrative, not mandatory. Use a static label immediately to the left. For tables, use at least two static bold labels on a header-only row within eight rows above the field. Repeat headers in long blocks as needed. Specify total, per-hand or added weight, reps per side, seconds and which set RIR refers to. Use “Final RIR” for the last set and declare the scale. Store numbers and dates as native values. Put units in the label or number format.
 
 4. Target the default Automatic editing rule. Give each input, including blanks, a specific native validation. In Excel you can also explicitly unlock input cells and protect the rest. For free text, use a supported rule such as text length where available. Materialize intended empty fields with a style/fill. Bound validations to the actual blocks. Quadro synthesizes missing blank cells only for individual validation areas of up to 4,000 cells. Yellow is a visual cue. In Automatic mode color alone is insufficient, except for yellow fields immediately right of the static Italian labels “Nota”, “Note” or “Obiettivo”. Validation-only and exact-fill modes are also available. Reserve the chosen fill for inputs if recommending exact-fill mode.
 
@@ -138,7 +158,7 @@ If iPhone opens a different web app after the timer shortcut runs, add Quadro to
 
 ## Adapt the example template
 
-The example template is more than a log. It chooses loads, sets and deloads on its own. Use it as a working base. Keep the tested formulas and change a few exercises, or change the goal of the whole program: strength, hypertrophy, general fitness, home training and so on. Read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant explains the model, asks what you want to change and guides the edits in your own copy. The template and this guide are in Italian.
+The example template is more than a log. It chooses loads, sets and deloads on its own. Use it as a working base. Keep the tested formulas and change a few exercises, or change the goal of the whole program: strength, hypertrophy, general fitness, home training and so on. Read the overview below first, then paste the [adaptation prompt](#adaptation-prompt) into an AI assistant. The assistant inspects the actual model, asks what you want to change and guides approved edits in your own copy. The training program is customizable; the engine's structural constraints are not requirements of Quadro. The template and this guide are in Italian.
 
 1. [View the template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) (read-only) to evaluate it.
 2. [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): sign in to Google and choose **Make a copy**. The copy is saved to your Google Drive and is yours to edit. The original stays read-only.
@@ -162,7 +182,7 @@ The example template is more than a log. It chooses loads, sets and deloads on i
 - **Carichi automatici:** dopo ogni seduta la scheda legge kg, ripetizioni e RIR finale e propone i kg della volta dopo.
 - **Scarico automatico** quando due settimane di fila mostrano cali e fatica. In ogni momento puoi forzarlo o annullarlo.
 - **Tutto è nel foglio:** formule normali di Google Fogli, senza script, trigger, componenti aggiuntivi o configurazioni esterne. La sola copia nel proprio Drive è sufficiente; Quadro è facoltativo.
-- **Storico:** i dati registrati nei diari restano nel foglio. Le prescrizioni calcolate non sono automaticamente immutabili: prima di cambiare impostazioni o programma a ciclo avviato, conserva una versione nella cronologia di Google Fogli. Usa il registro in Opzioni per le modifiche supportate e consulta Controllo, righe 65–67. Per la fotografia tecnica a soli valori, vedi [protezione dello storico](STORICO.md).
+- **Storico:** i dati registrati nei diari restano nel foglio. Le prescrizioni calcolate non sono automaticamente immutabili. Configura il ciclo prima di iniziare e mantieni le impostazioni generali durante l'uso normale. Prima di cambi globali eccezionali conserva una versione nella cronologia di Google Fogli. Usa il registro in Opzioni per le modifiche supportate e consulta Controllo, righe 65–67. Per la fotografia tecnica a soli valori, vedi [protezione dello storico](STORICO.md).
 
 ### 2. Gli esercizi
 
@@ -196,7 +216,7 @@ The example template is more than a log. It chooses loads, sets and deloads on i
 | Forza e massa | 21–23 | panca e trazioni 6–10, gli altri come nel blocco base | 8–12 | 10–15 |
 | Confronto | 24 | serie ridotte, per confrontare i risultati a fine ciclo | | |
 
-La prima settimana del ciclo usa 2 serie invece di 3 per calibrare i carichi. Con la Military in Spalle, le serie dirette pianificate in una settimana tipo sono: petto 7–8, dorsali 7–8, quadricipiti 8, femorali 9, glutei 3 (più 6 indirette), polpacci 6, deltoidi laterali 4, deltoidi posteriori 2–3, bicipiti 2 (più 7–8 indirette), tricipiti 2 (più 10–11 indirette), addome 4, adduttori 2, abduttori 2. Il foglio **Volumi** le conta per ogni settimana; le indirette valgono mezza serie.
+La prima settimana del ciclo usa 2 serie invece di 3 per calibrare i carichi. Con la Military in Spalle, le serie dirette pianificate in una settimana tipo sono: petto 7–8, dorsali 7–8, quadricipiti 8, femorali 9, polpacci 6, deltoidi laterali 4, deltoidi posteriori 2–3, bicipiti 2 (più 7–8 indirette), tricipiti 2 (più 10–11 indirette), addome 4, adduttori 2, abduttori 2. Il foglio **Volumi** le conta per ogni settimana, comprese le serie dirette dei glutei: usa i risultati correnti come riferimento. Il peso delle indirette è una convenzione configurabile in Opzioni, non una misura fisiologica.
 
 ### 4. Come decide i carichi
 
@@ -240,11 +260,11 @@ La scheda non è legata ai miei obiettivi. Il motore tratta ogni riga di Calcoli
 | Ipertrofia | Più serie per muscolo, range da 6–12 a 12–20, RIR 0–3, accessori per i muscoli prioritari |
 | Forma generale, principiante, ritorno all'attività | Esercizi stabili e facili da imparare, RIR 2–4, range ampi, volume moderato |
 | Allenamento a casa con manubri | Esercizi con manubri o a corpo libero, passo minimo piccolo, range di ripetizioni ampi |
-| Sedute diverse, per esempio full body | I posti di ogni seduta accettano qualsiasi esercizio: rinomina le linguette, riempi i posti e aggiorna Volumi |
+| Sedute diverse, per esempio full body | Riusa i posti compatibili, verifica l'agenda e aggiorna Volumi. Se la struttura non si adatta, costruisci una scheda da zero. |
 
 **Limiti del motore da conoscere:**
 - **Sedute e posti:** 4 sedute base più una facoltativa, 24 settimane e un numero fisso di posti per seduta (9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle).
-- **Giorni:** l'agenda segue le sedute registrate, non il calendario. Con 3 giorni a settimana una settimana del programma dura circa 9 giorni.
+- **Giorni:** l'agenda segue le sedute registrate, non il calendario. Con 3 giorni a settimana una settimana del programma dura in media circa 9–10 giorni; valuta se questa sequenza è adatta al tuo obiettivo.
 - **Valori ammessi:** al massimo 4 serie per esercizio, ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa solo serie con RIR da 0 a 3 e con ripetizioni + RIR fino a 10.
 - **Tipo di progressione:** doppia progressione guidata dal RIR, adatta a forza e ipertrofia. Percentuali fisse dell'1RM, velocità, tempo sotto tensione e circuiti a tempo si possono solo approssimare.
 - **Back-off:** calcolano i kg dal fondamentale della stessa seduta, quindi tienili in coppia con il loro fondamentale.
@@ -256,7 +276,7 @@ La scheda non è legata ai miei obiettivi. Il motore tratta ogni riga di Calcoli
 
 ### Adaptation prompt
 
-Copy one block into an AI assistant and fill in the first lines. The prompt is self-contained, and the assistant does not need to open this page. If the assistant can read your Google Sheet, it can make the edits. Otherwise it gives you step-by-step instructions. The English prompt also has the assistant translate your copy into English.
+Use the [universal prompt](PROMPT.md) first to select the right program for you. The following detailed adaptation prompts are specifically for the advanced example template. Their technical map is a starting point: inspect the actual current workbook before editing and verify the referenced cells, formulas and limits. If the assistant can edit your own copy, it can apply the approved plan; otherwise it gives exact instructions. Translation is optional and requires separate dependency checks.
 
 <details open>
 <summary>Italiano · Prompt per adattare la scheda</summary>
@@ -272,7 +292,7 @@ Modello originale, in sola lettura: https://docs.google.com/spreadsheets/d/1tpDg
 Per creare la propria copia nel proprio Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
 Quadro, per usare la copia dal telefono: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
-Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati e formule già collaudate che voglio usare come base. Posso cambiare solo alcuni esercizi oppure l'obiettivo dell'intero programma. In ogni caso conserva il motore e cambia solo i dati che lo guidano (esercizi, serie, ripetizioni, RIR, pause, passi minimi), senza rompere i calcoli e restando coerente con le evidenze scientifiche per il mio obiettivo. Rispondi nella mia lingua. Lavora in quattro fasi e fermati alla fine di ognuna per aspettare la mia risposta.
+Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati e formule già collaudate che voglio usare come base. Posso cambiare solo alcuni esercizi oppure l'obiettivo dell'intero programma. In ogni caso conserva il motore e cambia solo i dati che lo guidano (esercizi, serie, ripetizioni, RIR, pause, passi minimi), senza rompere i calcoli e restando coerente con le evidenze scientifiche per il mio obiettivo. Rispondi nella mia lingua. Lavora in quattro fasi: raccogli le informazioni mancanti, proponi un programma personale e chiedi un'unica approvazione prima delle modifiche. Non richiedere conferme ripetute per operazioni già concordate; fermati per rischi concreti sui dati o modifiche strutturali non autorizzate.
 
 PRIMA DI INIZIARE
 Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi che posso usarla direttamente in Google Fogli o, facoltativamente, in Quadro con «Apri foglio → Collega Google Fogli». Non richiedere Apps Script, trigger, componenti aggiuntivi, servizi esterni o un account diverso da Google. Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
@@ -290,7 +310,7 @@ Per ogni modifica indica:
 - le serie settimanali per muscolo prima e dopo;
 - la difficoltà sul foglio (facile, media, difficile) e le celle coinvolte.
 Se l'obiettivo cambia, presenta prima il nuovo programma completo: una tabella per seduta con esercizio per ogni posto, ruolo e, per ogni blocco, serie, ripetizioni, RIR e pausa; poi le serie settimanali per muscolo. Spiega perché è adatto all'obiettivo e dove il motore lo può solo approssimare (vedi LIMITI DEL MOTORE).
-Se una richiesta è difficile da realizzare, proponi l'alternativa più semplice che ottiene lo stesso scopo. Distingui ciò che è sostenuto da prove solide da ciò che è una scelta pratica. Non inventare fonti: cita solo studi o linee guida che conosci con certezza, altrimenti dillo. Aspetta il mio ok.
+Se una richiesta è difficile da realizzare, proponi l'alternativa più semplice che ottiene lo stesso scopo. Distingui ciò che è sostenuto da prove solide da ciò che è una scelta pratica. Verifica le fonti quando puoi accedervi; cita revisioni, meta-analisi e linee guida pertinenti. Distingui evidenza, convenzioni operative e preferenze. Non inventare fonti. Aspetta il mio ok.
 
 FASE 4 · APPLICA E VERIFICA
 - Se puoi modificare il foglio: lavora solo sulla mia copia. Rileggi le celle prima di cambiarle e dopo, e controlla che le formule non diano errori.
@@ -340,10 +360,10 @@ COSA SI PUÒ CAMBIARE, DAL PIÙ FACILE AL PIÙ DIFFICILE
    - i nomi dei blocchi, che sono testi nelle formule delle intestazioni settimanali dei diari (per esempio «Base e calibrazione»);
    - passi minimi, note e minuti disponibili in Personalizza;
    - la mappa di Volumi.
-   Le linguette delle sedute si possono rinominare.
+   Le linguette delle sedute si possono rinominare solo dopo avere verificato tutte le dipendenze testuali, link e regole.
 
 LIMITI DEL MOTORE
-- 4 sedute base più Spalle facoltativa, 24 settimane, posti fissi: 9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle. Ogni posto accetta qualsiasi esercizio.
+- 4 sedute base più Spalle facoltativa, 24 settimane, posti fissi: 9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle. Non tutti i posti sono intercambiabili: alcuni hanno logiche proprie. Verifica ruolo, unità di carico, dipendenze, varianti e back-off.
 - L'agenda avanza quando le 4 sedute base sono chiuse, non con il calendario. Con 3 giorni a settimana una settimana del programma dura circa 9 giorni. Una seduta con tutte le serie a 0 risulta chiusa, ma il promemoria di peso, recupero e sonno dipende dalle sedute di gambe: collauda prima di proporlo.
 - Al massimo 4 serie per esercizio (colonne Serie 1–4). Ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa serie con RIR da 0 a 3 e ripetizioni + RIR fino a 10.
 - Progressione: doppia progressione guidata dal RIR con passo minimo. Non gestisce percentuali fisse dell'1RM, velocità, tempo sotto tensione o circuiti a tempo: puoi solo approssimarli con range e RIR.
@@ -393,23 +413,23 @@ MAPPA TECNICA
   Per rinominare: mostra i fogli nascosti, poi Modifica → Trova e sostituisci su tutti i fogli, con maiuscole e minuscole e con «Cerca anche all'interno delle formule». Sostituisci il nome completo, mai una parola sola. Controlla il numero di sostituzioni. Poi aggiorna a mano le voci dei menu che contengono il nome, perché Trova e sostituisci non modifica le convalide. Infine rileggi le note che parlano del vecchio esercizio.
 - Testi che le formule confrontano: voci dei menu e stati, per esempio Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto, le voci di Nota / stato. Non cambiarli. Se è indispensabile, cerca il testo in tutte le formule, nella formattazione condizionale e nelle convalide e aggiorna tutto insieme.
 - Formule: il file usa le impostazioni italiane. Nella barra della formula le funzioni sono in italiano e il separatore è «;». Via API scrivi i nomi inglesi con «;». In TESTO() i formati usano il punto decimale, per esempio "0.0#". Un nome di variabile di LET non può coincidere con il nome italiano di una funzione.
-- Quadro: una cella si può compilare solo se ha una convalida dati, quindi conservale. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Quadro riconosce alcune celle dal testo: non cambiare «Altre settimane», «Conferma Rientro →», «Peso medio sett. 1» (Monitoraggio) e «Nuovo peso (kg)» (Rinnovo).
+- Quadro: conserva le convalide degli input; la regola automatica supporta anche altri casi documentati nel prompt di costruzione. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Quadro riconosce alcune celle dal testo: non cambiare «Altre settimane», «Conferma Rientro →», «Peso medio sett. 1» (Monitoraggio) e «Nuovo peso (kg)» (Rinnovo).
 
 REGOLE SCIENTIFICHE
 - Sostituisci con lo stesso schema motorio (spinta o tirata orizzontale o verticale, squat o affondo, hip hinge, isolamento dello stesso distretto) e gli stessi muscoli principali. Considera stabilità, profilo di resistenza e rischio tecnico.
 - Mantieni il ruolo e il suo range: carichi pesanti e poche ripetizioni solo su multiarticolari stabili e con buona tecnica; isolamenti e macchine da 8–10 ripetizioni in su.
 - Volume: per l'ipertrofia più serie settimanali danno in media più crescita, con rendimenti decrescenti. Parti dal volume attuale, cambia per gradi (poche serie per muscolo a blocco) e conta le indirette a metà, come fa Volumi.
-- Frequenza: quando possibile, almeno due stimoli a settimana per muscolo.
+- Frequenza: distribuisci il lavoro secondo obiettivo, volume, recupero e disponibilità. Due stimoli possono essere pratici, non sono una soglia obbligatoria.
 - Intensità: RIR 0–3 funziona per l'ipertrofia. Sui fondamentali pesanti resta di solito a RIR 2–3; non portare a cedimento gli esercizi tecnici.
 - Pause: 2–4 minuti sui multiarticolari, 1–2 sugli isolamenti.
 - Progressione: scegli attrezzi con un passo minimo adatto. Se il passo è grande rispetto al carico, usa un range di ripetizioni più ampio.
 - Se l'obiettivo resta quello del modello, mantieni la struttura a 6 blocchi e l'onda del RIR. Se cambia, progetta una periodizzazione adatta al nuovo obiettivo, settimana per settimana. In ogni caso mantieni l'equilibrio fra spinta e tirata e fra quadricipiti e femorali, salvo richieste precise.
-- Controlla in Tempi che ogni seduta resti nei minuti disponibili. Se serve tagliare, togli prima serie di isolamento.
+- Controlla in Tempi che ogni seduta resti nei minuti disponibili. Se serve tagliare, conserva gli esercizi prioritari per l'obiettivo e riduci prima il lavoro meno utile, anche se multiarticolare.
 - Dolore o patologie: non fare diagnosi, consiglia un professionista e proponi varianti meglio tollerate.
 
 COSE DA NON FARE
 - Inserire o eliminare righe o colonne nei diari o in Calcoli.
-- Rinominare le linguette o spostare le carte.
+- Rinominare le linguette o spostare le carte senza verificare tutte le dipendenze e senza approvazione strutturale.
 - Togliere convalide dagli input.
 - Toccare le colonne del motore.
 - Cambiare il valore iniziale di Opzioni a ciclo avviato: usa il registro «Modifiche a ciclo avviato». Non riscrivere settimane già registrate e non presentare una fotografia manuale come automatica.
@@ -480,7 +500,7 @@ CURRENT MODEL (Italian names as they appear in the workbook)
   isolation (iso, calf): 10–15 or 12–20 reps, RIR 3/2/1/2, rest 1:30–2:00;
   core (core, leva, corpo libero): 4–15 reps.
   Strength blocks drop main lifts to 4–6 or 6–8; hypertrophy blocks raise them to 8–12 and accessories to 10–15 or 12–20.
-- Direct sets planned in a typical week: chest 7–8, lats 7–8, quads 8, hamstrings 9, glutes 3 (+6 indirect), calves 6, side delts 4, rear delts 2–3, biceps 2 (+7–8 indirect), triceps 2 (+10–11 indirect), abs 4, adductors 2, abductors 2. Volumi counts indirect sets as half.
+- Direct sets planned in a typical week: chest 7–8, lats 7–8, quads 8, hamstrings 9, calves 6, side delts 4, rear delts 2–3, biceps 2 (+7–8 indirect), triceps 2 (+10–11 indirect), abs 4, adductors 2, abductors 2. Read current Volumi results, including the glute totals. The indirect-set coefficient is a configurable accounting convention, not a physiological measurement.
 - Loads: double progression using the equipment's smallest increment.
   Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 after two sessions in a row with a wide margin.
   If one increment exceeds 10% of the load: reps beyond the range up to 20, then a smaller increment or other equipment.
@@ -507,11 +527,11 @@ WHAT CAN BE CHANGED, EASIEST FIRST
    - block names, which are text in the formulas of the weekly headers in the logs (e.g. «Base e calibrazione»);
    - increments, notes and available minutes in Personalizza;
    - the Volumi mapping.
-   Session tabs can be renamed.
+   Session tabs may be renamed only after checking text-based dependencies, links and rules.
 
 ENGINE LIMITS
-- 4 base sessions plus optional Spalle, 24 weeks, fixed slots: 9 in Tirata and Spinta, 6 in Gambe A and Gambe B, 3 in Spalle. Any slot accepts any exercise.
-- The agenda advances when the 4 base sessions are closed, not by calendar. With 3 training days a week, a program week lasts about 9 days. A session with every set at 0 counts as closed, but the bodyweight, recovery and sleep reminder depends on the leg sessions: test before suggesting it.
+- 4 base sessions plus optional Spalle, 24 weeks, fixed slots: 9 in Tirata and Spinta, 6 in Gambe A and Gambe B, 3 in Spalle. Some slots have special logic. Check role, load units, dependencies, variants and back-offs before replacing an exercise.
+- The agenda advances when the 4 base sessions are closed, not by calendar. With 3 training days a week, a program week averages about 9–10 days; check that this fits the user's goal. A session with every set at 0 counts as closed, but the bodyweight, recovery and sleep reminder depends on the leg sessions: test before suggesting it.
 - At most 4 sets per exercise (Serie 1–4 columns). Reps are whole numbers from 0 to 50, RIR whole numbers from 0 to 10. The 1RM estimate uses sets with RIR 0–3 and reps + RIR up to 10.
 - Progression: RIR-guided double progression with the smallest increment. It does not handle fixed 1RM percentages, velocity, time under tension or timed circuits; approximate them with rep ranges and RIR.
 - Back-off rows take their load from the same week's main lift, at 80–95% of its total: row 9 from 7, 26 from 22, 728 from 727, and likewise in later weeks. Keep them paired.
@@ -560,22 +580,22 @@ TECHNICAL MAP
   To rename: show hidden sheets, then use Edit → Find and replace on all sheets, matching case and with "Also search within formulas". Replace the full name, never a single word. Check the replacement count. Then update by hand the menu items that contain the name, because Find and replace does not change data validation. Finally reread notes that mention the old exercise.
 - Texts compared by formulas: menu items and states, such as Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto and the Nota / stato items. Do not change them. If unavoidable, search all formulas, conditional formatting and validations and update them together.
 - Formulas: the file uses Italian locale settings. The formula bar shows Italian function names and «;» as separator. Through the API write English names with «;». TEXT() formats use a decimal point, e.g. "0.0#". A LET variable name must not match an Italian function name.
-- Quadro: a cell is editable only when it has data validation, so keep validations. Phones show the first 4 columns. Internal links look like #gid=<id>&range=A1; a copy of the file keeps the IDs.
+- Quadro: preserve input validations; Automatic editing also supports other cases documented in the authoring prompt. Phones show the first 4 columns. Internal links look like #gid=<id>&range=A1; a copy of the file keeps the IDs.
 
 SCIENTIFIC RULES
 - Swap within the same movement pattern (horizontal or vertical push or pull, squat or lunge, hip hinge, isolation of the same area) and the same prime movers. Weigh stability, resistance profile and technical risk.
 - Keep the role and its rep range: heavy low-rep work only on stable compound lifts with good technique; isolation and machines from 8–10 reps up.
 - Volume: more weekly sets give more hypertrophy on average, with diminishing returns. Start from the current volume, change it gradually (a few sets per muscle per block) and count indirect sets as half, as Volumi does.
-- Frequency: when possible, at least two sessions per muscle per week.
+- Frequency: distribute work according to goals, volume, recovery and availability. Two exposures can be practical, not a mandatory threshold.
 - Effort: RIR 0–3 works for hypertrophy. Heavy main lifts usually stay at RIR 2–3; do not take technical lifts to failure.
 - Rest: 2–4 minutes on compound lifts, 1–2 on isolation.
 - Progression: pick equipment with a suitable smallest increment. If the increment is large relative to the load, use a wider rep range.
 - If the goal stays the template's, keep the six-block structure and the RIR wave. If it changes, design a periodization that suits the new goal, week by week. Either way keep the push/pull and quad/hamstring balance unless I ask otherwise.
-- Check in Tempi that each session fits the available minutes. If you must cut, remove isolation sets first.
+- Check in Tempi that each session fits the available minutes. If time is limited, retain goal-priority exercises and cut lower-value work first, regardless of category.
 - Pain or medical conditions: do not diagnose; recommend a professional and suggest better-tolerated variants.
 
-TRANSLATING THE WORKBOOK
-Translate my copy into English: tab names, headings, labels, instructions, notes, the GUIDA tab and the guide sections of INIZIA QUI, exercise names, menu items and the text that formulas display (card titles, prescriptions, outcome messages, warnings, link labels). The result must work exactly like the Italian original.
+TRANSLATING THE WORKBOOK (OPTIONAL)
+Only if I request an English workbook, translate my copy into English: tab names, headings, labels, instructions, notes, the GUIDA tab and the guide sections of INIZIA QUI, exercise names, menu items and the text that formulas display (card titles, prescriptions, outcome messages, warnings, link labels). The result must work exactly like the Italian original.
 - Displayed text vs compared text. A text that is only displayed can be translated where it is. A text that formulas compare must change everywhere at once, or the logic breaks silently. That covers menu items (Sotto tono, Saltata, Rientro, Scarica, Non scaricare, Facile, Giusta, Molto dura, Pulita, Da migliorare, the Nota / stato items, Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta…) and status codes (MANCANO DATI, DATI NON VALIDI, VERIFICA DATI, OK, SALTATA, PARZIALE, Normale, Scarico, Fatto, Da fare…). Change it in all formulas on all tabs, in conditional formatting rules, in data validation lists and in values already entered in cells.
 - Method: replace the quoted literal inside formulas, e.g. "Saltata" → "Skipped" including the quotes, so longer strings are not hit by accident. Then fix what a replace cannot: validation lists, conditional formatting and cell values.
 - Watch for:
@@ -596,7 +616,7 @@ Translate my copy into English: tab names, headings, labels, instructions, notes
 
 DO NOT
 - Insert or delete rows or columns in the logs or in Calcoli.
-- Rename tabs or move cards.
+- Rename tabs or move cards without verifying dependencies and obtaining approval for structural changes.
 - Remove validation from inputs.
 - Touch the engine columns.
 - Change an Opzioni starting value after the cycle has started: use the "Modifiche a ciclo avviato" log. Do not rewrite logged weeks or describe manual snapshots as automatic.
