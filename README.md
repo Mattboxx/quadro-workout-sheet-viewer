@@ -654,7 +654,7 @@ DO NOT
 
 </details>
 
-## 📶 Work offline
+## Work offline
 
 Open the workbook once online in the browser or installed web app you plan to use. The sheet menu shows **Available offline** when that installation has the app and a local copy. You can reopen the last workbook, navigate it, and edit it without a connection.
 
