@@ -1,4 +1,4 @@
-<p align="center"><img src="../icon.svg" width="72" alt="Quadro"></p>
+<p align="center"><img src="../icon-180.png" width="72" alt="Icona originale Quadro"></p>
 
 # Quadro · Lettore fogli
 
@@ -7,6 +7,8 @@
 Non serve usare una scheda particolare: puoi creare un programma da zero, adattare il modello evoluto oppure mantenere il tuo foglio attuale.
 
 **[Copia il prompt universale (italiano o inglese)](../PROMPT.md)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
+
+Per far creare o adattare direttamente il foglio all'IA, collega Google Drive e Google Fogli all'assistente, se dispone delle relative integrazioni, e verifica che supporti la modifica. Questo accesso è separato dal collegamento a Quadro.
 
 Quando hai il tuo foglio, apri Quadro → **Apri foglio → Collega Google Fogli** e selezionalo. Nessuna configurazione di script è necessaria.
 
