@@ -1,5 +1,7 @@
 # Parità con il foglio Google · lista di controllo
 
+> **Archivio storico.** Registro storico di collaudo del 2 dicembre 2026, relativo alla precedente famiglia di schede e al lettore basato su impronta. Non rappresenta una certificazione attuale né una lista di funzionalità obbligatorie di Quadro /sheets/. Per il comportamento corrente, consulta [README](README.md) e [guida mobile](sheets/README.md).
+
 Regola: l'app non deve perdere nessuna funzione del foglio «Scheda palestra». Ogni voce si spunta solo quando funziona nell'app **e** è stata verificata contro il foglio (stessi dati in ingresso, stesso risultato).
 
 Ogni funzione è scritta in modo generale: vale per la tua scheda e per qualsiasi altra descritta nel formato (vedi `FORMATO.md`).
