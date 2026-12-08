@@ -127,6 +127,8 @@
     "{count} modifica salvata in Google Fogli.": "{count} change saved in Google Sheets.",
     "{count} modifiche salvate in Google Fogli.": "{count} changes saved in Google Sheets.",
     "Le modifiche restano nella bozza.": "Your changes are still in the draft.",
+    "Storico non aggiornato: la modifica alle impostazioni resta nella bozza.": "History could not be updated: the settings change remains in the draft.",
+    "Dati salvati. Storico automatico non aggiornato: controlla lo storico in Google Fogli.": "Data saved. Automatic history was not updated: check the history in Google Sheets.",
     "Il dispositivo non può conservare la bozza. Libera spazio e riprova prima di chiudere.": "This device could not save the draft. Free up space and try again before closing Quadro.",
     "Salvataggio della copia…": "Saving the copy…",
     "{count} modifica nella copia.": "{count} change in the copy.",
