@@ -20,7 +20,9 @@ The example is a blank, Italian-language workout template. Its training engine r
 | --- | --- |
 | 📝 **From scratch · Da zero** | You want a simple or fully custom structure, without a fixed template. |
 | ⚙️ **Advanced template · Modello evoluto** | You want the existing Google Sheets progression and autoregulation engine. Recommended when its structure fits your goals. |
-| 🔧 **Existing workbook · Scheda esistente** | You want to retain your own program and improve its layout, formulas or training design. |
+| 🔧 **Existing plan · Scheda esistente** | You want to retain a previous program, even from a document, photo or exercise list, and adapt its progression and layout. |
+
+**Parti da ciò che hai:** allega la tua vecchia scheda (PDF, Word, testo, foglio di calcolo, foto leggibile) o scrivi anche soltanto gli esercizi che preferisci. Scegli liberamente l'obiettivo: forza, ipertrofia, resistenza, condizionamento, mobilità, mantenimento, preparazione sportiva o altro. L'IA può trasformare un programma statico in una progressione settimanale o per seduta, se la desideri. / Start with any readable training plan or exercise list and choose your own goal. Weekly progression is an option, not an obligation.
 
 **Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
 
@@ -39,8 +41,13 @@ Leggi e applica il prompt universale nella mia lingua:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md
 Modello pubblico da studiare se scelgo di adattarlo:
 https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
-Chiedimi obiettivi, esperienza, tempo, attrezzatura, preferenze e ciò che
-voglio conservare. Proponi un programma su misura, spiega i compromessi
+Posso allegare la mia vecchia scheda, PDF, Word, testo, Excel, Google Fogli,
+foto leggibili o semplicemente elencare gli esercizi che mi piacciono.
+Analizza ciò che invio senza inventare dati mancanti. Chiedimi obiettivi
+liberi (anche diversi da forza e massa), esperienza, tempo, attrezzatura,
+preferenze e ciò che voglio conservare. Se lo desidero, adatta il mio
+programma precedente a una progressione settimanale o per seduta,
+senza imporre aumenti sistematici. Proponi un programma su misura, spiega i compromessi
 e chiedi un'unica approvazione prima delle modifiche. Crea o adatta
 soltanto la mia copia privata, preservando i dati reali, i calcoli e le
 funzioni utili. Usa Google Fogli nativo, convalide, navigazione mobile
