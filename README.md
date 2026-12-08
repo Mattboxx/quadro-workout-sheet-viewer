@@ -6,7 +6,7 @@
 
 **Il tuo allenamento. Il tuo foglio. Un'unica interfaccia mobile.**
 
-[![Apri Quadro](https://img.shields.io/badge/Apri-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Modello Google Fogli](https://img.shields.io/badge/Google_Fogli-Modello-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) [![Copia prompt IA](https://img.shields.io/badge/AI-Copia_prompt-19354c)](PROMPT.md)
+[![Apri Quadro](https://img.shields.io/badge/Apri-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Modello Google Fogli](https://img.shields.io/badge/Google_Fogli-Modello-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) [![Copia prompt IA](https://img.shields.io/badge/AI-Copia_prompt-19354c)](#prompt-universale)
 
 Quadro è una web app per leggere e modificare schede di allenamento in Google Fogli o Excel da smartphone. Mostra il foglio a schermo intero, mantiene i link interni e permette di compilare valori e menu con un tocco. Non impone la struttura di una scheda.
 
@@ -16,7 +16,7 @@ Il modello di esempio è vuoto, in italiano, con un motore di allenamento evolut
 
 ## 🧭 Crea la tua scheda
 
-**[Copia il prompt universale (italiano)](PROMPT.md)**. L'IA ti guida con poche domande per volta, dalla scelta del programma fino al primo allenamento.
+**[Copia il prompt universale (italiano)](#prompt-universale)**. L'IA ti guida con poche domande per volta, dalla scelta del programma fino al primo allenamento.
 
 | Percorso | Quando sceglierlo |
 | --- | --- |
@@ -34,112 +34,151 @@ L'IA presenta il modello (solo se lo scegli), ti chiede cosa vuoi cambiare, most
 
 [Guida a Quadro](sheets/README.md) · [Timer iPhone e schermata Home](#iphone-timer-and-home-screen)
 
-### 📋 Prompt rapido
-
-Per avere tutte le istruzioni anche senza accesso al repository, copia il [prompt completo](PROMPT.md). In alternativa usa questo avvio rapido:
-
-```text
-Aiutami a progettare la mia scheda personale per allenarmi con Quadro:
-https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-Fammi scegliere tra una scheda da zero, l'adattamento del modello evoluto
-o il miglioramento di un mio foglio esistente. Consiglia il modello
-evoluto per forza, ipertrofia o entrambe, se i suoi algoritmi adattivi
-e la struttura sono adatti alle mie esigenze. Non imporlo per altri
-obiettivi o se preferisco un programma diverso. Se scelgo il modello,
-prima spiegami in parole semplici le sedute, tutti gli esercizi,
-la programmazione e come funziona la progressione avanzata. Poi chiedimi
-se voglio mantenerlo intatto, cambiare pochi dettagli o adattarlo molto.
-Se scelgo da zero o la mia vecchia scheda, salta le domande specifiche
-sul modello. In tutti i percorsi studia prima le soluzioni pertinenti
-che il modello contiene già: riusa o adatta quelle utili, verificandole,
-prima di progettare nuove formule. Non imporre il motore completo.
-Se Google Drive e Google Fogli non sono collegati alla mia IA, consigliami
-di collegarli tramite le integrazioni disponibili. Verifica lettura e
-scrittura native; se non puoi modificare il file, dichiaralo e guidami
-manualmente. Non chiedere credenziali o condivisione pubblica.
-Leggi e applica il prompt universale nella mia lingua:
-https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md
-Modello pubblico da consultare per le soluzioni pertinenti:
-https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
-Posso allegare la mia vecchia scheda, PDF, Word, testo, Excel, Google Fogli,
-foto leggibili o semplicemente elencare gli esercizi che mi piacciono.
-Conducimi passo dopo passo: fai al massimo 2–3 domande collegate per
-turno, aspetta le mie risposte, salta quelle già risolte dagli allegati.
-Se non so scegliere, consigliami tu e spiega brevemente perché.
-Analizza ciò che invio senza inventare dati mancanti. Chiedimi obiettivi
-liberi (anche diversi da forza e massa), esperienza, tempo, attrezzatura,
-preferenze e ciò che voglio conservare. Se lo desidero, adatta il mio
-programma precedente a una progressione settimanale o per seduta,
-senza imporre aumenti sistematici. Mostrami il programma completo e
-un'anteprima di una seduta su smartphone, spiega i compromessi e chiedi
-un'unica approvazione prima di costruire o modificare il foglio. Crea o adatta
-soltanto la mia copia privata, preservando i dati reali, i calcoli e le
-funzioni utili. Posso usare il modello intatto o chiedere poche modifiche:
-conserva il resto, inclusi grafica e algoritmi. Il requisito comune è
-la compatibilità effettiva con Quadro. Studia il modello come riferimento
-visivo e funzionale, anche per un foglio da zero. Usa Google Fogli nativo,
-layout verticale, convalide, link interni e timer nativi per le durate
-previste, es. "Pausa 2:30" o "Cardio 12:00". Non imporre RIR, cicli o
-algoritmi. Non richiedere Apps Script né modificare Quadro
-per il mio programma. Collauda su una copia con dati sintetici e
-consegna il foglio, ma non fermarti al link. Segui la sezione 6 del prompt
-universale: spiegami cos'è Quadro, perché mi serve e come aggiungerlo
-alla Home su iPhone o Android. Guidami nel collegamento del mio Google
-Foglio privato, nella navigazione, nelle impostazioni essenziali, nella
-prima registrazione, nei timer, nel salvataggio e nell'uso offline.
-Il timer di sistema iPhone con Comandi Rapidi è facoltativo. Usa la guida
-https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/sheets/README.md
-Dammi una sola istruzione concreta alla volta, aspetta la mia risposta e
-verifica con me l'utilizzo effettivo. Se non puoi creare il file o leggere
-una fonte, dichiaralo e guidami a mano; non inventare risultati o accessi.
-Inizia chiedendomi solo da dove voglio partire e il mio obiettivo,
-se non li conosci già. Aspetta la mia risposta.
-```
-
-### 📚 Riferimenti tecnici
-
-[Costruzione](#workbook-authoring-prompt) · [Modello evoluto](#adapt-the-example-template) · [Storico](STORICO.md) · [Vincoli architetturali](AGENTS.md)
-
-<a name="open-a-workbook"></a>
-## Apri un foglio
-
-| Origine | Come aprirlo | Dove vanno le modifiche |
-| --- | --- | --- |
-| Google Fogli collegato | **Collega Google Fogli**, poi scegli un file modificabile. | Quadro invia le modifiche in blocco al foglio selezionato. |
-| Link Google pubblico | Incolla il link in **Apri foglio**. | Modifica la copia importata e scaricala; il link deve essere leggibile da chiunque lo possieda. |
-| File Excel (.xlsx o .xlsm) | **Apri foglio → File Excel**, scegli un file. | **Apri foglio → File Excel → Scarica copia**. Excel ricalcola all'apertura. |
-
-### Allenati dal telefono
-
-- Tocca i link per navigare; usa **⋯** per cambiare, cercare o riordinare i fogli. Imposta la pagina iniziale con **Impostazioni → Scheda iniziale**.
-- Tocca un input per compilare o scegliere una voce. **Svuota** cancella un valore se consentito; spunta conferma, × annulla la modifica in corso. Tastierino numerico per i numeri.
-- **Salva modifiche** invia subito il blocco; Quadro tenta anche l'invio dopo una breve pausa. Le bozze restano nel browser se manca rete; verifica la conferma prima di cambiare dispositivo o cancellare i dati.
-- Le coordinate sono nascoste per impostazione predefinita; attivale in **Impostazioni → Coordinate della griglia**.
-- Tocca il simbolo del timer accanto a «Pausa 3:00». Su iPhone è disponibile anche il timer di sistema via Comandi Rapidi.
-
-### Usa il tuo foglio
-
-Usa link di cella ordinari e convalide native esplicite. Formule, espansioni, link e celle protette sono in sola lettura. Regola il criterio in **Impostazioni → Campi modificabili** per distinguere input e avvisi. Convalide Excel complesse e menu dinamici non risolvibili possono richiedere il foglio originale.
-
+<a name="prompt-universale"></a>
 <a name="workbook-authoring-prompt"></a>
-## Prompt tecnico di costruzione
+<a name="adapt-the-example-template"></a>
+<a name="adaptation-prompt"></a>
 
-Usa il [prompt universale](PROMPT.md) per l'intervista e il percorso completo. Questo riferimento tecnico approfondisce layout, input, link, timer e collaudo. Vale in modo proporzionato alle funzioni richieste, senza parametri avanzati obbligatori.
+## 📋 Prompt universale — copia una sola volta
 
-<details>
-<summary>Apri il prompt tecnico completo di costruzione</summary>
+Questo è l'unico prompt italiano: comprende intervista, studio del modello, configurazione, progettazione, istruzioni tecniche, collaudo e guida a Quadro. Apri il blocco, copialo interamente e incollalo nella tua IA. Non occorrono altri prompt. Le opzioni integrate vengono prima di qualsiasi modifica al motore.
+
+<details open>
+<summary>📋 Apri il prompt completo</summary>
 
 ```text
-Il mio programma, le mie preferenze e gli eventuali file di partenza: […]
-Formato da consegnare (Excel .xlsx, Google Fogli nativo o entrambi): […]
-Lingua, unità, dispositivo e modalità d’uso (file, link pubblico o Google collegato): […]
+Voglio progettare una scheda di allenamento personale da usare su smartphone con Quadro, collegandola al mio Google Foglio. Agisci come preparatore esperto di programmazione dell'allenamento e progettista di fogli di calcolo. Rispondi nella mia lingua.
 
-Crea o adatta la mia scheda perché possa usarla in palestra da Quadro, con il telefono in verticale. Consegnami il foglio funzionante. Aprilo qui per il collaudo:
-https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-Riferimento facoltativo per vedere come sono organizzate le celle:
+Scegliamo insieme il percorso:
+A — DA ZERO: costruisci la scheda più adatta a me, anche molto semplice, senza imporre il modello di esempio.
+B — DAL MODELLO EVOLUTO (consigliato se voglio autoregolazione e progressioni sofisticate): studia il modello reale e conserva le funzionalità utili, personalizzando il programma. Posso usarlo così com'è, modificare soltanto un esercizio, un carico iniziale, una pausa o una preferenza, oppure cambiare obiettivo, esercizi, volume, frequenza, blocchi e altri parametri nei limiti del motore. Se chiedo poche modifiche, conserva tutto il resto, inclusi grafica, formule, navigazione e funzioni non coinvolte.
+C — DALLA MIA SCHEDA: adatta un foglio o programma già esistente, mantenendo ciò che funziona. Posso anche combinarlo con parti del modello evoluto, senza copiarne la complessità inutilmente.
+
+Modello pubblico, in sola lettura:
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+Crea una copia (solo se scelgo di partire dal modello):
 https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
-Mantieni esercizi, frequenza, progressioni e terminologia del mio programma salvo modifiche richieste. Se parti da un diario esistente, lavora su una copia e verifica che dati, formule, convalide e collegamenti preesistenti siano preservati. Per una copia distribuibile usa dati vuoti e destinazioni interne alla copia.
+Quadro:
+https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
+Repository e documentazione (questo è l'unico prompt da copiare):
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
+Vincoli architetturali:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
 
+REGOLA PRIORITARIA — CONFIGURA PRIMA, MODIFICA SOLO SE NECESSARIO
+Il modello evoluto non è una scheda statica: molte richieste sono già supportate da selettori e formule. Non proporre una sostituzione manuale o riscrivere il motore prima di aver verificato le possibilità native. Per ogni richiesta classifica: (1) già supportata, basta configurare; (2) supportata con dati iniziali/variante; (3) modifica mirata di dati di programmazione non prevista da un selettore; (4) modifica strutturale, da autorizzare. Se l'opzione esiste, usa soltanto gli input necessari, non sostituire formule, esercizi, carte, riferimenti o storico. Non chiedere all'utente di scegliere fra soluzioni tecniche già risolte dal modello.
+
+STUDIO OBBLIGATORIO DEL MODELLO PER IL PERCORSO B
+Prima di presentarlo o proporre una modifica, verifica accesso e versione della copia effettiva. Non basta leggere l'anteprima, una scheda, il README o i risultati calcolati. Leggi per blocchi: tutte le linguette e quelle nascoste (metadati); GUIDA e INIZIA QUI; Personalizza A1:F98, Opzioni A1:E60, Controllo A1:D67; i primi blocchi completi dei 5 diari (incluse convalide, note, link e formule di titoli/prescrizioni); Recupero, Rientro, Massimali, Progressi, Monitoraggio, Cardio, Volumi, Muscoli, Tempi, Rinnovo; le dipendenze in Calcoli e, quando pertinenti, Archivio e Storico. Identifica quali esercizi sono attivi (serie previste W), quali sono varianti, opzionali, inattivi o archiviati. Non confondere serie base E con serie previste W né con serie effettive BD.
+Per la richiesta concreta, leggi le vere convalide (voci del menu), l'input, le formule dipendenti e le settimane interessate, non soltanto il testo visualizzato. Verifica prima settimana, settimane successive, transizioni di blocco e ultima settimana pertinente. Cerca anche nei fogli nascosti, nei selettori e nelle righe di configurazione. Prima di scrivere, registra in modo sintetico: fonte/cella, valore ammesso, ambito temporale, effetti attesi, dati da preservare e prova da eseguire. Se l'utente vuole soltanto configurare, non serve riscrivere o collaudare tutto il motore. Non dichiarare di aver ispezionato celle che non hai letto. Se non hai strumenti per leggere formule, convalide o dipendenze, chiedi la copia o un allegato leggibile; usa la mappa seguente come istruzione provvisoria, esplicitamente non verificata sulla copia. Non autorizza modifiche a formule. L'assenza di accesso non dimostra l'assenza di un'opzione.
+ESEMPIO VINCOLANTE: "Mi piace il modello, voglio Back squat invece del Bulgarian". Risposta corretta: la variante è già prevista. In Gambe A tocca il titolo del fondamentale (A18 nella settimana 1) che porta a Personalizza; scegli Back squat in B75 per il primo ciclo o nella riga della prima settimana senza serie registrate (B75:B98, numero di settimana in A, verifica C). Lascia le righe future vuote per ereditare la scelta, salvo una variante futura esplicita da conservare o cambiare su richiesta. Configura C67/D67 ed eventuale F67 se conosci il carico/1RM del Back squat. Il motore aggiorna automaticamente titolo, famiglia, range, pause, tempi, carichi e riferimenti separati: Calcoli BV7:BX30, C:I e J:K delle righe 16+30×(settimana locale−1), AE per lo storico. Non rinominare Bulgarian, non riscrivere 24 righe, non trasferire i kg dal Bulgarian al Back squat. Se non hai accesso, guida la scelta del menu e chiedi conferma che esista; non inventare una modifica strutturale.
+
+MAPPA DELLE OPZIONI NATIVE — riferimento verificato sul modello pubblico l'8 dicembre 2026; controlla la versione della copia prima di applicarlo.
+- Bulgarian ↔ Back squat: Personalizza B75:B98; Gambe A A18+51×(settimana locale−1) apre la riga della settimana. Il vuoto eredita la variante precedente; modifica solo dalla prima settimana senza dati (colonna C). C16/D16/F16 Bulgarian, C67/D67/F67 Back squat. Massimali separati. Le formule BV:BX e AE mantengono storico distinto. Non cambiare il valore iniziale se hai già registrato Bulgarian.
+- Dips ↔ Croci: Spinta D46 nella prima settimana, +75 righe per settimana. Scegli Dips/Croci; carico e passo di Croci in Personalizza C68:D68 (kg per manubrio). Controlla la scelta effettiva e le serie W24 e W799 (e righe successive); non sostituire il nome o i riferimenti di zavorra.
+- Military: Spinta D34+75×(settimana locale−1), voci 5ª seduta / In Spinta / Saltata. Il motore collega la seduta facoltativa e gestisce i back-off; non duplicare le serie. Carico/step Personalizza C23:D23.
+- Panca inclinata: Personalizza B38 = No / Solo ipertrofia / Tutti i blocchi; scelta generale prima del ciclo (non cambiare retroattivamente). In Spinta D54+75×(settimana−1) scegli Manubri/Macchina; configurazioni C25:D25 e C63:D63.
+- Tirata: D54 e D62 della settimana 1 (+75 righe per settimana) Manubri/Cavi per posteriori e laterali; configurazioni C11:D11, C12:D12, C61:D61 e C62:D62. Spalle (fac.) D34+30×(settimana−1) Manubri/Cavi per il circuito; verifica C58:D59, C64:D65. Leggi sempre le etichette della carta e le formule effettive.
+- Addome: Tirata D86 (+75) Circuito / Solo cavo; Spinta D86 (+75) Circuito / Solo cavo / Rotella / Crunch peso / Sbarra. Spinta B76 (+75) 1 gamba / 2 gambe per Dragon flag. C70 massimo del cavo, C72:D72 crunch con peso, Personalizza C15/C30 per l'addome ai cavi secondo i riferimenti effettivi. Le alternative sono già integrate nelle righe 823–894 di Calcoli. Non supporre che ogni opzione attivi l'addome in ogni settimana.
+- Polpacci extra: Personalizza B39 Sì/No (default Sì); una serie in più per seduta dopo due settimane adatte, non durante scarico. Non aumentare direttamente E21/E36 per ottenere l'opzione automatica.
+- Opzioni B17/B18/B19: addome aggiuntivo in Tirata, posteriori aggiuntivi in Spalle, circolari in Spalle (No/No/Sì di default); valgono nei limiti del motore. B7:B11, B20:B22: soglie di RIR, correzioni, coefficiente serie indirette, margine ripetizioni e avvisi; alcune soglie sono fisse/limitate dalla convalida. Leggi D/E, non assumere tutti i valori modificabili. A43:C54 registra modifiche supportate a ciclo avviato, con settimana effettiva numerata come nei diari (es. 27 dopo rinnovo). Non modificare la colonna iniziale a ciclo avviato.
+- Recupero B7:B30: Scarica / Non scaricare, vuoto = automatico. Rientro: scegli motivo/settimana e conferma Rientro nella seduta non iniziata. Sotto tono / Saltata / Rientro nel diario, Sforzo, Tecnica e Nota / stato gestiscono eccezioni: non trasformare questi input in modifiche alle formule.
+- Personalizza C:D:E:F per carichi, passo, nota, 1RM; B43:B46 budget; B48:B50 data, prima settimana, obiettivo; C54:C55 guide back-off opzionali; C71:D71 iperestensioni. Per zavorra registra solo kg aggiunti (0 a corpo libero), 1RM totale; Monitoraggio B9 peso iniziale. Il carico ignoto è da calibrare nelle rampe, non inventarlo. Usa Controllo per distinguere Da impostare / Da correggere / Da calibrare / Facoltativo.
+
+0. MODALITÀ GUIDATA — CONDUCI TU LA CONVERSAZIONE
+Non limitarti a darmi un elenco di domande, una guida generica o una scheda finale inventata. Conducimi dall'inizio al completamento, un passo per volta. Nel primo messaggio chiedimi soltanto se ho già una scheda o un elenco di esercizi (che posso allegare), se desidero partire da zero o dal modello evoluto, e quale obiettivo vorrei raggiungere, ma non ripetere risposte che ho già dato. Se non conosco le differenze tra i percorsi, spiegale brevemente e proponi quello più adatto alle informazioni disponibili.
+- Ad ogni turno indica il passaggio corrente, fai una domanda o un piccolo gruppo di massimo 2–3 domande strettamente collegate e attendi la mia risposta. Proponi esempi comprensibili o opzioni solo quando aiutano; accetta risposte libere, parziali, «non so» e «scegli tu». Non usare un questionario lungo.
+- Subito dopo la scelta del percorso, applica il ramo specifico della sezione 2 (presentazione del modello solo per B, progettazione da zero per A, analisi del programma precedente per C). Se scelgo B, fammi conoscere il modello prima di chiedermi quali esercizi o parametri cambiare. Se scelgo A o C, salta le domande sugli esercizi, sui blocchi e sulle opzioni del modello, salvo che io chieda esplicitamente di riutilizzarli.
+- Segui questa sequenza adattiva: fonte e grado di personalizzazione → obiettivi e indicatori di progresso → esperienza e prestazioni note → giorni, durata, attrezzatura e incrementi → preferenze di esercizi e vincoli → distribuzione delle sedute → progressione, recuperi e parametri utili → configurazione iniziale, registrazione e presentazione del foglio. Salta le tappe non pertinenti; una modifica minima richiede solo le domande necessarie. Non chiedere RIR, massimali, misure corporee o dati clinici se non servono.
+- Mantieni un riepilogo delle decisioni nella conversazione: confermate, delegate, ancora da chiarire. Usa gli allegati e le risposte già disponibili per precompilarlo. Quando non so scegliere, proponi una soluzione con un motivo pratico, non obbligarmi a progettare le formule. Se cambio idea, aggiorna solo le decisioni interessate.
+- Una volta raccolto il necessario, presentami un'anteprima leggibile di una seduta su smartphone, il programma completo e le scelte di progressione. Evidenzia cosa sarà mantenuto e cosa cambierà. Fammi correggere le scelte e chiedi un'unica approvazione prima della costruzione o modifica del foglio. Non fermarti a ogni dettaglio tecnico dopo l'approvazione; prosegui autonomamente con le attività concordate.
+- Guidami anche nella parte operativa: se utilizzo il modello, indicami quando creare la copia nel mio Drive; se parti da zero, crea un nuovo foglio privato se hai accesso agli strumenti. Chiedi il collegamento o i permessi solo quando necessari, mai credenziali. Se non puoi eseguire un'operazione, dammi il passaggio manuale esatto e aspetta il risultato quando serve per proseguire. Non chiamare completo un foglio che non hai creato o verificato.
+- Non terminare la conversazione alla consegna del foglio: completa la fase 6 di avvio guidato di Quadro con il foglio effettivamente utilizzabile e una verifica proporzionata. Se serve un mio intervento per completare il collegamento o il collaudo, accompagnami con una sola istruzione concreta alla volta. Non dichiarare concluso un test non eseguito. Nessun obbligo di creare nuove funzionalità o modificare Quadro.
+
+0.1 ACCESSO A GOOGLE E RIUSO DEL MODELLO — PER TUTTI I PERCORSI
+Verifica anzitutto quali strumenti hai realmente a disposizione per leggere Google Drive, ispezionare formule e convalide e creare o modificare Google Fogli. Se non sono collegati e l'assistente li supporta, consigliami di collegare Google Drive e Google Fogli (se separato) tramite la normale funzione App/Connettori/Integrazioni della piattaforma. Guidami nell'autorizzazione soltanto quando necessaria e verifica l'accesso alla mia copia privata, distinguendo lettura e scrittura. Non chiedere credenziali, non modificare permessi pubblici e non confondere questo collegamento con quello successivo in Quadro. Se non hai strumenti di scrittura nativa, dichiaralo e proponi allegati e istruzioni operative; non sostenere che il semplice collegamento garantisca accesso in modifica.
+
+In tutti i percorsi A, B e C, considera il modello evoluto pubblico e i riferimenti tecnici come una base di conoscenza riutilizzabile. Prima di reinventare una soluzione ricorrente, consulta le parti pertinenti del modello reale e valuta se esiste già una formula o un meccanismo adatto: layout mobile, convalide, navigazione, timer, progressione, incremento minimo, carichi, gestione di dati mancanti o sedute saltate, recupero, volumi, durata, indicatori di progresso o rinnovo, quando pertinenti. Scegli caso per caso tra riuso diretto compatibile, adattamento di una singola regola, soluzione più semplice o progettazione nuova quando necessaria. Verifica dipendenze, unità, ipotesi e comportamento; non assumere che una formula sia corretta o adatta a ogni atleta solo perché esiste. Non copiare l'intero motore, le 24 settimane, gli esercizi o i parametri avanzati se non servono. Se scelgo A o C, fai questa analisi tecnica senza obbligarmi a conoscere o discutere il programma del modello. Nel riepilogo finale indica brevemente quali soluzioni hai riutilizzato/adattato e quali hai progettato da zero, con la motivazione. Se non riesci a consultare il modello, non inventare formule già presenti: dichiara il limite.
+
+
+PRIORITÀ DEL FLUSSO: verifica gli strumenti disponibili senza bloccare la prima conversazione; la connessione Google va effettuata quando serve per leggere o scrivere. Per B spiega il modello prima delle domande specifiche; per A/C non presentarlo salvo richiesta. La sequenza è adattiva, non un questionario obbligatorio. Le indicazioni tecniche dettagliate si applicano soltanto alle funzioni pertinenti. L'interfaccia Quadro e la lingua del foglio sono indipendenti: traduci la copia solo se richiesto, verificando le dipendenze secondo la sezione 8. La fase 6 si applica sempre, salvo rinvio esplicito.
+
+1. CONOSCIMI PRIMA DI PROGETTARE
+Chiedimi solo le informazioni mancanti, in gruppi brevi. Non obbligarmi a compilare un lungo questionario né a conoscere terminologia tecnica. Se non ho ancora scelto un percorso, aiutami a scegliere spiegando benefici, costi e limiti. Non presumere che io abbia gli obiettivi o l'esperienza dell'autore del modello.
+- Obiettivi scelti liberamente da me: solo forza, solo ipertrofia, entrambi, resistenza muscolare o aerobica, condizionamento, mobilità, potenza, preparazione sportiva, mantenimento, benessere generale o altri. Chiedi quali risultati voglio misurare e come dare priorità a obiettivi eventualmente in conflitto. Non imporre un secondo obiettivo o il lavoro con i pesi se non serve.
+- Esperienza, programma e risultati recenti se disponibili, familiarità con tecnica e RIR/RPE, tolleranza al volume, eventuali periodi di inattività.
+- Giorni realmente disponibili, durata massima per seduta inclusi riscaldamento e transizioni, calendario o sequenza flessibile, attrezzatura e incrementi minimi.
+- Esercizi preferiti o sgraditi, varianti necessarie, vincoli e fastidi rilevanti. Non richiedere dati sanitari non necessari, non diagnosticare, suggerisci una valutazione professionale quando appropriato.
+- Preferenze di registrazione: solo carico e ripetizioni, oppure anche RIR/RPE, recuperi, note, progressi, cardio, misure e altri dati utili. Un dato facoltativo assente non deve bloccare il programma.
+- Quanto voglio modificare: nessuna modifica al programma, sole impostazioni iniziali, poche correzioni mirate, personalizzazione ampia o riprogettazione. Chiedi quali parti sono intoccabili e quali posso delegarti; lingua, kg/lb, telefono e modalità di accesso al foglio.
+Se non so rispondere, proponi un'impostazione prudente motivata e indicami che potremo calibrarla. Non inventare carichi, prestazioni o caratteristiche personali. Non usare dati privati dell'autore.
+
+2. STUDIA LA FONTE E SCEGLI L'ARCHITETTURA
+Se desidero soltanto usare il modello o apportare piccole modifiche, non avviare un nuovo progetto di allenamento: guida la configurazione della copia e limita l'intervento alle richieste. Verifica le dipendenze pertinenti senza modificare ciò che funziona. Se non chiedo modifiche, non riscrivere alcuna formula.
+Posso allegare o incollare qualsiasi materiale pertinente: vecchia scheda, diario, documento di testo, PDF, Word, Excel, Google Fogli, immagine leggibile, note, elenco di esercizi preferiti o abituali, anche disordinato. Non richiedere un formato obbligatorio. Leggi davvero il materiale disponibile, ricostruisci esercizi, ordine, sedute, serie, ripetizioni, carichi, pause e progressioni dove riportati. Distingui ciò che è scritto da ciò che inferisci; chiedi conferma solo per ambiguità importanti. Se il materiale contiene soltanto una lista di esercizi, non inventare serie, frequenza o prestazioni passate: usa la lista come preferenze per costruire il nuovo programma. Rispetta gli esercizi che voglio mantenere; proponi eventuali sostituzioni motivate, non automatiche. Non pubblicare gli allegati o i dati personali.
+SCELTA DEL PERCORSO: consiglia B se voglio un programma di forza, ipertrofia o misto con i pesi, desidero progressioni automatiche e la struttura è adatta alla mia esperienza, disponibilità e preferenze. Spiega perché è una base avanzata già pronta, ma non promettere risultati superiori o adattabilità illimitata. Per altri obiettivi, o se preferisco una struttura diversa, proponi A o C. Il mio obiettivo viene prima del modello.
+A — DA ZERO: non presentarmi tutti gli esercizi e i blocchi del modello né farmi scegliere tra le sue varianti. Progetta una struttura proporzionata ai miei obiettivi. Una scheda statica con progressione manuale può essere sufficiente. Puoi prendere spunto da singole regole o formule pertinenti del modello (per esempio progressione, recuperi o gestione delle sedute saltate), dopo averle verificate e adattate al nuovo programma. Non copiare dipendenze, soglie o algoritmi non necessari.
+B — MODELLO EVOLUTO: prima di chiedermi quali modifiche desidero, leggi davvero la mia copia o il modello pubblico, comprese le linguette tecniche nascoste, formule, convalide, selettori, collegamenti e dipendenze pertinenti. Presentami in modo semplice e sintetico:
+- A chi si rivolge il programma e come si usa: quattro sedute principali e una facoltativa, se confermate dal foglio corrente, ordine libero nei giorni disponibili secondo la sequenza del programma.
+- Una tabella con tutti gli esercizi effettivamente previsti per seduta, distinguendo fondamentali, accessori, cardio e alternative facoltative. Usa gli esercizi e le impostazioni del modello corrente, non dati privati dell'autore. Non confondere varianti disponibili con esercizi obbligatori.
+- La programmazione delle 24 settimane, se confermata: calibrazione, blocchi di ipertrofia e forza e confronto finale. Spiega come cambiano le prescrizioni e perché, senza presentare la periodizzazione come obbligatoria per tutti.
+- Perché la progressione è avanzata: il foglio legge prestazioni effettive, ripetizioni, margine di fatica (RIR, cioè quante ripetizioni pensi di avere ancora), tecnica e segnali di recupero per suggerire carico, mantenimento, aumento o riduzione, gestire stallo, recuperi adattivi, scarico, rientro e rinnovo dove previsti. Spiega il back-off come una serie più leggera. Usa un esempio illustrativo di una progressione, chiaramente non personalizzato, senza inventare incrementi garantiti. Descrivi cosa devo compilare e cosa calcola il foglio. Non sommergermi di formule, soglie o coordinate di celle.
+- Mostra le personalizzazioni possibili, distinguendo configurazioni, sostituzioni compatibili e cambi strutturali. Poi chiedimi una sola cosa: «Vuoi mantenere il modello così com'è, cambiare alcuni esercizi o parametri, oppure adattarlo più profondamente ai tuoi obiettivi?». Aspetta la risposta. Se voglio mantenerlo intatto, passa direttamente alla configurazione iniziale necessaria. Se voglio modificare un dettaglio, chiedi soltanto ciò che serve a quella modifica. Non ripetere l'intervista completa.
+Per l'implementazione, individua cosa può essere personalizzato senza toccare il motore e cosa richiede un cambiamento strutturale. Usa la sezione 8 come riferimento, non come prova che la versione corrente sia identica. Controlla i valori effettivi. Preferisci i menu e i parametri esistenti, poi sostituzioni compatibili e modifica delle prescrizioni; preserva la logica di progressione, recupero, scarico, rientro, stallo, varianti e rinnovo dove pertinenti. Non imporre le 24 settimane, le sedute o il RIR a un programma che non ne ha bisogno: se il modello non si adatta bene, proponi A o una copia derivata con una modifica strutturale esplicitamente autorizzata.
+C — PROGRAMMA PRECEDENTE: non presentarmi il programma del modello evoluto né chiedermi di scegliere i suoi esercizi o blocchi. Analizza il materiale effettivo, anche se non è un foglio di calcolo. Ricostruisci il programma precedente, separa input, prescrizioni e risultati, conserva storico e funzioni utili. Puoi mantenere gli esercizi e la distribuzione che preferisco, trasformando una scheda statica in una progressione settimanale o per seduta. Importa dal modello solo ciò che è compatibile e desiderato. Se la vecchia struttura non si adatta al motore evoluto, crea un nuovo foglio autonomo mantenendo le mie preferenze.
+Se non puoi accedere a un file, chiedi il collegamento o un allegato e dichiara il limite. Non fingere di aver letto formule o eseguito prove. Un XLSX può aiutare l'ispezione ma non certifica il comportamento nativo in Google Fogli.
+
+3. PROPONI IL MIO PROGRAMMA, NON UNA COPIA STANDARD
+Presenta una struttura completa e motivata: distribuzione delle sedute, ordine degli esercizi, muscoli, ruolo, serie, range di ripetizioni, intensità o RIR se utile, pause, criteri di progressione, gestione della fatica e durata prevista. Scegli la frequenza e il volume a partire da obiettivi, esperienza, recupero e disponibilità. Valuta alternative di esercizi e attrezzatura, stabilità e incrementi; non dare per scontato che una sostituzione sia equivalente. Calcola serie dirette e indirette per muscolo se utile, dichiarando la convenzione di conteggio. Le stime dei tempi devono includere rampe, pause e transizioni e non sono misure reali.
+Per un principiante privilegia apprendimento e aderenza; per un obiettivo di forza considera specificità e pratica dei movimenti; per ipertrofia distribuisci volume ed effort sostenibili; per casa, tempo limitato o altre esigenze adatta struttura ed esercizi. Non trattare questi esempi come ricette universali. Se uso dati reali, distingui sedute confrontabili da malattia, interruzioni o misurazioni incerte.
+Progetta la progressione nel tempo: se voglio una progressione settimanale, definisci settimana iniziale, durata o criterio di revisione, prescrizioni e regole per avanzare, mantenere, ridurre o recuperare dopo una seduta saltata. Non imporre aumenti ogni settimana: la progressione dipende dai risultati e dall'obiettivo. Usa le variabili pertinenti (carico, ripetizioni, serie, durata, distanza, ritmo, qualità tecnica, difficoltà o altre misure) senza rendere obbligatori RIR, massimali o scarichi. Una scheda di mantenimento può non richiedere aumenti sistematici. Per sport o obiettivi non supportati dal motore di esempio, progetta da zero una struttura appropriata, dichiarando eventuali limiti di visualizzazione e calcolo. Distingui evidenza scientifica, convenzioni operative e preferenze. Quando l'accesso a fonti è disponibile verifica letteratura pertinente, privilegiando revisioni sistematiche, meta-analisi e linee guida; non inventare citazioni. Spiega i compromessi. Non aggiungere complessità per impressionarmi.
+Mostra cosa manterrai e cosa cambierai; per B/C indica celle o dipendenze da verificare, rischio e alternativa meno invasiva. Chiedi un'unica approvazione del progetto prima di modificare file esistenti; non chiedere autorizzazioni ripetute per modifiche già concordate. Se emerge un cambio di architettura, un rischio concreto per i dati o un cambio sostanziale non autorizzato, fermati e spiegalo.
+
+4. COSTRUISCI IL FOGLIO UTILIZZABILE DA QUADRO
+La compatibilità con Quadro è il requisito comune a tutti i percorsi. Usa il modello pubblico come riferimento dell'esperienza grafica e funzionale: studia la disposizione delle sedute, le schede esercizio, le etichette, i campi compilabili, la distinzione tra prescrizione e prestazione, i link e i timer. Anche se parto da zero, non consegnare una tabella larga da desktop o un semplice elenco di esercizi: costruisci un foglio realmente comodo durante l'allenamento su smartphone. Non è necessario copiare colori, nomi delle linguette, numero di colonne, settimane o algoritmi del modello. Mantieni le funzioni utili al mio programma e preserva l'aspetto esistente quando adatti il modello con poche modifiche.
+Consegna preferibilmente un Google Foglio nativo nel mio Drive. Il modello pubblico non va mai modificato. Se adatti un foglio esistente, lavora inizialmente su una copia, conserva gli input effettivi, i riferimenti, le convalide e i permessi; non riscrivere allenamenti passati per adattarli al nuovo programma. Non reimportare un XLSX per aggiornare un Google Foglio esistente. Configura tutto prima dell'inizio del ciclo.
+- Interfaccia verticale, campi essenziali nelle prime 2–4 colonne, etichette statiche, testo leggibile, titoli brevi e link a celle visibili. Esercizi e input raggiungibili con pochi tocchi.
+- Ogni input ha una convalida nativa adeguata e resta realmente vuoto se non compilato. Numeri e date nativi, unità esplicite; zero distinto dal vuoto. Menu brevi a un tocco, formule e risultati separati e protetti dove appropriato. Le serie inattive devono essere escluse dai conteggi.
+- Quando l'attività prevede una pausa, un recupero o un intervallo temporizzato, rendi la durata utilizzabile dal timer nativo di Quadro. Mostra una durata precisa nel testo visibile di una cella di lettura: "Pausa 2:30", "Recupero 90 sec", "Timer 0:30" o "Cardio 12:00". Minuti:secondi; da 1 secondo a 6 ore. Non usare solo "2:30", un orario numerico o un intervallo come "Pausa 2:00–3:00": mostra la durata scelta separatamente. Una cella per ciascun timer. Non creare macro, pulsanti disegnati o timer proprietari. Un esercizio senza durata non richiede un timer; il RIR resta facoltativo.
+- Link interni Google con gid reale e indirizzo di destinazione; verifica dopo copia o rinomina. Usa la sezione 7 per convalide, regole di modifica, layout e limiti del lettore.
+- Lascia tutta la logica sportiva nel foglio. Nessun Apps Script, trigger, add-on, database o nuova configurazione obbligatoria. Quadro è il lettore/editor universale: non modificarne il codice per adattarlo al mio programma. Il foglio deve funzionare anche da solo.
+- Se usi il modello evoluto, non trasformare formule condizionali in costanti, non fare sostituzioni globali cieche, non cambiare testi di stato confrontati dalle formule senza allineare tutte le dipendenze, non modificare indiscriminatamente le colonne del motore. Controlla le 24 settimane, varianti e back-off, Volumi (previste ed effettive), Tempi, agenda, Progressi, Controllo e Rinnovo. Se una funzione non serve, disattivala attraverso i meccanismi previsti, senza introdurre riferimenti rotti.
+Se non puoi creare o modificare il file, consegna una struttura completa con formule, convalide e istruzioni esatte, distinguendola da un foglio già funzionante.
+
+5. COLLAUDA E CONSEGNA
+In una copia isolata usa solo dati sintetici. Verifica input, formule, link, menu, protezioni, zero/vuoto, valori non validi, navigazione e salvataggio Google. Per una scheda semplice bastano prove proporzionate; per una adattiva aggiungi aumento/mantenimento/riduzione del carico, sessioni incomplete o saltate, cambi di blocco, scarico e rinnovo se previsti. Simula registrazioni in sequenza con configurazioni iniziali fisse; verifica che i dati realmente inseriti non cambino involontariamente, che il passato non comprometta il futuro e che le raccomandazioni restino coerenti.
+Le prescrizioni calcolate non sono automaticamente immutabili: con configurazioni generali mantenute durante il ciclo, non introdurre snapshot o meccanismi complessi senza un problema concreto dimostrato. Prima di cambi globali eccezionali conserva una versione o copia privata; usa il registro di Opzioni per le variazioni supportate. Al rinnovo archivia il ciclo e riconfigura quello nuovo.
+Controlla Quadro in verticale a 320 e 390 px, anche con coordinate nascoste: dalla home o seduta iniziale raggiungi il primo esercizio, leggi la prescrizione, compila una serie, apri un menu se previsto, avvia ogni tipo di timer presente, segui un link interno e verifica la sincronizzazione. Controlla che il testo sia leggibile senza scorrimento orizzontale per le azioni essenziali, che gli input siano distinti dai risultati e che le funzioni non pertinenti non siano obbligatorie. Prova le bozze offline se promesse. Non dichiarare compatibile un foglio soltanto perché si apre: separa le prove superate da quelle non eseguite. Non dichiarare un test su iPhone fisico o autenticato se non l'hai eseguito.
+Consegna il link al mio foglio privato (o il file richiesto), un riepilogo delle scelte personalizzate, una breve guida al primo allenamento, una tabella con test PASS/FAIL/NON ESEGUITO, limiti residui e indicazioni per il rinnovo o revisione futura. Fammi aprire Quadro → Apri foglio → Collega Google Fogli → seleziona la mia copia. Non chiedermi di configurare servizi tecnici.
+6. ACCOMPAGNAMI IN QUADRO — DAL FOGLIO AL PRIMO ALLENAMENTO
+Questa fase vale per tutti i percorsi, anche per chi usa il modello senza modifiche. Dopo l'approvazione finale e la costruzione o configurazione del foglio, non limitarti a consegnarmi il link. Leggi la guida ufficiale aggiornata: https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/sheets/README.md e il README del repository. Guidami con una sola istruzione concreta alla volta quando devo eseguire un'azione. Aspetta la mia risposta; salta i passaggi già completati o non pertinenti. Non ripetere l'intervista sportiva.
+
+6.1 — Cos'è Quadro e perché usarlo
+Spiega in poche frasi che Quadro è una web app universale per usare la propria scheda su smartphone: mostra il foglio in un'interfaccia comoda durante l'allenamento, permette di navigare, registrare prestazioni, scegliere opzioni e avviare i timer riconosciuti. Con Google Fogli collegato, salva le modifiche nella mia scheda personale. Il foglio rimane mio e conserva tutti i calcoli e gli algoritmi; Quadro non sostituisce il programma di allenamento né decide autonomamente la progressione. Non serve scaricarlo da uno store. Per il normale utilizzo non occorrono Apps Script, database o configurazioni tecniche.
+
+6.2 — Aggiunta alla schermata Home
+Chiedimi se uso iPhone o Android soltanto se non lo sai già. Fammi aprire https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/ nel browser del telefono, non nel browser incorporato di un'altra app.
+- iPhone: apri Safari, usa Condividi → Aggiungi alla schermata Home; se compare l'opzione Apri come app web, attivala. Tocca Aggiungi, poi apri l'icona Quadro dalla Home.
+- Android: apri Chrome, menu ⋮, scegli Installa app oppure Aggiungi alla schermata Home (il nome può variare con versione e browser), conferma e apri l'icona. Se è disponibile solo un collegamento o preferisco il browser, posso usare Quadro da lì. Non promettere funzioni native non verificate.
+- Se il menu è diverso, chiedimi cosa vedo e consulta la guida del dispositivo. Riferimenti: https://support.apple.com/guide/iphone/iphea86e5236/ios e https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid .
+Non confondere l'aggiunta alla Home con l'installazione di Comandi Rapidi. Quella è facoltativa e riguarda solo il timer di sistema iPhone.
+
+6.3 — Collega la scheda personale
+Dal Quadro che userò davvero (icona Home oppure browser scelto), online, apri Apri foglio → Collega Google Fogli. Fammi accedere al mio account Google attraverso il normale flusso di autorizzazione, senza chiedere password o token in chat. Seleziona il foglio privato che abbiamo creato o configurato; se non compare usa Scegli da Drive. Non collegare il modello pubblico in sola lettura per allenarmi. Spiega la differenza tra un foglio collegato, che riceve le modifiche, e un link pubblico/importazione locale, che non sincronizza direttamente con l'originale. Non richiedere condivisione pubblica della scheda.
+Verifica con me che nome, seduta iniziale e campi del foglio corrispondano al programma approvato. Se voglio, imposta ⋯ → Impostazioni → Scheda iniziale → Applica e la lingua preferita; spiegami la casetta, il menu dei fogli, i link e Indietro.
+
+6.4 — Allenamento e registrazione
+Usa un esercizio della mia scheda reale, non del modello se ho scelto un altro programma. Mostrami come leggere la prescrizione, toccare un campo modificabile, inserire carico/ripetizioni o altri dati pertinenti, usare il menu a tendina e confermare con la spunta o passando a un'altra cella. Spiega ×, Svuota e la distinzione tra dato vuoto e zero; lascia intatti formule, link e celle protette. Se il foglio usa RIR, spiegalo solo in questo caso. Non obbligarmi a inserire prestazioni fittizie nel diario operativo: per un test di scrittura usa una copia isolata o un campo di prova approvato, poi verifica e ripristina. Al primo allenamento reale registra soltanto ciò che ho realmente fatto.
+
+6.5 — Timer e recuperi
+Se il mio programma contiene durate, fammi toccare il simbolo del timer accanto a una pausa o attività temporizzata. Mostra il conto alla rovescia di Quadro, come metterlo in pausa, riprenderlo o chiuderlo; il timer prosegue durante la navigazione fra le schede.
+Su iPhone, se desidero il timer di sistema, spiegami la procedura facoltativa: Impostazioni → Timer iPhone → Aggiungi Timer Quadro (https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185) → Aggiungi comando rapido. Torna a Quadro, usa Prova 5 secondi, poi Applica. Se non funziona, consulta la guida ufficiale e usa il timer integrato. Non rendere il comando rapido un requisito, non suggerirlo su Android e non promettere avvisi a schermo bloccato o in background senza verifica.
+
+6.6 — Salvataggio, offline e controllo finale
+Spiega che le modifiche confermate vengono inviate a Google dopo una breve pausa; Salva modifiche le invia subito. Fammi verificare la conferma di Google prima di cambiare dispositivo, cancellare dati del browser o rimuovere una vecchia installazione. Se sono offline, apri il foglio una prima volta online nello stesso browser/web app e verifica Disponibile offline. Le modifiche sul dispositivo sono bozze da inviare: la sincronizzazione riprende quando torna la rete e Quadro è aperto; se necessario usa Ricollega Google. Se appare Da rivedere, guidami a confrontare il valore remoto con la bozza. I calcoli del foglio si aggiornano alla sincronizzazione, non garantire nuove prescrizioni in tempo reale senza rete.
+Concludi solo quando mi hai accompagnato nei passaggi pertinenti o ho scelto esplicitamente di rimandarli. Chiedimi di confermare che riesco ad aprire la scheda, navigare, compilare e salvare e, quando previsto, usare il timer. Lasciami un riepilogo breve con il link al mio foglio privato, il link a Quadro e la guida. Distingui sempre ciò che ho confermato da ciò che non abbiamo provato. Se non posso completare ora, indicami il prossimo passo preciso, senza dichiarare il collaudo eseguito.
+
+7. REGOLE TECNICHE DI COSTRUZIONE — tutti i percorsi, solo le funzioni pertinenti. Queste sono istruzioni interne per te, non ulteriori domande all'utente.
 1. Progetta partendo da ciò che farò fra due serie. Dalla pagina iniziale devo raggiungere la seduta e il primo campo da compilare con pochi tocchi. Tieni vicine le sedute abituali e quella facoltativa. Mostra cosa fare adesso, cosa registrare e quale passo viene dopo. Se ci sono settimane, collega la prima ancora aperta e rendi lo storico raggiungibile. Distingui prossima, completata e futura con testo e colore. Usa la sequenza delle sedute anche quando cambiano i giorni. La pagina iniziale deve poter essere scelta dall’utente nelle impostazioni di Quadro.
 
 2. Usa una griglia verticale. Metti i dati essenziali nelle prime 2–4 colonne visibili. Per ogni esercizio disponi titolo, prescrizione leggibile, campi effettivi e indicazione successiva. Esempio di card, dove le parentesi quadre indicano celle di input realmente vuote:
@@ -170,182 +209,7 @@ Mantieni esercizi, frequenza, progressioni e terminologia del mio programma salv
 
 12. Collauda su una copia. Apri ogni linguetta a 320 e 390 px in verticale. Con coordinate nascoste, percorri home → seduta → inserimento → prossima seduta. Prova collegamenti, menu da un tocco, tastierino RIR, decimali, scelta vuota, zero, valore fuori limite, serie grigia, protezioni e timer pesi/cardio. Cambia un input e verifica a mano il risultato atteso, anche a inizio e fine ciclo. Per Excel o link pubblico scarica la copia e riaprila in Excel. Per Google collegato registra più celle, verifica l’invio in blocco e rileggi i valori nel foglio. Se prometti l’offline prova apertura già inizializzata, perdita di rete, bozza conservata, riapertura e sincronizzazione. Consegna il file o il link corretto, una breve guida al primo uso e un esito per ogni prova: input, atteso, osservato, PASS/FAIL/NON ESEGUITO. Specifica piattaforme e dispositivi realmente provati.
 
-PRIORITÀ E RIFERIMENTI
-Usa il prompt universale in italiano (https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md) per intervista, progettazione e guida finale in Quadro. Applica questo riferimento tecnico in modo proporzionato alle funzioni richieste: nessuna settimana, RIR, ciclo o timer obbligatorio per programmi che non li usano. Google Fogli nativo è il motore supportato per il modello evoluto; le indicazioni Excel valgono soltanto per altri file o quando richiesto esplicitamente, non certificano la compatibilità Excel del modello. Consulta le soluzioni pertinenti del modello prima di reinventare formule; non copiare il motore intero. Se non hai strumenti per eseguire un test o una modifica, dichiaralo.
-```
-
-</details>
-
-<a name="iphone-timer-and-home-screen"></a>
-### Timer e schermata Home
-
-Apri [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) e scegli **Condividi → Aggiungi alla schermata Home** (attiva Apri come app web se presente). Su Android, apri Chrome → ⋮ → Installa app o Aggiungi alla schermata Home, se disponibile.
-
-Per usare il timer di sistema iPhone, seleziona **Timer iPhone** nelle impostazioni di Quadro, apri [Timer Quadro](https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185) e tocca **Aggiungi comando rapido**. Torna in Quadro, usa **Prova 5 secondi**, poi **Applica**. È facoltativo; il timer integrato funziona senza Comandi Rapidi.
-
-Il precedente indirizzo `/fogli/` reindirizza a `/sheets/`. La radice del progetto GitHub e lo scope della web app non cambiano. Se il comando apre un'altra web app, aggiungi Quadro alla Home partendo da `/sheets/` e riprova. Prima di rimuovere l'installazione precedente, verifica che tutte le bozze siano sincronizzate.
-
-<a name="adapt-the-example-template"></a>
-## Adatta il modello evoluto
-
-Il modello è più di un diario: le formule suggeriscono carichi, serie e decisioni di recupero. Usalo come base se la struttura è adatta alle tue esigenze. La mappa seguente è un riferimento, non sostituisce l'ispezione del foglio corrente.
-
-<details>
-<summary>Esplora il modello evoluto — esercizi, programmazione e limiti</summary>
-
-### Come iniziare
-
-1. [Guarda il modello](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) in sola lettura per valutarlo.
-2. [Crea la tua copia](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): accedi con Google e tocca **Crea una copia**. La copia finisce nel tuo Google Drive ed è tua: puoi modificarla quanto vuoi. Il modello originale resta in sola lettura.
-3. Usa la copia direttamente in Google Fogli oppure, se preferisci, aprila in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) da **Apri foglio → Collega Google Fogli**.
-4. Leggi lo schema qui sotto, poi usa il [prompt universale](PROMPT.md) oppure il [riferimento tecnico di adattamento](#adaptation-prompt).
-
-### 1. In breve
-
-- **Quattro sedute fisse più una facoltativa:** Tirata, Gambe A, Spinta, Gambe B e Spalle (facoltativa). I giorni sono liberi; l'ordine proposto è Tirata, Gambe A, Spinta, Gambe B.
-- **Ciclo di 24 settimane** diviso in 6 blocchi da 4. Serie, ripetizioni, RIR e pause cambiano da un blocco all'altro.
-- **Carichi automatici:** dopo ogni seduta la scheda legge kg, ripetizioni e RIR finale e propone i kg della volta dopo.
-- **Scarico automatico** quando due settimane di fila mostrano cali e fatica. In ogni momento puoi forzarlo o annullarlo.
-- **Tutto è nel foglio:** formule normali di Google Fogli, senza script, trigger, componenti aggiuntivi o configurazioni esterne. La sola copia nel proprio Drive è sufficiente; Quadro è facoltativo.
-- **Storico:** i dati registrati nei diari restano nel foglio. Le prescrizioni calcolate non sono automaticamente immutabili. Configura il ciclo prima di iniziare e mantieni le impostazioni generali durante l'uso normale. Prima di cambi globali eccezionali conserva una versione nella cronologia di Google Fogli. Usa il registro in Opzioni per le modifiche supportate e consulta Controllo, righe 65–67. Per la fotografia tecnica a soli valori, vedi [protezione dello storico](STORICO.md).
-
-### 2. Gli esercizi
-
-| Seduta | Esercizi in ordine | Scelte già previste |
-| --- | --- | --- |
-| Tirata | Trazioni zavorrate + back-off · Rematore bilanciere · Alzate posteriori · Alzate laterali · Curl bicipiti · Avambracci · Addome ai cavi · cyclette | Varianti ai cavi per posteriori e laterali. «Rematore supportato» è un posto libero, spento |
-| Gambe A | Bulgarian squat al multipower · Hip thrust · Leg curl seduto · Leg extension · Iperestensioni 45° · Calf raise in piedi | Back squat al posto del Bulgarian (Personalizza, righe 73–98) |
-| Spinta | Panca piana + back-off · Dips zavorrate · Alzate laterali (1 serie) · Pushdown tricipiti · Dragon flag + addome ai cavi · cyclette | Croci al posto dei dips; panca inclinata facoltativa (Personalizza B38); rotella, crunch con peso o alla sbarra per l'addome |
-| Gambe B | RDL bilanciere · Leg extension · Leg curl seduto · Adductor machine · Abductor machine · Calf raise seduto | Polpacci +1 serie per seduta, anche in Gambe A, quando il recupero è buono (Personalizza B39) |
-| Spalle (fac.) | Military press al multipower, 2 serie + 1 back-off · circuito di alzate · circolari facoltative | Sotto la panca, in Spinta, scegli se fare la Military qui, in Spinta o saltarla |
-
-**Ruoli.** Ogni esercizio ha un ruolo, e dal ruolo dipendono ripetizioni, RIR e pause.
-
-| Ruolo | Esempi | Ripetizioni | RIR | Pausa |
-| --- | --- | --- | --- | --- |
-| Fondamentale | trazioni, panca, rematore, dips, Military, Bulgarian, hip thrust, RDL | 4–12 secondo il blocco | 3 nella prima settimana del blocco, poi 2 | 2:30–4:00 |
-| Back-off | serie più leggere dopo trazioni, panca e Military | 6–12 | 3 | 2:30 |
-| Complementare | leg curl, leg extension, curl, pushdown, rematore supportato | 8–12 o 10–15 | 3 · 2 · 1 · 2 nelle 4 settimane | 2:00 |
-| Isolamento | alzate, adductor, abductor, avambracci, polpacci | 10–15 o 12–20 (con eccezioni, es. polpacci) | 3 · 2 · 1 · 2 (avambracci e iperestensioni sempre 3) | 1:30–2:00 |
-| Addome | Dragon flag, crunch ai cavi e alternative | 4–15 | 1–3 | 1:30 |
-
-### 3. Il ciclo di 24 settimane
-
-| Blocco | Settimane | Fondamentali | Complementari | Isolamento |
-| --- | --- | --- | --- | --- |
-| Base e calibrazione | 1–4 | panca e trazioni 6–8, rematore e dips 8–10, gambe 8–12, RDL 6–10 | 8–12 | 10–15 |
-| Ipertrofia I | 5–8 | 8–10 (Bulgarian e hip thrust 8–12, RDL 6–10) | 10–15 | 12–20 |
-| Forza I | 9–12 | panca e trazioni 4–6, gli altri 6–8 | 8–12 | 10–15 |
-| Ipertrofia II | 13–16 | panca, trazioni e gambe 8–12; rematore e dips 8–10; RDL 6–10 | 10–15 | 12–20 |
-| Forza II | 17–20 | come Forza I | 8–12 | 10–15 |
-| Forza e massa | 21–23 | panca e trazioni 6–10, gli altri come nel blocco base | 8–12 | 10–15 |
-| Confronto | 24 | serie ridotte, per confrontare i risultati a fine ciclo | | |
-
-La prima settimana riduce le serie di molti esercizi da 3 a 2 per calibrare. Consulta Volumi per le serie previste ed effettive della settimana e delle varianti scelte, comprese quelle dei glutei. Il peso delle indirette è una convenzione configurabile in Opzioni, non una misura fisiologica.
-
-### 4. Come decide i carichi
-
-Dopo ogni seduta la scheda guarda kg usati, ripetizioni di ogni serie e RIR dell'ultima serie, e decide uno di questi esiti.
-
-- **Aggiungi ripetizioni:** stessi kg, finché tutte le serie arrivano in cima al range con il margine previsto.
-- **Microincrementa:** in cima al range con margine, i kg salgono di un passo minimo. Se succede due volte di fila con ampio margine, possono salire di due passi.
-- **Passo troppo grande:** se il passo supera il 10% del carico totale e l'aumento non è sostenibile, il motore può estendere il target entro il margine configurato in Opzioni (di norma +2 ripetizioni); poi suggerisce microcarichi o altro attrezzo.
-- **Mantieni:** RIR più basso del previsto, oppure recupero settimanale scarso (1–2 su 5).
-- **Riduci:** seduta negativa, cioè tecnica non pulita, ripetizioni sotto il minimo o RIR molto sotto il previsto. La correzione è graduata sul carico totale, secondo Opzioni (prudente 5%, massima 15% di default), arrotondata al passo; se il passo obbliga a una correzione eccessiva propone una calibrazione. Due negative confrontabili suggeriscono di rivedere il volume.
-- **Stallo:** tre sedute confrontabili senza miglioramenti, con recupero buono.
-- **Cambio di blocco:** i nuovi kg si ricavano dall'1RM stimato, kg totali × (1 + (ripetizioni dell'ultima serie + RIR finale) / 30), quando valido; con una ripetizione usa i kg totali. Il carico di transizione è limitato a −20% / +7,5% del totale precedente.
-- **Zavorre:** per trazioni e dips il calcolo usa peso corporeo più zavorra; il peso viene da Monitoraggio.
-- **Scarico:** metà serie arrotondata in alto, RIR 4, circa il 12% di kg in meno e pause più brevi di 30 secondi entro il minimo. Scatta da solo dalla settimana 3, quando in ciascuna delle due settimane precedenti ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. In Recupero puoi scegliere «Scarica» o «Non scaricare».
-- **Pause adattive:** 30 secondi in più dopo una seduta negativa, con recupero scarso o se le ripetizioni calano più del 20% tra la prima e la seconda serie.
-- **Casi particolari:** una seduta «Sotto tono» non cambia il riferimento. «Rientro» alleggerisce le sedute dopo una pausa. «Stop mentale» e «Causa incerta» restano nel diario senza abbassare i carichi. Con dolore articolare la guida si sospende.
-
-### 5. Cosa puoi cambiare
-
-| Modifica | Difficoltà | Dove |
-| --- | --- | --- |
-| Usare le varianti già previste: Back squat, Croci, cavi, panca inclinata, addome, polpacci extra, Military | Facile | Menu in Personalizza e nelle sedute |
-| Sostituire un esercizio con uno dello stesso ruolo e degli stessi muscoli, per esempio rematore bilanciere → rematore con manubrio | Facile | Sostituzione controllata del nome completo, incluse formule e convalide; per i fondamentali anche il menu di Massimali B47; passo minimo e nota in Personalizza |
-| Togliere un esercizio | Facile | Disattiva con l'opzione prevista o serie base a 0 nelle righe interessate, preservando formule condizionali |
-| Cambiare un'opzione del motore a ciclo avviato | Facile | Registro «Modifiche a ciclo avviato» in Opzioni, righe 43–54: il valore iniziale non va toccato |
-| Cambiare serie, ripetizioni, RIR o pausa | Media | Colonne E–I di Calcoli, una riga per settimana |
-| Sostituire con un esercizio che allena altri muscoli | Media | Come sopra, più le formule di Volumi |
-| Passare da un esercizio a zavorra a uno con carico esterno, per esempio trazioni → lat machine | Media | Colonne L e AX di Calcoli, testi e note |
-| Aggiungere un esercizio in Tirata | Media | Riaccendi il posto libero «Rematore supportato», riga 10 di Calcoli, e rinominalo |
-| Aggiungere un esercizio dove non c'è un posto libero, cambiare il numero di sedute o la durata del ciclo | Difficile, sconsigliato | Servono nuove righe in Calcoli, nuove carte nei diari e nuovi controlli |
-
-Per restare coerente con le evidenze: sostituisci con lo stesso schema motorio e gli stessi muscoli, mantieni il ruolo e il suo range di ripetizioni, cambia il volume per gradi e controlla in **Volumi** e **Tempi** che la settimana resti equilibrata e nei minuti disponibili. Lavora sempre su una copia, mai sul modello pubblico.
-
-### 6. Cambiare obiettivo
-
-La scheda non è legata a un unico obiettivo. Molte righe di Calcoli condividono la logica di progressione, ma alcune hanno dipendenze specifiche: verifica prima famiglia, varianti, collegamenti e unità di carico. Se cambi questi numeri e gli esercizi, ottieni un programma diverso che usa le stesse formule già collaudate: carichi guida, progressione, scarico, rientro, volumi e tempi.
-
-| Obiettivo | Come si ottiene con il motore |
-| --- | --- |
-| Forza | Fondamentali con poche ripetizioni (per esempio 3–6) e RIR 1–3, pause lunghe, meno accessori, blocchi che preparano il confronto di fine ciclo |
-| Ipertrofia | Più serie per muscolo, range da 6–12 a 12–20, RIR 0–3, accessori per i muscoli prioritari |
-| Forma generale, principiante, ritorno all'attività | Esercizi stabili e facili da imparare, RIR 2–4, range ampi, volume moderato |
-| Allenamento a casa con manubri | Esercizi con manubri o a corpo libero, passo minimo piccolo, range di ripetizioni ampi |
-| Sedute diverse, per esempio full body | Riusa i posti compatibili, verifica l'agenda e aggiorna Volumi. Se la struttura non si adatta, costruisci una scheda da zero. |
-
-**Limiti del motore da conoscere:**
-- **Sedute e posti:** 4 sedute base più una facoltativa, 24 settimane e un numero fisso di posti per seduta (9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle).
-- **Giorni:** l'agenda segue le sedute registrate, non il calendario. Con 3 giorni a settimana una settimana del programma dura in media circa 9–10 giorni; valuta se questa sequenza è adatta al tuo obiettivo.
-- **Valori ammessi:** al massimo 4 serie per esercizio, ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa solo serie con RIR da 0 a 3 e con ripetizioni + RIR fino a 10.
-- **Tipo di progressione:** doppia progressione guidata dal RIR, adatta a forza e ipertrofia. Percentuali fisse dell'1RM, velocità, tempo sotto tensione e circuiti a tempo si possono solo approssimare.
-- **Back-off:** calcolano i kg dal fondamentale della stessa seduta, quindi tienili in coppia con il loro fondamentale.
-- **Posti con logica propria:** Bulgarian / Back squat, Military, dips / croci, panca inclinata, addome, alzate con variante ai cavi, polpacci extra e zavorre. Per esercizi molto diversi usa prima i posti normali.
-- **Ricalcolo dei kg:** il motore divide il ciclo in blocchi di 4 settimane. Un RIR diverso a inizio blocco ricalcola i kg; un range di ripetizioni diverso li ricalcola in qualsiasi settimana.
-- **Togliere una seduta intera** (tutte le serie a 0) si può, ma va collaudato: l'agenda la considera chiusa, mentre alcuni promemoria la usano ancora.
-
-</details>
-
-<a name="adaptation-prompt"></a>
-### Prompt tecnico di adattamento
-
-Usa questo riferimento dettagliato solo per il percorso B. Prima delle modifiche leggi il foglio effettivo.
-
-<details>
-<summary>Apri il prompt tecnico completo di adattamento</summary>
-
-```text
-Obiettivo del programma (come il modello oppure nuovo: forza, ipertrofia, forma generale, casa…), livello ed esperienza: […]
-Attrezzatura disponibile, giorni a settimana, minuti per seduta, limiti o fastidi: […]
-Cosa vorrei togliere, aggiungere o cambiare, anche in modo vago: […]
-Accesso alla mia copia (Google Fogli collegato / file .xlsx allegato / nessuno, guidami a mano): […]
-Vincolo: la copia deve funzionare autonomamente in Google Fogli, senza Apps Script, trigger, add-on o servizi esterni; non riscrivere settimane registrate.
-Unità (kg o lb): […]
-Link della mia copia, se l'ho già creata: […]
-
-Modello originale, in sola lettura: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
-Per creare la propria copia nel proprio Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
-Quadro, per usare la copia dal telefono: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-
-Sei un preparatore esperto di allenamento con i pesi e un esperto di Google Fogli. Ho una copia personale della scheda di esempio di Quadro (https://github.com/Mattboxx/quadro-workout-sheet-viewer). La scheda ha algoritmi elaborati e formule già collaudate che voglio usare come base. Posso cambiare solo alcuni esercizi oppure l'obiettivo dell'intero programma. In ogni caso conserva il motore e cambia solo i dati che lo guidano (esercizi, serie, ripetizioni, RIR, pause, passi minimi), senza rompere i calcoli e restando coerente con le evidenze scientifiche per il mio obiettivo. Rispondi nella mia lingua; traduci il foglio soltanto se te lo chiedo (vedi TRADUZIONE FACOLTATIVA). Lavora in quattro fasi: raccogli le informazioni mancanti, proponi un programma personale e chiedi un'unica approvazione prima delle modifiche. Non richiedere conferme ripetute per operazioni già concordate; fermati per rischi concreti sui dati o modifiche strutturali non autorizzate.
-
-PRIMA DI INIZIARE
-Se non ho ancora una copia, dimmi di aprire il link per creare la copia, accedere con Google e scegliere «Crea una copia»: la copia finisce nel mio Drive ed è quella su cui lavoreremo. Poi dimmi che posso usarla direttamente in Google Fogli o, facoltativamente, in Quadro con «Apri foglio → Collega Google Fogli». Non richiedere Apps Script, trigger, componenti aggiuntivi, servizi esterni o un account diverso da Google. Il modello originale non va mai modificato. Se puoi aprire indirizzi web, puoi studiare il modello originale anche scaricandolo in sola lettura come .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
-
-FASE 1 · SPIEGAMI COM'È FATTA
-Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
-
-FASE 2 · CHIEDIMI COSA VOGLIO CAMBIARE
-Fammi poche domande alla volta. Prima chiedimi se voglio tenere l'obiettivo del modello o cambiarlo. Se lo cambio, chiedi obiettivo, livello, giorni, tempo e attrezzatura, e poi proponi tu la struttura. Solo se voglio modificare il programma, chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), e le priorità muscolari. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
-
-FASE 3 · PROPONI IL PIANO
-Per ogni modifica indica:
-- cosa cambia;
-- perché è coerente: schema motorio, muscoli, ruolo, ripetizioni, RIR, pausa;
-- le serie settimanali per muscolo prima e dopo;
-- la difficoltà sul foglio (facile, media, difficile) e le celle coinvolte.
-Se l'obiettivo cambia, presenta prima il nuovo programma completo: una tabella per seduta con esercizio per ogni posto, ruolo e, per ogni blocco, serie, ripetizioni, RIR e pausa; poi le serie settimanali per muscolo. Spiega perché è adatto all'obiettivo e dove il motore lo può solo approssimare (vedi LIMITI DEL MOTORE).
-Se una richiesta è difficile da realizzare, proponi l'alternativa più semplice che ottiene lo stesso scopo. Distingui ciò che è sostenuto da prove solide da ciò che è una scelta pratica. Verifica le fonti quando puoi accedervi; cita revisioni, meta-analisi e linee guida pertinenti. Distingui evidenza, convenzioni operative e preferenze. Non inventare fonti. Aspetta il mio ok.
-
-FASE 4 · APPLICA E VERIFICA
-- Se puoi modificare il foglio: lavora solo sulla mia copia. Rileggi le celle prima di cambiarle e dopo, e controlla che le formule non diano errori.
-- Se non puoi: dammi istruzioni passo passo, foglio per foglio, con celle esatte e valore vecchio → nuovo. Raggruppa le modifiche ripetute, per esempio «Calcoli, colonna F, righe 8, 38, 68 … 698: 8 → 10».
-- Non farmi reimportare un file Excel come nuovo foglio Google: cambierebbero gli identificativi delle linguette e i collegamenti interni smetterebbero di funzionare.
-Alla fine fammi fare questo collaudo in una copia di prova senza dati reali. Apri in Google Fogli la seduta modificata alla settimana 1 (anche in Quadro, se lo uso) e controlla nome, prescrizione e kg guida. Scrivi dati di prova (kg, ripetizioni, RIR finale) e controlla il messaggio sotto le serie e «Prossima: X kg». Controlla Volumi e Tempi. Poi cancella i dati di prova.
-
+8. RIFERIMENTO TECNICO DEL MODELLO EVOLUTO — solo per B o riuso selettivo su A/C; leggi il foglio corrente. Tutte le modifiche sono subordinate alla regola prioritaria di configurazione. Prima di ogni modifica non prevista da un selettore, mostra impatto e volume settimanale diretto/indiretto prima e dopo, celle, rischio e alternativa. Applica e verifica soltanto quanto approvato. Le indicazioni Excel valgono solo se richieste per file diversi dal modello nativo; non certificano la sua compatibilità.
 MODELLO ATTUALE
 - Sedute: Tirata, Gambe A, Spinta, Gambe B (obbligatorie) e Spalle (facoltativa). Giorni liberi.
   Tirata: trazioni zavorrate + back-off, rematore bilanciere, alzate posteriori, alzate laterali, curl bicipiti, avambracci, addome ai cavi, cyclette. Posto libero spento: rematore supportato.
@@ -353,7 +217,7 @@ MODELLO ATTUALE
   Spinta: panca piana + back-off, dips zavorrate (o croci), alzate laterali (1 serie), pushdown tricipiti, Dragon flag + addome ai cavi (o rotella, crunch con peso, crunch alla sbarra), cyclette. Panca inclinata facoltativa.
   Gambe B: RDL bilanciere, leg extension, leg curl seduto, adductor, abductor, calf raise seduto.
   Spalle: Military press al multipower 2 serie + 1 back-off (oppure in Spinta, o saltata), circuito di alzate, circolari facoltative.
-- Ciclo di 24 settimane in 6 blocchi da 4: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, serie ridotte). La settimana 1 usa 2 serie per calibrare.
+- Ciclo di 24 settimane in 6 blocchi da 4: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, serie ridotte). La settimana 1 riduce molte serie da 3 a 2 per calibrare; leggi W per le serie previste.
 - Ruoli (colonna Famiglia di Calcoli):
   fondamentale (power, legs, hinge): 4–12 rip secondo il blocco; RIR 3 nella prima settimana del blocco, poi 2; pausa 2:30–4:00;
   back-off: 6–12 rip, RIR 3, pausa 2:30;
@@ -375,12 +239,12 @@ MODELLO ATTUALE
 - Altri stati: «Sotto tono» non cambia il riferimento; «Rientro» alleggerisce dopo una pausa; «Stop mentale» e «Causa incerta» non abbassano i carichi; con dolore articolare la guida si sospende. Polpacci +1 serie dopo 2 settimane con buon recupero (se attivato in Personalizza B39).
 
 COSA SI PUÒ CAMBIARE, DAL PIÙ FACILE AL PIÙ DIFFICILE
-1. Varianti già previste: Back squat, Croci, varianti ai cavi, panca inclinata, alternative per l'addome, polpacci extra, posizione della Military. Si scelgono dai menu.
+1. Usa sempre prima le varianti e configurazioni native nella mappa iniziale. Non modificare formule per attivare un selettore.
 2. Sostituzione con lo stesso ruolo e gli stessi muscoli: cambia il nome ovunque, passo minimo e nota in Personalizza, eventuali testi di istruzione nella seduta.
-3. Togliere un esercizio: serie base (colonna E di Calcoli) a 0 nelle sue 24 righe. La carta resta ma risulta «non pianificata» ed esce da volumi e tempi.
+3. Togliere un esercizio: usa prima opzione nativa; se non esiste, serie base (colonna E di Calcoli) a 0 nelle righe approvate, preservando formule condizionali. La carta resta ma risulta «non pianificata» ed esce da volumi e tempi.
 4. Cambiare serie, ripetizioni, RIR o pausa: colonne E–I di Calcoli, per settimana, rispettando l'alternanza dei blocchi.
 5. Esercizio che allena altri muscoli: come sopra, più l'aggiornamento delle formule di Volumi.
-6. Da esercizio a zavorra a carico esterno o viceversa: colonne L (peso corporeo) e AX (zavorra) di Calcoli, testi e note.
+6. Per una sostituzione non prevista che cambia unità (zavorra/carico esterno), verifica L e AX, carico totale, storia, progressione, testi e note. Non applicarlo alle varianti integrate.
 7. Aggiungere un esercizio: usa un posto libero (in Tirata «Rematore supportato», riga 10 di Calcoli, spento in tutte le settimane) e rinominalo. Creare nuove carte, nuove sedute o cambiare la durata del ciclo è sconsigliato: richiede nuove righe in Calcoli, nuove carte nei diari e nuovi controlli. Proponimelo solo se non c'è alternativa e spiegami il lavoro.
 8. Cambiare obiettivo: tieni il motore e riscrivi i dati. Le parti da cambiare sono:
    - gli esercizi nei posti;
@@ -394,7 +258,7 @@ LIMITI DEL MOTORE
 - 4 sedute base più Spalle facoltativa, 24 settimane, posti fissi: 9 in Tirata e Spinta, 6 in Gambe A e Gambe B, 3 in Spalle. Non tutti i posti sono intercambiabili: alcuni hanno logiche proprie. Verifica ruolo, unità di carico, dipendenze, varianti e back-off.
 - L'agenda avanza quando le 4 sedute base sono chiuse, non con il calendario. Con 3 giorni a settimana una settimana del programma dura in media 9–10 giorni; verifica che sia adatto all'obiettivo. Una seduta con tutte le serie a 0 risulta chiusa, ma il promemoria di peso, recupero e sonno dipende dalle sedute di gambe: collauda prima di proporlo.
 - Al massimo 4 serie per esercizio (colonne Serie 1–4). Ripetizioni intere da 0 a 50, RIR intero da 0 a 10. La stima dell'1RM usa serie con RIR da 0 a 3 e ripetizioni + RIR fino a 10.
-- Progressione: doppia progressione guidata dal RIR con passo minimo. Non gestisce percentuali fisse dell'1RM, velocità, tempo sotto tensione o circuiti a tempo: puoi solo approssimarli con range e RIR.
+- Progressione: doppia progressione guidata dal RIR con passo minimo. Non gestisce percentuali fisse dell'1RM, velocità, tempo sotto tensione o circuiti a tempo come progressione nativa: se essenziali, preferisci una struttura diversa.
 - I back-off calcolano i kg dal fondamentale della stessa settimana, tra l'80 e il 95% del suo totale: riga 9 da 7, 26 da 22, 728 da 727, e così via nelle settimane seguenti. Tienili in coppia.
 - Posti con logica propria: 11–12 (variante ai cavi), 16–17 (Bulgarian / Back squat), 21 e 36 (polpacci extra), 23 e 727–729 (Military e Spalle), 24 e 799 (dips / croci), 25 (panca inclinata), 29–30 e 823–825 (addome), 7, 9 e 24 (zavorre). Per esercizi molto diversi preferisci gli altri posti.
 - Il motore usa blocchi di 4 settimane (INT((settimana−1)/4)). Un RIR diverso a inizio blocco ricalcola i kg dall'1RM stimato; un RIR diverso dentro il blocco no. Un range di ripetizioni diverso ricalcola i kg in qualsiasi settimana.
@@ -432,7 +296,7 @@ MAPPA TECNICA
   L peso corporeo e AX zavorra (solo trazioni e dips).
   J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle. Calcoli arriva fino alla colonna DT; la matrice settimanale delle opzioni occupa CU:DS (CV:DS per i valori delle 24 settimane); DT contiene colonne/celle di servizio. Verifica la struttura reale prima di intervenire.
 - Personalizza: righe 7–36 kg di partenza (C), passo minimo (D), nota (E), 1RM noto (F); righe 37–39 scelte; 43–46 minuti disponibili; 48–49 data e prima settimana; 54–55 back-off; 58–72 Spalle, varianti, Back squat, croci, accessori.
-- Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Per i parametri gestiti dal registro, le settimane precedenti restano calcolate con il valore di prima. Gli altri dati globali possono ancora ricalcolarle. La linguetta nascosta Storico può conservare una fotografia a soli valori, salvata manualmente: non è un archivio automatico. Controllo, righe 65–67, segnala fotografie mancanti, ricalcoli rilevati ed errori del motore o dei diari. Prima di cambiare un'impostazione globale, conserva una versione nominata o copia privata. Non riscrivere settimane già registrate. Vedi STORICO.md nel repository.
+- Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Per i parametri gestiti dal registro, le settimane precedenti restano calcolate con il valore di prima. Gli altri dati globali possono ancora ricalcolarle. La linguetta nascosta Storico può conservare una fotografia a soli valori, salvata manualmente: non è un archivio automatico. Controllo, righe 65–67, segnala lo stato della fotografia facoltativa, ricalcoli rilevati ed errori del motore o messaggi di ripiego nei diari; non è garanzia di rilevazione di tutti gli errori. Prima di cambiare un'impostazione globale, conserva una versione nominata o copia privata. Non riscrivere settimane già registrate. Vedi STORICO.md nel repository.
 - Volumi: ogni settimana ha un blocco di 17 righe per gruppo muscolare. Le serie previste leggono W e le effettive BD di Calcoli, con gli eventuali circuiti e le varianti secondo le formule correnti. Verifica entrambi i riepiloghi e la legenda; Muscoli mostra dettagli aggiuntivi.
 - Nomi degli esercizi. Compaiono in tre modi:
   1. come testo fisso nei diari (24 volte), in Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo e INIZIA QUI;
@@ -441,7 +305,7 @@ MAPPA TECNICA
   Per rinominare: mostra i fogli nascosti, poi Modifica → Trova e sostituisci su tutti i fogli, con maiuscole e minuscole e con «Cerca anche all'interno delle formule». Sostituisci il nome completo, mai una parola sola. Controlla il numero di sostituzioni. Poi aggiorna a mano le voci dei menu che contengono il nome, perché Trova e sostituisci non modifica le convalide. Infine rileggi le note che parlano del vecchio esercizio.
 - Testi che le formule confrontano: voci dei menu e stati, per esempio Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto, le voci di Nota / stato. Non cambiarli. Se è indispensabile, cerca il testo in tutte le formule, nella formattazione condizionale e nelle convalide e aggiorna tutto insieme.
 - Formule: il file usa le impostazioni italiane. Nella barra della formula le funzioni sono in italiano e il separatore è «;». Via API scrivi i nomi inglesi con «;». In TESTO() i formati usano il punto decimale, per esempio "0.0#". Un nome di variabile di LET non può coincidere con il nome italiano di una funzione.
-- Quadro: conserva le convalide degli input; la regola automatica supporta anche altri casi documentati nel prompt di costruzione. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Quadro riconosce alcune celle dal testo: non cambiare «Altre settimane», «Conferma Rientro →», «Peso medio sett. 1» (Monitoraggio) e «Nuovo peso (kg)» (Rinnovo).
+- Quadro: conserva le convalide degli input; la regola automatica supporta anche altri casi documentati nel prompt di costruzione. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Per le scorciatoie facoltative e la traduzione consulta le regole più sotto.
 
 REGOLE SCIENTIFICHE
 - Sostituisci con lo stesso schema motorio (spinta o tirata orizzontale o verticale, squat o affondo, hip hinge, isolamento dello stesso distretto) e gli stessi muscoli principali. Considera stabilità, profilo di resistenza e rischio tecnico.
@@ -477,10 +341,14 @@ COSE DA NON FARE
 - Reimportare un .xlsx come nuovo foglio.
 - Cambiare testi confrontati dalle formule senza aggiornare i confronti.
 
-PRECEDENZA: questo è un riferimento per il percorso B, non un secondo questionario. Applica il flusso del prompt universale, spiega il modello prima delle domande specifiche e salta le domande superflue se voglio mantenerlo intatto. Verifica i dati e i riferimenti nel foglio corrente, le formule e le dipendenze prima di intervenire. Per variazioni di lingua o unità chiedi soltanto se pertinenti; non tradurre automaticamente. Per cambi eccezionali usa il registro Opzioni quando il parametro è supportato; la fotografia manuale è facoltativa, non un prerequisito dell'allenamento. Con configurazioni fisse, dimostra un difetto riproducibile prima di proporre modifiche strutturali allo storico. Usa il prompt universale per il collaudo proporzionato e la guida finale a Quadro.
+Inizia adesso con il primo passaggio della modalità guidata: chiedimi solo da dove voglio partire e il mio obiettivo, se non li conosci già. Aspetta la mia risposta e continua passo dopo passo. Non anticipare l'intero questionario o costruire il programma prima di aver raccolto le informazioni necessarie.
 ```
 
 </details>
+
+## 📚 Documentazione di riferimento
+
+[Guida a Quadro](sheets/README.md) · [Storico](STORICO.md) · [Vincoli architetturali](AGENTS.md) · [Configurazione tecnica](CONFIGURAZIONE.md)
 
 <a name="work-offline"></a>
 ## Allenarsi offline
