@@ -6,8 +6,8 @@ Il modello di allenamento funziona autonomamente in una normale copia Google Fog
 
 ### Uso normale
 
-- Crea una copia del modello nel tuo Drive. Compila i diari, senza cambiare le formule.
-- Registra le modifiche supportate alle opzioni in Opzioni!A43:C54, con la prima settimana di applicazione. Non sostituire i valori iniziali durante il ciclo.
+- Crea una copia del modello nel tuo Drive. Configura obiettivi, esercizi e parametri prima del ciclo; mantieni le configurazioni generali durante l'uso normale. Compila progressivamente i diari, senza cambiare le formule. Al rinnovo archivia il ciclo e configura quello nuovo.
+- Solo se occorre una variazione durante il ciclo, registra le modifiche supportate alle opzioni in Opzioni!A43:C54, con la prima settimana di applicazione. Non sostituire i valori iniziali durante il ciclo.
 - Per modifiche a esercizi, carichi iniziali o altre impostazioni globali, conserva prima una versione nominata (File → Cronologia versioni → Assegna un nome alla versione corrente), oppure una copia privata. Modifica soltanto le settimane future dove possibile. Se serve un nuovo programma incompatibile con quello corrente, conserva la vecchia copia e inizia un nuovo ciclo.
 - Consulta Controllo, righe 65–67. I collegamenti a Opzioni, Muscoli, Storico/QA e Rinnovo sono in INIZIA QUI e si possono usare anche in Quadro.
 
@@ -21,7 +21,7 @@ Prima di qualsiasi aggiornamento della fotografia, conserva la fotografia preced
 
 I diari conservano gli input registrati finché non vengono modificati. Le formule possono ricalcolare i risultati storici quando cambiano le dipendenze. Il registro delle opzioni rende temporali solo i parametri gestiti da quel registro. La fotografia è manuale e rileva differenze rispetto allo stato salvato; non ricostruisce prescrizioni precedenti alla fotografia, non è un archivio immutabile e non si aggiorna automaticamente. Il controllo degli errori segnala gli errori visibili del motore e alcuni messaggi espliciti di ripiego nei diari, non ogni possibile errore mascherato. Non introdurre formule circolari o script per aggirare questi limiti.
 
-L'obiettivo è la semplicità: nessuna operazione di manutenzione aggiuntiva è richiesta per iniziare ad allenarsi.
+Il ricalcolo teorico dopo cambi globali non previsti non è automaticamente un bug. Prima di proporre interventi strutturali, dimostra un danno concreto con test sequenziali e configurazioni iniziali invariate (vedi [vincolo 11](AGENTS.md#11-integrità-dello-storico-e-flusso-di-utilizzo-previsto)). La fotografia è una funzione facoltativa di tracciabilità, non una condizione per allenarsi. Nessuna manutenzione aggiuntiva è richiesta per iniziare.
 
 ## English
 
@@ -29,8 +29,8 @@ The training template runs in an ordinary Google Sheets copy. No Apps Script, tr
 
 ### Normal use
 
-- Make your own copy in Drive and fill in the training logs without editing formulas.
-- Record supported mid-cycle option changes in Opzioni!A43:C54 with their effective week. Do not overwrite initial settings mid-cycle.
+- Make your own copy in Drive. Configure goals, exercises and global parameters before the cycle, keep the general configuration fixed during normal use and progressively fill in the logs without editing formulas. Archive and configure again at renewal.
+- Only when a mid-cycle change is needed, record supported option changes in Opzioni!A43:C54 with their effective week. Do not overwrite initial settings mid-cycle.
 - Before changing exercises, starting loads or other global inputs, retain a named version (File → Version history → Name current version) or a private copy. Change future weeks only where possible. If a new program is incompatible with the current one, keep the old copy and start a new cycle.
 - Check Controllo rows 65–67. INIZIA QUI links to Opzioni, Muscoli, history/QA and Rinnovo; these links are also available in Quadro.
 
@@ -40,6 +40,6 @@ In your own copy, unhide Calcoli and Storico. If no snapshot exists, copy Calcol
 
 ### Limits
 
-Logged inputs persist until edited. Formula outputs can recalculate when dependencies change. The change log covers only its supported parameters. The snapshot is manual, not immutable or automatic, and cannot reconstruct earlier prescriptions. Error checks flag visible engine errors and some explicit diary fallbacks, not every possible masked failure. Do not add circular formulas or scripts to work around these limits. No extra maintenance step is needed to start training.
+Logged inputs persist until edited. Formula outputs can recalculate when dependencies change. The change log covers only its supported parameters. The snapshot is manual, not immutable or automatic, and cannot reconstruct earlier prescriptions. Error checks flag visible engine errors and some explicit diary fallbacks, not every possible masked failure. Do not add circular formulas or scripts to work around these limits. A hypothetical recalculation after an exceptional global change is not automatically a bug. Demonstrate a concrete defect in sequential-use tests with fixed initial settings before proposing structural changes; see [constraint 11](AGENTS.md). A snapshot is optional traceability, not a condition for training. No extra maintenance step is needed to start training.
 
 [Google Sheets version history](https://support.google.com/docs/answer/190843) · [Paste values only](https://support.google.com/docs/answer/12236443)
