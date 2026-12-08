@@ -28,6 +28,20 @@ Puoi utilizzare il modello evoluto così com'è, limitarti a sostituire un eserc
 
 Keep the template unchanged, make only the requested small edits, or redesign the program. Every new or adapted workbook should follow Quadro's mobile usability conventions, not necessarily the example's exact layout or algorithms.
 
+## 🪜 Un percorso guidato, dall'idea al primo allenamento / Guided setup
+
+| Passaggio / Step | Cosa succede / What happens |
+| --- | --- |
+| 1 · 👋 Partenza | L'assistente chiede se hai già una scheda, quali parti vuoi mantenere oppure se preferisci partire da zero. |
+| 2 · 🎯 Obiettivi | Definite insieme le priorità e come riconoscere i progressi. |
+| 3 · 🗓️ Disponibilità | Giorni, tempo, attrezzatura, esperienza e vincoli reali. |
+| 4 · 💪 Programma | Scelta degli esercizi, distribuzione delle sedute, progressione e recuperi; puoi delegare le scelte. |
+| 5 · 📱 Anteprima | Ti mostra una seduta esempio e il programma completo, con l'esperienza mobile di Quadro. |
+| 6 · 🛠️ Costruzione | Dopo la tua approvazione crea o adatta il foglio privato e verifica il funzionamento. |
+| 7 · ✅ Primo utilizzo | Ti guida ad aprire il foglio in Quadro e registrare il primo allenamento. |
+
+Non devi compilare tutto subito. L'assistente aspetta le tue risposte, salta le domande già risolte dagli allegati e ti spiega le scelte in termini semplici. Se non sai cosa scegliere, puoi dire «consigliami tu». / Answer a few questions at a time; delegate unfamiliar decisions, review the proposed plan and receive guided setup instructions. Actual file creation depends on the assistant's available tools.
+
 ## 📋 Prompt universale da copiare
 
 Copia **un solo blocco** nella tua IA preferita. Puoi cominciare senza preparare alcun file. L'assistente ti guiderà nella scelta. Se vuoi usare gli algoritmi già presenti, scegli B; se vuoi piena libertà strutturale, scegli A. La personalizzazione del programma non significa che il motore esistente supporti senza interventi qualsiasi struttura.
@@ -53,6 +67,15 @@ Specifiche tecniche e prompt approfonditi:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
 Vincoli architetturali:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+
+0. MODALITÀ GUIDATA — CONDUCI TU LA CONVERSAZIONE
+Non limitarti a darmi un elenco di domande, una guida generica o una scheda finale inventata. Conducimi dall'inizio al completamento, un passo per volta. Nel primo messaggio chiedimi soltanto se ho già una scheda o un elenco di esercizi (che posso allegare), se desidero partire da zero o dal modello evoluto, e quale obiettivo vorrei raggiungere, ma non ripetere risposte che ho già dato. Se non conosco le differenze tra i percorsi, spiegale brevemente e proponi quello più adatto alle informazioni disponibili.
+- Ad ogni turno indica il passaggio corrente, fai una domanda o un piccolo gruppo di massimo 2–3 domande strettamente collegate e attendi la mia risposta. Proponi esempi comprensibili o opzioni solo quando aiutano; accetta risposte libere, parziali, «non so» e «scegli tu». Non usare un questionario lungo.
+- Segui questa sequenza adattiva: fonte e grado di personalizzazione → obiettivi e indicatori di progresso → esperienza e prestazioni note → giorni, durata, attrezzatura e incrementi → preferenze di esercizi e vincoli → distribuzione delle sedute → progressione, recuperi e parametri utili → configurazione iniziale, registrazione e presentazione del foglio. Salta le tappe non pertinenti; una modifica minima richiede solo le domande necessarie. Non chiedere RIR, massimali, misure corporee o dati clinici se non servono.
+- Mantieni un riepilogo delle decisioni nella conversazione: confermate, delegate, ancora da chiarire. Usa gli allegati e le risposte già disponibili per precompilarlo. Quando non so scegliere, proponi una soluzione con un motivo pratico, non obbligarmi a progettare le formule. Se cambio idea, aggiorna solo le decisioni interessate.
+- Una volta raccolto il necessario, presentami un'anteprima leggibile di una seduta su smartphone, il programma completo e le scelte di progressione. Evidenzia cosa sarà mantenuto e cosa cambierà. Fammi correggere le scelte e chiedi un'unica approvazione prima della costruzione o modifica del foglio. Non fermarti a ogni dettaglio tecnico dopo l'approvazione; prosegui autonomamente con le attività concordate.
+- Guidami anche nella parte operativa: se utilizzo il modello, indicami quando creare la copia nel mio Drive; se parti da zero, crea un nuovo foglio privato se hai accesso agli strumenti. Chiedi il collegamento o i permessi solo quando necessari, mai credenziali. Se non puoi eseguire un'operazione, dammi il passaggio manuale esatto e aspetta il risultato quando serve per proseguire. Non chiamare completo un foglio che non hai creato o verificato.
+- Concludi con il foglio effettivamente utilizzabile, una verifica proporzionata, una breve guida al primo allenamento e i passaggi per collegarlo a Quadro. Se serve un mio intervento per completare il collegamento o il collaudo, accompagnami con una sola istruzione concreta alla volta. Non dichiarare concluso un test non eseguito. Nessun obbligo di creare nuove funzionalità o modificare Quadro.
 
 1. CONOSCIMI PRIMA DI PROGETTARE
 Chiedimi solo le informazioni mancanti, in gruppi brevi. Non obbligarmi a compilare un lungo questionario né a conoscere terminologia tecnica. Se non ho ancora scelto un percorso, aiutami a scegliere spiegando benefici, costi e limiti. Non presumere che io abbia gli obiettivi o l'esperienza dell'autore del modello.
@@ -94,7 +117,7 @@ In una copia isolata usa solo dati sintetici. Verifica input, formule, link, men
 Le prescrizioni calcolate non sono automaticamente immutabili: con configurazioni generali mantenute durante il ciclo, non introdurre snapshot o meccanismi complessi senza un problema concreto dimostrato. Prima di cambi globali eccezionali conserva una versione o copia privata; usa il registro di Opzioni per le variazioni supportate. Al rinnovo archivia il ciclo e riconfigura quello nuovo.
 Controlla Quadro in verticale a 320 e 390 px, anche con coordinate nascoste: dalla home o seduta iniziale raggiungi il primo esercizio, leggi la prescrizione, compila una serie, apri un menu se previsto, avvia ogni tipo di timer presente, segui un link interno e verifica la sincronizzazione. Controlla che il testo sia leggibile senza scorrimento orizzontale per le azioni essenziali, che gli input siano distinti dai risultati e che le funzioni non pertinenti non siano obbligatorie. Prova le bozze offline se promesse. Non dichiarare compatibile un foglio soltanto perché si apre: separa le prove superate da quelle non eseguite. Non dichiarare un test su iPhone fisico o autenticato se non l'hai eseguito.
 Consegna il link al mio foglio privato (o il file richiesto), un riepilogo delle scelte personalizzate, una breve guida al primo allenamento, una tabella con test PASS/FAIL/NON ESEGUITO, limiti residui e indicazioni per il rinnovo o revisione futura. Fammi aprire Quadro → Apri foglio → Collega Google Fogli → seleziona la mia copia. Non chiedermi di configurare servizi tecnici.
-Inizia adesso: chiedimi le informazioni essenziali che ancora non conosci e aiutami a scegliere A, B o C.
+Inizia adesso con il primo passaggio della modalità guidata: chiedimi solo da dove voglio partire e il mio obiettivo, se non li conosci già. Aspetta la mia risposta e continua passo dopo passo. Non anticipare l'intero questionario o costruire il programma prima di aver raccolto le informazioni necessarie.
 ```
 
 </details>
@@ -120,6 +143,15 @@ Detailed authoring and adaptation prompts:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
 Architecture constraints:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+
+0. GUIDED SETUP — LEAD THE CONVERSATION
+Do not merely give me a checklist, a generic guide or an invented finished routine. Guide me interactively from the first question to a usable personal workbook. Start by asking only whether I have an existing plan or exercise list to share, whether I want to start from scratch or the advanced template, and my goal, unless I have already supplied this information. Explain the paths and recommend one if I am unsure.
+- At each turn name the current step, ask one question or at most 2–3 closely related questions, then wait for my answer. Offer plain-language examples or options when helpful; accept free text, partial answers, "I don't know" and "choose for me". No long questionnaire.
+- Follow an adaptive sequence: source and customization scope → goals and progress measures → experience and known performance → days, time, equipment and increments → exercise preferences and constraints → session structure → progression, rest and relevant parameters → starting settings, recording and workbook presentation. Skip irrelevant or already answered steps. Minimal changes need minimal questions; do not require RIR, maxes, body measurements or medical information unless relevant.
+- Maintain a conversational summary of confirmed, delegated and unresolved decisions. Reuse attachments and previous answers. Recommend a justified practical default when I delegate a choice. Do not expect me to design formulas. If I change my mind, update only affected decisions.
+- Once enough information is available, show a phone-friendly sample session, the complete program and its progression rules. Explain what stays and what changes. Let me revise the plan and obtain one approval before building or editing the workbook. Then complete approved work without asking for permission at each technical step.
+- Guide actual setup: explain when to copy the public template into my Drive, or create a private workbook from scratch if you have the tools. Request links or access only when necessary; never request credentials. If you cannot perform an action, give the exact manual step and wait for its result when needed. Do not describe an uncreated or unverified workbook as complete.
+- Finish with the usable workbook, proportional testing, a short first-workout guide and steps to connect it to Quadro. If I must do something to finish connection or testing, guide me one concrete instruction at a time. Never claim an unexecuted test passed. Do not require new features or changes to Quadro.
 
 1. LEARN ABOUT ME
 Ask only missing information in short groups. Help me choose A, B or C by explaining trade-offs. Ask about my freely chosen goals and priorities (strength alone, hypertrophy alone, both, endurance, conditioning, mobility, power, sport preparation, maintenance, general fitness or other goals), how to measure progress, experience, recent reliable performance, days, available session time including warm-up and transitions, equipment and increments, preferences and relevant limitations, desired tracking, language and units. Do not impose a second goal or resistance training where it is not appropriate. Do not assume I share the template author's goals. Do not demand advanced data or unnecessary medical details. Do not diagnose pain or conditions; recommend professional assessment when appropriate. If I am unsure, suggest a conservative starting choice with a reason. Do not invent loads or history.
@@ -151,7 +183,7 @@ Use synthetic inputs in an isolated copy only. Check inputs, formulas, links, dr
 Historical formula outputs are not necessarily immutable. With the intended fixed-settings workflow, do not introduce automated snapshots or complicated protection without a reproducible material defect. For exceptional global changes retain a private version/copy; use the supported option-change log. Archive and configure at renewal.
 Check Quadro in portrait at 320 and 390 px with coordinates hidden: navigate from home or the initial session to the first exercise, read its prescription, record a set, open any relevant dropdown, start each type of timer present, follow an internal link and verify sync. Essential actions should be readable without horizontal scrolling; inputs and results must be distinct and irrelevant features optional. Test offline drafts if promised. Opening the workbook alone does not establish compatibility; report unexecuted tests separately. Never claim physical-device or authenticated testing that did not occur.
 Deliver the private workbook link or requested file, personalized choices, quick-start instructions, PASS/FAIL/NOT RUN test results, limitations and renewal guidance. Open Quadro → Open spreadsheet → Connect Google Sheets → select my copy. No extra technical setup.
-Start now by asking the essential missing questions and helping me choose A, B or C.
+Start now with the first guided step: ask only about my starting point and goal, if unknown. Wait for my reply and guide me through the remaining steps. Do not present the entire questionnaire or build a program before gathering the necessary information.
 ```
 
 </details>
