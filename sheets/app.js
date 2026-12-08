@@ -1084,7 +1084,7 @@
       if (!entries.length) return;
       sending = new Map(pending);
       const fresh = sheet => Date.now() - (appearanceReadAt.get(sheet) || 0) < appearanceTrust;
-      await google.writeBatch(target,entries.map(entry => ({ ...entry,cell:book.sheet(entry.sheet)?.cells.get(entry.name),
+      const saved = await google.writeBatch(target,entries.map(entry => ({ ...entry,cell:book.sheet(entry.sheet)?.cells.get(entry.name),
         seen:fresh(entry.sheet) ? appearance.get(entry.sheet)?.get(entry.name) : undefined })),rule);
       for (const entry of entries) {
         acceptRemote(entry.sheet,[[entry.name,entry.value]]);
@@ -1096,6 +1096,11 @@
       const count = entries.length;
       status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));
       persist();
+      // Acknowledge the workout first; archive failures must never recreate a saved draft.
+      if (saved?.captureHistory) {
+        try { await saved.captureHistory(); }
+        catch { status(t('Dati salvati. Storico automatico non aggiornato: controlla lo storico in Google Fogli.'),true); }
+      }
     };
     try {
       if (navigator.locks?.request) await navigator.locks.request(pendingScope(target),flush);
