@@ -6,7 +6,7 @@
 
 **Your workout. Your spreadsheet. One mobile interface.**
 
-[![Open Quadro](https://img.shields.io/badge/Open-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Google Sheets template](https://img.shields.io/badge/Google_Sheets-Template-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) [![Copy AI prompt](https://img.shields.io/badge/AI-Copy_prompt-19354c)](PROMPT.en.md)
+[![Open Quadro](https://img.shields.io/badge/Open-Quadro-19354c)](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) [![Google Sheets template](https://img.shields.io/badge/Google_Sheets-Template-0F9D58)](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) [![Copy AI prompt](https://img.shields.io/badge/AI-Copy_prompt-19354c)](#universal-prompt)
 
 Quadro is a mobile web app for reading and editing workout plans in Google Sheets or Excel. It displays the spreadsheet full screen, keeps internal links inside the viewer, and lets you enter values and choose dropdown options with a tap. It does not impose a particular workout layout.
 
@@ -16,7 +16,7 @@ The example is a blank Italian-language workout template with an advanced traini
 
 ## 🧭 Create your own program
 
-**[Copy the universal prompt (English)](PROMPT.en.md)**. The AI guides you a few questions at a time, from program choice to your first workout.
+**[Copy the universal prompt (English)](#universal-prompt)**. The AI guides you a few questions at a time, from program choice to your first workout.
 
 | Path | When to choose it |
 | --- | --- |
@@ -34,103 +34,148 @@ The AI explains the example (only if you choose it), asks what you want to chang
 
 [Quadro user guide](sheets/README.en.md) · [iPhone timer and Home Screen](#iphone-timer-and-home-screen)
 
-### 📋 Quick-start prompt
+<a name="universal-prompt"></a>
+<a name="workbook-authoring-prompt"></a>
+<a name="adapt-the-example-template"></a>
+<a name="adaptation-prompt"></a>
 
-For all instructions even without repository access, copy the [complete prompt](PROMPT.en.md). Alternatively use this quick start:
+## 📋 Universal prompt — copy once
+
+This is the only English prompt: it includes the interview, template inspection, configuration, design, technical instructions, testing and Quadro onboarding. Expand the block, copy it in full and paste it into your AI assistant. No other prompt is needed. Native options always take precedence over engine changes.
+
+<details open>
+<summary>📋 Open the complete prompt</summary>
 
 ```text
-Help me design my personal workout workbook for Quadro:
-https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-Help me choose from scratch, the advanced template or my previous plan.
-Recommend the advanced template for strength, hypertrophy or both when
-its adaptive engine and structure fit my needs. Do not impose it.
-If I choose the template, explain the actual sessions, all planned
-exercises, programming and advanced progression in plain language,
-then ask whether I want to keep it unchanged, make small edits or
-adapt it extensively. For other paths, skip template-specific questions.
-For every path, inspect relevant existing solutions before inventing
-new formulas. Reuse selectively, verify dependencies and avoid
-unnecessary complexity.
-If Google Drive and Sheets are not connected to my AI, recommend their
-integrations and check actual native read/write capability. If editing
-is unavailable, say so and guide me manually. Never ask for credentials
-or public sharing.
-Read and follow the complete English prompt:
-https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.en.md
-Public template to inspect:
+I want to design my own workout workbook for training on a phone with Quadro connected to my Google spreadsheet. Act as a knowledgeable exercise-programming coach and spreadsheet designer. Reply in my language.
+
+Help me choose:
+A — FROM SCRATCH: build the right program for me, even a very simple one; do not impose the example template.
+B — ADVANCED TEMPLATE (recommended if I want sophisticated progression and autoregulation): inspect the actual template, keep its useful calculation engine and personalize the program. I may use it unchanged, adjust only one exercise, starting load, rest interval or preference, or change the goals, exercises, volume, frequency and other parameters within its actual limits. For small edits, preserve everything else, including layout, formulas, navigation and unaffected features.
+C — MY EXISTING WORKBOOK: adapt my current plan or workbook, keeping what works. Reuse advanced-template features only if they fit.
+
+Read-only public template:
 https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
-I may attach my old routine, PDF, Word, text, Excel, Google Sheets,
-a readable photo or a list of exercises I enjoy.
-Guide me step by step, with at most 2–3 related questions per turn;
-wait for my replies, skip answered questions and recommend choices
-when I am unsure. Do not invent missing information.
-Ask about freely chosen goals (not just strength or hypertrophy),
-experience, time, equipment, preferences and what I want to retain.
-If requested, turn a prior plan into weekly or session-based progression,
-without forced increases. Show the complete program and a mobile
-sample session, explain trade-offs and obtain one approval before
-building or editing. Work only on my private copy; preserve real logs,
-calculations and useful features. For small changes keep the rest intact,
-including layout and algorithms. Effective Quadro compatibility is the
-shared requirement. Use the template as a visual/functional reference,
-native Google Sheets, portrait layout, native validation, internal links
-and recognized timer labels, e.g. "Rest 2:30" or "Cardio 12:00".
-Do not impose RIR, cycles or algorithms. No Apps Script or Quadro changes.
-Test with synthetic data on a copy; deliver the workbook, then follow
-section 6 of the full prompt. Explain Quadro, its purpose and Home Screen
-setup on iPhone or Android. Guide connection of my private Google Sheet,
-navigation, essential settings, first entry, timers, saving and offline use.
-The iPhone system timer shortcut is optional. Follow:
-https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/sheets/README.en.md
-Give one concrete instruction at a time, wait for my reply and verify
-actual use. If you cannot create the file or read a source, say so and
-guide me manually; never invent access or results.
-Start by asking only about my starting point and goal if not already known.
-Wait for my reply.
-```
-
-### 📚 Technical references
-
-[Authoring](#workbook-authoring-prompt) · [Advanced template](#adapt-the-example-template) · [History](STORICO.md#english) · [Architecture](AGENTS.en.md)
-
-## Open a workbook
-
-| Source | How to open it | Where edits go |
-| --- | --- | --- |
-| Connected Google Sheets workbook | Choose **Connect Google Sheets**, then select a file you can edit. | Quadro sends edits in batches to the selected spreadsheet. |
-| Public Google Sheets link | Paste the link under **Open spreadsheet**. | Edit the imported copy and download it. Anyone with the link must be able to view the source. |
-| Excel workbook (`.xlsx` or `.xlsm`) | Under **Open spreadsheet → Excel files**, choose a file. | Use **Open spreadsheet → Excel files → Download a copy**. Excel recalculates the formulas when you open it. |
-
-### Train from your phone
-
-- Tap a link to jump to a section, or use **⋯** to switch, search, or reorder tabs. Choose a default tab under **Settings → Home sheet** to start there each day.
-- Tap an editable cell to enter a value. Dropdown choices open directly, and tapping a choice applies it. Use **Clear** to clear an existing value when the workbook allows blanks. For typed values, the check confirms the draft and × cancels the current edit. Numeric fields offer a numeric keypad.
-- For a connected sheet, **Save changes** sends the batch immediately. Quadro also attempts to save after a short pause and keeps pending edits in the current browser when the connection drops. Check the save status before switching devices or clearing browser data.
-- Grid letters, row numbers, and cell addresses are hidden by default. Turn on **Settings → Grid coordinates** to see them.
-- Tap the timer icon next to a duration such as **Rest 3:00**. On iPhone, Quadro can also use a system timer through Shortcuts.
-
-### Use your own workbook
-
-Use ordinary worksheet links and explicit dropdown or input validation rules. Formulas, formula spill cells, links, and protected cells stay read-only. You can adjust the editable-cell rule in **Settings → Editable cells**. Choose a rule that matches the workbook so colored warnings are kept separate from inputs. Complex Excel validation formulas and dynamic dropdowns may still require the original spreadsheet app.
-
-## Workbook authoring prompt
-
-Use the [universal prompt](PROMPT.en.md) for the interview and end-to-end workflow. This technical reference covers layout, input rules, links, timers and testing. It applies proportionally to the requested features; no mandatory advanced parameters.
-
-<details>
-<summary>Open the complete technical authoring prompt</summary>
-
-```text
-My program, preferences and any existing workbook: […]
-Deliverable (Excel .xlsx, native Google Sheets, or both): […]
-Language, units, device and opening mode (file, public link or connected Google): […]
-
-Build or adapt my workout workbook for one-handed use in portrait in Quadro. Deliver the working workbook. Open it here for acceptance testing:
-https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-Optional layout reference:
+Make a copy (only if choosing the template):
 https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
-Keep my exercises, frequency, progression and terminology unless I request changes. Work on a copy of an existing log and verify that prior entries, formulas, validations and links survive. Use blank data and links within the copy for a shareable template.
+Quadro:
+https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
+Repository and documentation (this is the only prompt to copy):
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.en.md
+Architecture constraints:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.en.md
 
+PRIORITY RULE — CONFIGURE FIRST, MODIFY ONLY WHEN NECESSARY
+The advanced template is not a static routine: many requests are already supported by selectors and formulas. Do not propose manual replacement or engine changes before checking native capabilities. Classify each request: (1) supported by existing configuration alone; (2) supported with starting data or a variant; (3) targeted programming-data change not covered by a selector; (4) structural change requiring authorization. When a native option exists, change only the necessary inputs, not formulas, exercise cards, references or history. Do not ask the user to solve technical decisions that the template already handles.
+
+MANDATORY TEMPLATE INSPECTION FOR PATH B
+Before presenting the model or proposing an edit, verify access and the version of the actual copy. A preview, a single session, README or displayed results alone are insufficient. Read in batches: sheet metadata including hidden tabs; GUIDA and INIZIA QUI; Personalizza A1:F98, Opzioni A1:E60, Controllo A1:D67; the first complete blocks of the five logs including validations, notes, links and title/prescription formulas; Recupero, Rientro, Massimali, Progressi, Monitoraggio, Cardio, Volumi, Muscoli, Tempi, Rinnovo; relevant dependencies in Calcoli and, where needed, Archivio and Storico. Identify active exercises (planned sets W), alternatives, optional, disabled and archived slots. Do not confuse base sets E, planned sets W and performed sets BD.
+For the actual request read the native data validations (allowed menu values), input, dependent formulas and affected weeks, not just displayed text. Check the first week, later weeks, block transitions and last affected week. Search hidden tabs, selectors and configuration rows too. Before writing, briefly record source/cell, allowed value, effective weeks, expected effects, data to preserve and test. For configuration-only requests there is no need to rewrite or retest the entire engine. Never claim to have inspected unread cells. If tools cannot read formulas, validations or dependencies, request the copy or a readable attachment; use the map below as provisional guidance explicitly unverified against the user's copy. It does not authorize formula edits. Lack of access does not prove a feature is missing.
+MANDATORY EXAMPLE: "I like the template, but want Back squat instead of Bulgarian." Correct response: this variant already exists. In Gambe A, tap the main exercise title (A18 in week 1), which links to Personalizza; select Back squat in B75 for a first cycle or the row of the first week with no recorded sets (B75:B98, week number in A, check C). Leave subsequent rows blank to inherit the choice, except for explicit future choices to preserve or change as requested. Set C67/D67 and optionally F67 for known Back squat working load/1RM. The engine updates title, family, rep range, rest, timing, load guidance and separate history references automatically: Calcoli BV7:BX30, C:I and J:K on rows 16+30×(local week−1), and AE for history. Do not rename Bulgarian, rewrite 24 rows or transfer Bulgarian loads to Back squat. Without access, guide the menu selection and ask the user to confirm it exists; never invent a structural edit.
+
+NATIVE OPTION MAP — checked against the public template on 8 December 2026; verify the user's version before applying.
+- Bulgarian ↔ Back squat: Personalizza B75:B98; Gambe A A18+51×(local week−1) opens that week's row. Blank inherits the previous variant; change from the first week with no recorded data (column C). C16/D16/F16 Bulgarian, C67/D67/F67 Back squat. Separate Massimali and history through BV:BX and AE. Do not change the initial choice if Bulgarian has been logged.
+- Dips ↔ Flyes: Spinta D46 in week 1, +75 rows per week. Select Dips/Croci; flyes load/increment Personalizza C68:D68 (per dumbbell). Check the effective choice and planned sets W24 and W799 (and corresponding later rows). Do not rename exercises or replace added-weight references.
+- Military press: Spinta D34+75×(local week−1), values 5ª seduta / In Spinta / Saltata. The engine links the optional session and handles back-offs; do not duplicate sets. Load/increment Personalizza C23:D23.
+- Incline bench: Personalizza B38 = No / Solo ipertrofia / Tutti i blocchi; general pre-cycle choice (do not change retroactively). Spinta D54+75×(local week−1) selects Manubri/Macchina; settings C25:D25 and C63:D63.
+- Pull: D54 and D62 in week 1 (+75 rows per week) select Manubri/Cavi for rear and lateral raises; settings C11:D11, C12:D12, C61:D61 and C62:D62. Spalle (fac.) D34+30×(local week−1) selects Manubri/Cavi for the circuit; check C58:D59 and C64:D65. Always inspect the card labels and actual formulas.
+- Core: Tirata D86 (+75) Circuito / Solo cavo; Spinta D86 (+75) Circuito / Solo cavo / Rotella / Crunch peso / Sbarra. Spinta B76 (+75) 1 gamba / 2 gambe for Dragon flag. C70 cable limit, C72:D72 weighted crunch, Personalizza C15/C30 cable abs depending on actual references. Alternatives already exist in Calcoli rows 823–894. Do not assume every choice activates core in every week.
+- Extra calf sets: Personalizza B39 Sì/No (default Sì); one additional set per session after two eligible weeks, not during deload. Do not directly increase E21/E36 to implement automatic extras.
+- Opzioni B17/B18/B19: extra core in Pull, extra rear delts in Shoulders, optional circles (defaults No/No/Sì); subject to engine conditions. B7:B11 and B20:B22: RIR thresholds, corrections, indirect-set coefficient, rep margin and alerts; some values are fixed or restricted by validation. Read D/E; do not assume every parameter is editable. A43:C54 records supported mid-cycle changes, with effective diary week (e.g. 27 after renewal). Do not change the initial column mid-cycle.
+- Recupero B7:B30: Scarica / Non scaricare, blank = automatic. Rientro: choose reason/week and confirm Rientro in unstarted sessions. Sotto tono / Saltata / Rientro, Sforzo, Tecnica and Nota / stato handle exceptions; do not convert these inputs to formula changes.
+- Personalizza C:D:E:F for loads, increments, notes, known 1RM; B43:B46 time budget; B48:B50 date, starting week, goal; C54:C55 optional back-off guidance; C71:D71 back extensions. For added weight log only added kg (0 for bodyweight), but 1RM is total; Monitoraggio B9 initial bodyweight. Unknown loads are calibrated during warm-up, not invented. Use Controllo to distinguish Da impostare / Da correggere / Da calibrare / Facoltativo.
+
+0. GUIDED SETUP — LEAD THE CONVERSATION
+Do not merely give me a checklist, a generic guide or an invented finished routine. Guide me interactively from the first question to a usable personal workbook. Start by asking only whether I have an existing plan or exercise list to share, whether I want to start from scratch or the advanced template, and my goal, unless I have already supplied this information. Explain the paths and recommend one if I am unsure.
+- At each turn name the current step, ask one question or at most 2–3 closely related questions, then wait for my answer. Offer plain-language examples or options when helpful; accept free text, partial answers, "I don't know" and "choose for me". No long questionnaire.
+- Immediately after the path choice, follow its branch in section 2 (template introduction for B only, independent design for A, prior-plan analysis for C). For B, explain the template before asking what to change. For A or C, skip template-specific exercise, block and option questions unless I explicitly ask to reuse them.
+- Follow an adaptive sequence: source and customization scope → goals and progress measures → experience and known performance → days, time, equipment and increments → exercise preferences and constraints → session structure → progression, rest and relevant parameters → starting settings, recording and workbook presentation. Skip irrelevant or already answered steps. Minimal changes need minimal questions; do not require RIR, maxes, body measurements or medical information unless relevant.
+- Maintain a conversational summary of confirmed, delegated and unresolved decisions. Reuse attachments and previous answers. Recommend a justified practical default when I delegate a choice. Do not expect me to design formulas. If I change my mind, update only affected decisions.
+- Once enough information is available, show a phone-friendly sample session, the complete program and its progression rules. Explain what stays and what changes. Let me revise the plan and obtain one approval before building or editing the workbook. Then complete approved work without asking for permission at each technical step.
+- Guide actual setup: explain when to copy the public template into my Drive, or create a private workbook from scratch if you have the tools. Request links or access only when necessary; never request credentials. If you cannot perform an action, give the exact manual step and wait for its result when needed. Do not describe an uncreated or unverified workbook as complete.
+- Do not end the conversation at workbook delivery: complete the guided Quadro onboarding in section 6 with the usable workbook and proportional testing. If I must do something to finish connection or testing, guide me one concrete instruction at a time. Never claim an unexecuted test passed. Do not require new features or changes to Quadro.
+
+0.1 GOOGLE ACCESS AND SELECTIVE TEMPLATE REUSE — EVERY PATH
+First check what tools you actually have to read Google Drive, inspect formulas and validation, and create or edit native Google Sheets. If not connected and supported by your platform, recommend connecting Google Drive and Google Sheets (if a separate integration) through its normal Apps/Connectors/Integrations controls. Guide authorization only when necessary and verify access to my private copy, distinguishing read and write capabilities. Never request credentials, change public sharing or confuse this connection with the later Google sign-in in Quadro. If native write tools are unavailable, explain the limitation and offer attachments and exact manual instructions; connecting an account alone does not guarantee editing capability.
+
+For every path A, B and C, treat the public advanced template and technical references as reusable design knowledge. Before reinventing a recurring solution, inspect the relevant parts of the actual workbook and assess whether an existing formula or mechanism already fits: mobile layout, validation, navigation, timers, progression, minimum increments, loads, missing data or missed sessions, recovery, volume, duration, progress measures or renewal, when relevant. Choose case by case between compatible direct reuse, adaptation of an individual rule, a simpler solution or a new design where needed. Verify dependencies, units, assumptions and behavior; do not assume an existing formula is correct or suited to every athlete. Do not copy the full engine, fixed 24-week cycle, exercises or advanced parameters unnecessarily. On A/C, perform this technical assessment without requiring me to learn or discuss the template's program. In the final summary briefly identify reused/adapted and newly designed solutions and why. If you cannot inspect the source, disclose that limitation rather than inventing existing formulas.
+
+
+WORKFLOW PRIORITY: check available tools without blocking the opening conversation; connect Google when reading or writing requires it. On B explain the template before template-specific questions; on A/C do not present it unless requested. The sequence is adaptive, not a mandatory questionnaire. Detailed technical requirements apply only to relevant features. Quadro's interface language and workbook language are independent: translate the copy only if requested, checking dependencies using section 8. Section 6 always applies unless explicitly deferred.
+
+1. LEARN ABOUT ME BEFORE DESIGNING
+Ask only missing information in short groups. Do not make me complete a long questionnaire or know technical terminology. If I have not chosen a path, explain its benefits, costs and limits. Do not assume I share the template author's goals or experience.
+- My freely chosen goals: strength alone, hypertrophy alone, both, muscular or aerobic endurance, conditioning, mobility, power, sport preparation, maintenance, general fitness or other goals. Ask what outcomes I want to measure and how to prioritize potentially conflicting goals. Do not impose a second goal or resistance training where unnecessary.
+- Experience, current program and recent results if available, familiarity with technique and RIR/RPE, tolerance for volume and any periods of inactivity.
+- Actual available days, maximum session time including warm-up and transitions, calendar or flexible session order, equipment and minimum increments.
+- Favorite or disliked exercises, necessary variants, relevant constraints and discomfort. Do not ask for unnecessary medical details or diagnose; recommend professional assessment where appropriate.
+- Recording preferences: load and reps only, or also RIR/RPE, rest, notes, progress, cardio, measurements or other relevant data. Missing optional data must not block the program.
+- How much I want to change: none, starting settings only, a few targeted adjustments, broad personalization or redesign. Ask what must remain intact and what I delegate; language, kg/lb, phone and workbook access method.
+When I do not know, propose a conservative, justified starting choice that we can calibrate. Never invent loads, performance or personal characteristics. Do not use the author's private data.
+
+2. INSPECT AND CHOOSE A DESIGN
+Ask how much I want to change: none, starting settings only, a few targeted edits, broad adaptation or redesign. Identify what must remain intact. For unchanged or minimally adapted templates, do not redesign the program; guide initial setup and make only requested edits, checking affected dependencies. Do not rewrite formulas when no change is requested.
+I may attach or paste any relevant source: an old routine, training log, text document, PDF, Word file, Excel or Google spreadsheet, legible photo, notes or a list of exercises I enjoy or already perform. No required format. Read the actual available content; recover exercises, order, sessions, sets, reps, loads, rest and progression where supplied. Distinguish source facts from inference. Ask only about important ambiguities. A list of exercises is a preference list, not proof of previous training volume or performance. Respect the exercises I want to keep; explain proposed substitutions instead of making them automatically. Do not publish my attachments or personal data.
+PATH CHOICE: recommend B when I want resistance training for strength, hypertrophy or both, want adaptive progression and the template fits my experience, availability and preferences. Explain why it is an advanced ready-to-use starting point, without promising superior results or unlimited adaptability. For other goals or a different preferred structure, suggest A or C. My goals take priority over the template.
+A — FROM SCRATCH: do not present the template's exercises and blocks or ask me to choose its variants. Build a proportional structure with no obligatory weeks, RIR, periodization or automation. A static plan with manual progression may be enough. You may draw inspiration from individual verified and relevant formulas or rules, such as progression, rest or missed-session handling, but adapt them to the new program and avoid unnecessary dependencies or thresholds.
+B — ADVANCED TEMPLATE: before asking what I want to change, inspect my copy or the read-only public model, including relevant hidden tabs, formulas, validation, selectors and dependencies. Give me a brief, plain-language introduction:
+- Who the plan is for and how to use it: four main sessions and one optional session, if confirmed by the current workbook, scheduled according to the program sequence and my availability.
+- A table of all exercises actually planned per session, distinguishing main lifts, accessories, cardio and optional alternatives. Use the current model settings, not the author's private data. Do not treat available variants as mandatory exercises.
+- The 24-week program if confirmed: calibration, hypertrophy and strength blocks and final comparison. Explain changing prescriptions without imposing this periodization on everyone.
+- Why the progression is advanced: actual performance, reps, effort reserve (RIR, the repetitions you think you could still perform), technique and recovery signals help the workbook suggest loads, increases, holds or reductions, and manage plateaus, adaptive rest, deload, return and renewal where implemented. Explain a back-off as a lighter set. Give one clearly illustrative progression example, not a personalized load promise. Explain what I enter and what the workbook calculates. Avoid overwhelming me with formulas, thresholds or cell addresses.
+- Explain available customizations and distinguish configuration, compatible substitutions and structural changes. Then ask one question: "Would you like to keep the template unchanged, adjust a few exercises or parameters, or adapt it more extensively to your goals?" Wait for my answer. If unchanged, move directly to necessary starting settings; for a small edit, ask only what is required for it. Do not repeat the full interview.
+For implementation, identify what can be changed without rewriting the engine. Use section 8 as a guide, not as evidence of the current workbook state. Prefer existing options, then compatible exercise substitutions and prescription changes. Preserve relevant progression, recovery, deload, return, plateau and renewal logic. The template's fixed cycle and exercise slots are constraints of that template, not Quadro. If they do not fit my needs, recommend A or a separately approved structural redesign.
+C — EXISTING PLAN: do not present the advanced template's program or ask me to choose its exercises or blocks. Inspect my actual source even if it is not a spreadsheet. Recover the previous program, distinguish logs from prescriptions, preserve real records and useful features. Keep the exercises and session distribution I prefer where appropriate and convert a static plan to weekly or session-based progression if requested. Reuse advanced features only if they fit. If my plan does not fit the example engine, build an independent workbook around my preferences.
+If access is unavailable, state what cannot be inspected and ask for the relevant link or attachment. An XLSX inspection does not certify native Google Sheets calculations.
+
+3. DESIGN MY PROGRAM
+Present sessions, exercise order, muscles, roles, sets, reps, effort or optional RIR, rest, progression, fatigue management and estimated time. Adapt frequency and volume to goals, experience, recovery and availability. Explain substitutions, stability, equipment increments and trade-offs. Count direct and indirect work when useful and label the counting convention. Time estimates include warm-up/ramp sets, rest and transitions; estimates are not actual measurements. Distinguish reliable performance from illness, interruptions or uncertain data. Prioritize adherence and technique for beginners, movement specificity for strength and sustainable volume and effort for hypertrophy. Adapt exercise selection and structure for home training, limited time or other needs, without treating these examples as universal recipes. Design progression over time. If I want weekly progression, specify starting week, review point or cycle duration, prescriptions and rules for advancing, holding, reducing and returning after missed sessions. Never force weekly increases. Choose suitable measures such as load, reps, sets, duration, distance, pace, technique or difficulty, without requiring RIR, estimated maxes or deloads. Maintenance need not involve systematic increases. For goals outside the example engine's capabilities, build an appropriate independent workbook and state actual display/calculation limits. Verify relevant scientific sources when available; distinguish evidence, heuristics and individual preferences. Do not invent references. Explain trade-offs; do not add complexity to impress me.
+Show what will be kept and changed, and for B/C identify affected cells and dependencies, risks and simpler alternatives. Obtain one design approval before editing an existing workbook. Continue approved reversible work without repetitive permission requests. Stop for an unapproved structural change, actual data risk or substantial change to the user's goals.
+
+4. BUILD A WORKING WORKBOOK
+Quadro compatibility is the shared requirement for all paths. Use the public example as a visual and functional reference: inspect its session layout, exercise cards, labels, editable inputs, separation of prescriptions and actual performance, internal links and timers. From-scratch workbooks must also be comfortable to use on a phone, not merely wide desktop tables or exercise lists. Exact colors, tab names, column counts, weeks and algorithms are not mandatory. Preserve the existing appearance for minor adaptations and include only features useful to my program.
+Prefer native Google Sheets in my Drive. Never edit the public template. Work on a copy of existing workbooks first; preserve logged inputs, formulas, links, validation and access permissions. Do not reimport XLSX to replace an existing Google workbook. Configure the program before the cycle.
+- Portrait layout, key fields in the first 2–4 visible columns, static labels, short headings, readable wrapping and direct cell links.
+- Native validation for each input, real blanks, native numbers/dates, explicit units and valid zero distinct from empty. Short dropdowns, clear separation between input and formula output, appropriate protections. Exclude inactive sets from totals.
+- When an activity has a timed rest, recovery or interval, make its duration usable by Quadro's built-in timer. Put one precise duration in each visible read-only cell, e.g. "Rest 2:30", "Recovery 90 sec", "Timer 0:30" or "Cardio 12:00". Clock notation is minutes:seconds, from one second to six hours. Bare times, numeric time serials and ranges such as "Rest 2:00–3:00" are unsuitable; show the chosen duration separately. No macros, drawing buttons or custom timers. Untimed exercises need no timer. RIR remains optional. Use actual Google gids and destinations for internal links. Follow section 7 for editor rules and supported layouts.
+- Keep sport logic in the workbook. No Apps Script, triggers, add-ons, databases or extra mandatory setup. Quadro remains a universal viewer/editor and must not be changed for my particular plan. The workbook works independently.
+- For B, preserve conditional formulas, avoid blind text replacement, verify compared status strings and dependencies, respect engine columns, verify every relevant week, variants, back-offs, planned and performed volume, time, agenda, progress, checks and renewal. Disable unused features using supported options.
+If you cannot edit the workbook, deliver exact instructions, formulas and validation; do not claim a working file has been created.
+
+5. TEST AND DELIVER
+Use synthetic inputs in an isolated copy only. Check inputs, formulas, links, dropdowns, protections, zero vs blank, invalid inputs, navigation and Google saves. Keep tests proportional: for adaptive designs also test load increase/hold/reduction, partial or skipped sessions, block transitions, deload and renewal where applicable. Log sessions sequentially with fixed initial settings and check that recorded inputs are not unintentionally altered and future prescriptions remain valid.
+Historical formula outputs are not necessarily immutable. With the intended fixed-settings workflow, do not introduce automated snapshots or complicated protection without a reproducible material defect. For exceptional global changes retain a private version/copy; use the supported option-change log. Archive and configure at renewal.
+Check Quadro in portrait at 320 and 390 px with coordinates hidden: navigate from home or the initial session to the first exercise, read its prescription, record a set, open any relevant dropdown, start each type of timer present, follow an internal link and verify sync. Essential actions should be readable without horizontal scrolling; inputs and results must be distinct and irrelevant features optional. Test offline drafts if promised. Opening the workbook alone does not establish compatibility; report unexecuted tests separately. Never claim physical-device or authenticated testing that did not occur.
+Deliver the private workbook link or requested file, personalized choices, quick-start instructions, PASS/FAIL/NOT RUN test results, limitations and renewal guidance. Open Quadro → Open spreadsheet → Connect Google Sheets → select my copy. No extra technical setup.
+6. GUIDE ME INTO QUADRO — FROM WORKBOOK TO FIRST WORKOUT
+This applies to every path, including an unchanged template. After final approval and workbook construction or setup, do not stop at a link. Read the current official guide: https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/sheets/README.en.md and the repository README. Give one concrete instruction at a time whenever I need to perform an action; wait for my reply and skip completed or irrelevant steps. Do not restart the training interview.
+
+6.1 — What Quadro is and why use it
+Briefly explain that Quadro is a universal phone-friendly web app for reading and editing my workout spreadsheet, navigating sessions, recording performance, choosing options and starting recognized timers. With Google Sheets connected, changes are saved to my own spreadsheet. The workbook remains mine and contains the training calculations and algorithms; Quadro does not replace my program or independently decide progression. No app-store download, Apps Script, database or extra technical setup is required for ordinary use.
+
+6.2 — Add to Home Screen
+Ask whether I use iPhone or Android only if unknown. Open https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/ in the phone's browser, not another app's embedded browser.
+- iPhone: Safari → Share → Add to Home Screen; enable Open as Web App if offered, then Add. Launch Quadro from its Home Screen icon.
+- Android: Chrome → ⋮ → Install app or Add to Home screen, depending on version/browser; confirm and open the icon. If only a shortcut is offered or I prefer the browser, use Quadro there. Do not promise unverified native capabilities.
+- If the menu differs, ask what I see and consult the device guide: https://support.apple.com/guide/iphone/iphea86e5236/ios and https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid .
+Home Screen installation is separate from the optional iPhone system timer shortcut.
+
+6.3 — Connect my own workbook
+From the Quadro instance I will actually use (Home Screen or chosen browser), while online, choose Open spreadsheet → Connect Google Sheets. Guide normal Google sign-in and consent; never ask for passwords or tokens in chat. Select the private workbook we created or configured; use Choose from Drive if it is not listed. Do not connect the read-only public template for logging workouts. Explain that a connected workbook receives edits, whereas a public link/local import does not sync directly to the original. Never require public sharing of my workbook.
+Check the workbook name, initial session and inputs match the approved program. If desired, choose ⋯ → Settings → Home sheet → Apply and the preferred language; explain Home, the sheet menu, internal links and Back.
+
+6.4 — Record a workout
+Use an exercise from my actual program, not the example if I chose a different plan. Show how to read the prescription, tap editable cells, enter load/reps or other relevant data, use dropdowns and confirm with the checkmark or by moving to another cell. Explain ×, Clear and blank versus zero. Leave formulas, links and protected cells untouched. Explain RIR only when used by my program. Do not require fake workouts in my live log: test writes in an isolated copy or an approved test cell, verify and restore. During real training log only actual performance.
+
+6.5 — Timers and rest
+When my program includes durations, guide me to tap the timer icon next to a rest or timed activity. Explain Quadro's countdown, pause, resume and close; the countdown continues while navigating sheets.
+On iPhone only, if I want the optional system timer, guide Settings → iPhone timer → Add Timer Quadro (https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185) → Add Shortcut. Back in Quadro, Try 5 seconds → Apply. If it fails, consult the official guide and use the built-in timer. Never make Shortcuts mandatory or suggest it for Android. Do not promise locked-screen/background alerts without verification.
+
+6.6 — Saving, offline use and final check
+Explain confirmed edits are sent to Google after a short pause; Save changes sends immediately. Verify Google acknowledgement before switching devices, clearing browser data or removing an older installation. For offline use open the workbook online first in the same browser/web app and check Available offline. On-device edits are pending drafts; sync resumes when connectivity returns and Quadro is open. Use Reconnect Google if necessary. If a review/conflict counter appears, compare remote values with drafts before resolving. Workbook calculations update on sync; do not promise live new prescriptions offline.
+Finish only after guiding the relevant steps or I explicitly defer them. Ask me to confirm that I can open, navigate, edit and save my workbook, and use the timer if applicable. Leave a concise summary with my private workbook link, Quadro link and guide. Distinguish user-confirmed checks from unperformed tests. If setup cannot be completed now, give the next concrete step instead of claiming success.
+
+7. TECHNICAL AUTHORING RULES — all paths, relevant features only. These are instructions for you, not additional questions for the user.
 1. Start with the gym workflow. Make the current session and its first input reachable in a few taps from a home tab the user can select in Quadro settings. Keep regular and optional sessions together. Show what to do, what to record and what comes next. In a multiweek plan, link the first open week and keep history accessible. Label completed, next and future weeks in words and color. Let session order work across changing weekdays.
 
 2. Put essential information in the first 2–4 visible columns. Stack exercise cards vertically. Example (brackets represent truly blank input cells):
@@ -161,188 +206,15 @@ Keep my exercises, frequency, progression and terminology unless I request chang
 
 12. Run acceptance checks on a copy. Inspect every tab at 320 and 390 px portrait. With coordinates hidden, go from home to a session, a labeled input and the next session. Test links, one-tap choices, numeric RIR entry, decimals, clearing, valid zero, rejected values, inactive sets, protections, rest and cardio timers. Change an input and independently check the expected calculation at the beginning and end of the cycle. For file/public-link mode download and reopen in Excel. For connected Google enter several cells, send the batch and read the values back from Sheets. If claiming offline support, test after first opening online, disconnect, edit, reopen and reconnect to sync. Deliver the workbook or native link, a quick-start note, and the input, expectation, observation and PASS/FAIL/NOT RUN for each check. Name the platforms and devices actually tested.
 
-PRIORITIES AND REFERENCES
-Use the English universal prompt (https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.en.md) for the interview, design and final Quadro onboarding. Apply this technical reference only to relevant features: no mandatory weeks, RIR, cycle or timer for plans that do not use them. Native Google Sheets is the supported engine for the advanced template; Excel guidance applies only to other files or when specifically requested, and does not certify the template in Excel. Inspect relevant existing template solutions before reinventing formulas; do not copy the full engine. Disclose any tests or edits you cannot perform.
-```
-
-</details>
-
-### iPhone timer and Home Screen
-
-Open [Quadro in Safari](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) and choose **Share → Add to Home Screen** (enable Open as Web App if offered). On Android, open Chrome → ⋮ → Install app or Add to Home screen, if available. To use the system timer, select **iPhone timer** in Quadro settings, open [Timer Quadro](https://www.icloud.com/shortcuts/d1c1385c7af04743afa9ad81454c1185), and tap **Add Shortcut** in the Shortcuts app. Back in Quadro settings, use **Try 5 seconds** to test it and **Apply** to save your timer preference. Shortcuts is optional; the built-in timer does not require it.
-
-The previous `/fogli/` address in this repository redirects to `/sheets/`. The GitHub project root and the Home Screen app scope stay the same.
-
-If iPhone opens a different web app after the timer shortcut runs, add Quadro to the Home Screen from `/sheets/` and test again. Check that edits have synced before removing a previous installation.
-
-## Adapt the example template
-
-The example is more than a log: its formulas suggest loads, sets and recovery decisions. Use it as a base when its structure fits. The workbook is originally Italian; translation is optional. The map below is a reference, not a substitute for inspecting the current copy.
-
-<details>
-<summary>Explore the advanced template — exercises, programming and limits</summary>
-
-### Get started
-
-1. [Preview the template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit) in read-only mode.
-2. [Make your own copy](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy): sign in to Google and choose Make a copy. It belongs to you; the original stays read-only.
-3. Use your copy in Google Sheets or open it in [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) with **Open spreadsheet → Connect Google Sheets**.
-4. Read the overview below, then use the [universal prompt](PROMPT.en.md) or the [technical adaptation reference](#adaptation-prompt).
-
-### 1. Overview
-
-- **Four base sessions and one optional session:** Pull (Tirata), Legs A (Gambe A), Push (Spinta), Legs B (Gambe B), optional Shoulders (Spalle). Days are flexible; keep the proposed order.
-- **24 weeks** in six four-week blocks. Sets, reps, RIR (reps in reserve) and rest vary by block.
-- **Automatic loads:** after a workout, recorded load, reps and final RIR help determine next-session guidance.
-- **Automatic deload** when both preceding weeks meet the performance and fatigue criteria; manual override is available.
-- **All calculations live in the workbook**: ordinary Google Sheets formulas, no scripts, triggers, add-ons or external setup. A Drive copy is sufficient; Quadro is optional.
-- **History:** actual log entries are retained until edited. Calculated prescriptions are not necessarily immutable. Configure before starting, keep general settings stable, and retain a named Google Sheets version for exceptional global changes. Use Opzioni for supported changes and Controllo rows 65–67 for checks. [Optional values-only snapshot](STORICO.md#english).
-
-### 2. Exercises
-
-| Session | Exercises in order | Built-in options |
-| --- | --- | --- |
-| Pull (Tirata) | Weighted pull-ups + back-off · barbell row · rear delt raises · lateral raises · biceps curl · forearms · cable crunch · stationary bike | Cable variants for rear/lateral raises; supported row is a disabled spare slot |
-| Legs A (Gambe A) | Smith Bulgarian split squat · hip thrust · seated leg curl · leg extension · 45° back extension · standing calf raise | Back squat instead of Bulgarian (Personalizza rows 73–98) |
-| Push (Spinta) | Bench press + back-off · weighted dips · lateral raises (1 set) · triceps pushdown · dragon flag + cable crunch · stationary bike | Flyes instead of dips; optional incline bench (Personalizza B38); ab wheel, weighted or hanging crunch |
-| Legs B (Gambe B) | Barbell RDL · leg extension · seated leg curl · adductor · abductor · seated calf raise | Optional extra calf set per session, including Legs A, with good recovery (Personalizza B39) |
-| Shoulders (Spalle, optional) | Smith military press, 2 sets + 1 back-off · raise circuit · optional circles | Choose whether to do military press here, in Push or skip it |
-
-**Roles.** Each exercise role has its own prescriptions.
-
-| Role | Examples | Reps | RIR | Rest |
-| --- | --- | --- | --- | --- |
-| Main lift | Pull-ups, bench, row, dips, military, Bulgarian, hip thrust, RDL | 4–12 by block | 3 in first week of block, then 2 | 2:30–4:00 |
-| Back-off | Lighter sets after pull-ups, bench or military | 6–12 | 3 | 2:30 |
-| Secondary | Leg curl, extension, curl, pushdown, supported row | 8–12 or 10–15 | 3 · 2 · 1 · 2 | 2:00 |
-| Isolation | Raises, adductor, abductor, forearms, calves | 10–15 or 12–20 (exceptions such as calves) | 3 · 2 · 1 · 2 (forearms and back extensions 3) | 1:30–2:00 |
-| Core | Dragon flag, cable crunch and alternatives | 4–15 | 1–3 | 1:30 |
-
-### 3. The 24-week cycle
-
-| Block | Weeks | Main lifts | Secondary | Isolation |
-| --- | --- | --- | --- | --- |
-| Base and calibration | 1–4 | Bench/pull-ups 6–8, row/dips 8–10, legs 8–12, RDL 6–10 | 8–12 | 10–15 |
-| Hypertrophy I | 5–8 | 8–10 (Bulgarian/hip thrust 8–12, RDL 6–10) | 10–15 | 12–20 |
-| Strength I | 9–12 | Bench/pull-ups 4–6, others 6–8 | 8–12 | 10–15 |
-| Hypertrophy II | 13–16 | Bench/pull-ups/legs 8–12; row/dips 8–10; RDL 6–10 | 10–15 | 12–20 |
-| Strength II | 17–20 | As Strength I | 8–12 | 10–15 |
-| Strength and hypertrophy | 21–23 | Bench/pull-ups 6–10, others as base | 8–12 | 10–15 |
-| Comparison | 24 | Reduced sets to compare end-of-cycle results | | |
-
-Week 1 reduces many three-set exercises to two for calibration. Read planned and performed sets in Volumi for the actual week and chosen variants, including glute work. The indirect-set coefficient in Opzioni is a configurable accounting convention, not a physiological measurement.
-
-### 4. How loads are decided
-
-After each session, the workbook reads actual load, reps per set and final RIR.
-
-- **Add reps:** keep the same load until all sets reach the top of the range with the required margin.
-- **Microincrease:** add one equipment increment at the top of the range with margin; possibly two increments only after comparable performances with ample margin and the increment limits satisfied.
-- **Large increment:** if one step exceeds 10% of total load and the increase is not sustainable, extend the target within the margin configured in Opzioni (default +2 reps); then suggest microloads or another implement.
-- **Hold:** when RIR is below target or weekly recovery is poor (1–2/5).
-- **Reduce:** after a negative session (poor technique, reps below minimum or RIR well below target), use a graded correction on total load according to Opzioni (default 5% prudent, 15% maximum), rounded to the equipment increment. If the increment requires an excessive reduction, calibrate instead. Two comparable negative performances suggest reviewing volume.
-- **Plateau:** three comparable sessions without progress, with good recovery.
-- **Block change:** estimated 1RM, total kg × (1 + (last-set reps + RIR)/30), subject to eligibility and transition limits of −20% to +7.5% of the previous total. A single-rep estimate uses total kg.
-- **Added weight:** for pull-ups and dips use bodyweight from Monitoraggio plus added load.
-- **Deload:** half sets rounded up, RIR 4, about 12% lower load, rest reduced by 30 seconds subject to the minimum. From week 3, each of the two preceding weeks needs at least two declines, recovery or sleep ≤ 2/5 and at least four valid performances across two or more sessions. Override in Recupero with Scarica or Non scaricare.
-- **Adaptive rest:** add 30 seconds after negative performance, poor recovery or a >20% rep drop from set 1 to 2.
-- **Special states:** Sotto tono (off day) keeps the reference; Rientro (return) lightens work; Stop mentale and Causa incerta are logged without lowering load; joint pain suspends guidance.
-
-### 5. What can change
-
-| Change | Difficulty | Where |
-| --- | --- | --- |
-| Built-in variants: squat, flyes, cables, incline, core, calves, military | Easy | Personalizza and session menus |
-| Same-role/same-muscle substitution | Easy | Controlled whole-name change, formulas and validations; Massimali B47 where relevant; Personalizza increment and note |
-| Remove exercise | Easy | Supported option or base sets 0 in relevant Calcoli rows, preserving conditional formulas |
-| Exceptional supported mid-cycle engine change | Easy | Opzioni A43:C54; keep the initial value unchanged |
-| Sets, reps, RIR or rest | Medium | Calcoli E–I, per week |
-| Different muscles | Medium | Also update Volumi mapping |
-| Bodyweight plus added load ↔ external load | Medium | Calcoli L and AX, text and notes |
-| Add exercise in Pull | Medium | Enable spare supported-row slot, Calcoli row 10, and rename |
-| No spare slot, new sessions or different cycle length | Hard; generally prefer a new workbook | New engine rows, log cards and checks |
-
-Work only on a copy. Check movement pattern, muscle group, role, resistance, progression, Volumi and Tempi against the athlete's goal and available time.
-
-### 6. Changing the goal
-
-Many Calcoli rows share progression logic, but some have special dependencies. Check family, variants, links and load units first.
-
-| Goal | Possible approach |
-| --- | --- |
-| Strength | Low-rep main lifts (e.g. 3–6), RIR 1–3, long rest, fewer accessories, blocks aligned with end-of-cycle comparison |
-| Hypertrophy | Sustainable muscle-specific volume, 6–12 to 12–20 reps, RIR 0–3 as appropriate, priority accessories |
-| General fitness, beginner, return | Stable easy-to-learn exercises, RIR 2–4 where appropriate, broad ranges, moderate volume |
-| Home dumbbells | Dumbbell/bodyweight movements, suitable increments, broader rep ranges |
-| Different sessions, e.g. full body | Reuse compatible slots, verify agenda and Volumi; build from scratch if the structure does not fit |
-
-**Engine limits (not Quadro requirements):**
-- Four base sessions plus optional shoulders, 24 weeks, fixed exercise slots (9 in Pull/Push, 6 in each leg session, 3 in Shoulders).
-- Agenda follows recorded sessions, not calendar days. With three days per week, a program week averages 9–10 days.
-- At most four sets per exercise; integer reps 0–50, integer RIR 0–10. Estimated 1RM eligibility: RIR 0–3 and reps + RIR ≤ 10.
-- RIR-guided double progression; fixed 1RM percentages, velocity, time under tension and timed circuits are not native progression modes. Choose a different engine when those are essential.
-- Back-offs are tied to the same-session main lift. Some slots have special logic (Bulgarian/back squat, military, dips/flyes, incline, core, cable raises, extra calves, added load).
-- Block transition uses four-week blocks; RIR change at start of block or changed rep range may trigger recalculation.
-- A session with all sets zero may be closed by the agenda while reminders still depend on leg sessions; verify before relying on it.
-
-</details>
-
-### Adaptation prompt
-
-Use this detailed reference only for path B. Read the actual workbook before applying any changes.
-
-<details>
-<summary>Open the complete technical adaptation prompt</summary>
-
-```text
-Program goal (same as the template or new: strength, hypertrophy, general fitness, home training…), level and training experience: […]
-Available equipment, days per week, minutes per session, limitations or discomfort: […]
-What I would like to remove, add or change, even vaguely: […]
-Access to my copy (connected Google Sheets / attached .xlsx / none, guide me by hand): […]
-Constraint: the copied Google Sheet must work standalone, without Apps Script, triggers, add-ons or external services. Quadro is optional. Protect logged weeks and use the mid-cycle change log for supported options.
-Units (kg or lb): […]
-Link to my copy, if I already made one: […]
-
-Original template, read-only: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
-To make your own copy in your Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
-Quadro, to use the copy from a phone: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
-
-You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian; its algorithms are elaborate and its formulas already tested, and I want to use them as a base. I may change only a few exercises or the goal of the whole program. Either way, keep the engine and change only the data that drives it (exercises, sets, reps, RIR, rest, smallest increments), without breaking the calculations, and keep it consistent with the scientific evidence for my goal. Reply in my preferred language; translate my workbook only if I explicitly request it (see TRANSLATING THE WORKBOOK). Work in four phases, asking only missing questions and one design approval before editing. Continue approved reversible work without repetitive permission requests. Stop for concrete data risks or unapproved structural changes.
-
-BEFORE YOU START
-If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me I can use it directly in Google Sheets or optionally open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
-
-PHASE 1 · EXPLAIN THE CURRENT MODEL
-Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
-
-PHASE 2 · ASK WHAT I WANT TO CHANGE
-Ask a few questions at a time. First ask whether I want to keep the template's goal or change it. If I change it, ask about goal, level, days, time and equipment, then propose the structure yourself. Only if I want program changes, ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), and my muscle priorities. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
-
-PHASE 3 · PROPOSE THE PLAN
-For each change, state:
-- what changes;
-- why it is consistent: movement pattern, muscles, role, reps, RIR, rest;
-- weekly sets per muscle before and after;
-- how hard it is in the workbook (easy, medium, hard) and which cells it touches.
-If translation is requested, add the translation plan: what you will translate, what must stay in Italian and why, and how you will check it.
-If the goal changes, first present the complete new program: one table per session with the exercise for each slot, its role and, for each block, sets, reps, RIR and rest; then weekly sets per muscle. Explain why it suits the goal and where the engine can only approximate it (see ENGINE LIMITS).
-If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Verify sources when accessible; prioritize relevant systematic reviews, meta-analyses and guidelines. Distinguish evidence, operating conventions and preferences. Do not invent references. Wait for my approval.
-
-PHASE 4 · APPLY AND VERIFY
-- If you can edit the sheet, work only on my copy. Read the cells before and after each change and check that no formula returns an error.
-- If you cannot, give me step-by-step instructions, sheet by sheet, with exact cells and old → new values. Group repeated edits, e.g. "Calcoli, column F, rows 8, 38, 68 … 698: 8 → 10".
-- Do not have me re-import an Excel file as a new Google Sheet: tab IDs would change and internal links would stop working.
-- Apply the exercise changes first and check them, then translate only if requested.
-Finally, walk me through this check on a test copy without real training data. Open the edited session at week 1 in Google Sheets (and in Quadro if I use it) and check the name, prescription and guide load. Enter test data (kg, reps, final RIR), then check the message under the sets and "Prossima: X kg". Check Volumi and Tempi. Then delete the test data.
-
+8. ADVANCED TEMPLATE TECHNICAL REFERENCE — path B or selective reuse in A/C only; inspect the current workbook. All edits are subordinate to the configuration-first rule. Before any change not supported by a selector, show impact and weekly direct/indirect volume before and after, cells, risk and simpler alternative. Apply and verify only approved changes. Excel guidance applies only when explicitly requested for other workbooks, and does not certify the native template in Excel.
 CURRENT MODEL (Italian names as they appear in the workbook)
 - Sessions: Tirata (pull), Gambe A (legs A), Spinta (push), Gambe B (legs B) are required; Spalle (shoulders) is optional. Any weekdays.
-  Tirata: weighted pull-ups + back-off, barbell row, rear delt raises, lateral raises, biceps curl, forearms, cable crunch, stationary bike. Free slot, switched off: supported row.
+  Tirata: weighted pull-ups + back-off, barbell row, rear delt raises, lateral raises, biceps curl, forearms, cable crunch (when active), stationary bike. Free slot, switched off: supported row.
   Gambe A: Smith-machine Bulgarian split squat (or Back squat), hip thrust, seated leg curl, leg extension, 45° back extension, standing calf raise.
   Spinta: bench press + back-off, weighted dips (or dumbbell flyes), lateral raises (1 set), triceps pushdown, dragon flag + cable crunch (or ab wheel, weighted crunch, hanging crunch), stationary bike. Optional incline bench.
   Gambe B: barbell RDL, leg extension, seated leg curl, adductor, abductor, seated calf raise.
   Spalle: Smith-machine military press, 2 sets + 1 back-off (or in Spinta, or skipped), raise circuit, optional circles.
-- 24-week cycle in six 4-week blocks: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, reduced sets). Week 1 uses 2 sets to calibrate.
+- 24-week cycle in six 4-week blocks: Base e calibrazione (1–4), Ipertrofia I (5–8), Forza I (9–12), Ipertrofia II (13–16), Forza II (17–20), Forza e massa (21–23), Confronto (24, reduced sets). Week 1 reduces many three-set exercises to two for calibration; read W for planned sets.
 - Roles (Famiglia column in Calcoli):
   main lift (power, legs, hinge): 4–12 reps depending on the block; RIR 3 in the block's first week, then 2; rest 2:30–4:00;
   back-off: 6–12 reps, RIR 3, rest 2:30;
@@ -364,12 +236,12 @@ CURRENT MODEL (Italian names as they appear in the workbook)
 - Other states: «Sotto tono» (off day) keeps the reference; «Rientro» lightens sessions after a break; «Stop mentale» and «Causa incerta» do not lower loads; joint pain suspends guidance. Calves +1 set after 2 weeks of good recovery, if enabled in Personalizza B39.
 
 WHAT CAN BE CHANGED, EASIEST FIRST
-1. Built-in variants: Back squat, flyes, cable variants, incline bench, core alternatives, extra calf set, military press placement. Chosen from menus.
+1. Use the native variants and configuration in the initial map first. Never edit formulas to activate an existing selector.
 2. Same-role, same-muscle swap: change the name everywhere, the increment and note in Personalizza, and any instruction text in the session.
-3. Remove an exercise: base sets (Calcoli column E) to 0 in its 24 rows. The card stays, shows as not planned and leaves volume and time totals.
+3. Remove an exercise: use the native option first; if none exists, set base sets (Calcoli column E) to 0 in approved rows, preserving conditional formulas. The card stays, shows as not planned and leaves volume and time totals.
 4. Change sets, reps, RIR or rest: Calcoli columns E–I, per week, keeping the block alternation.
 5. Exercise for different muscles: as above, plus updating the Volumi formulas.
-6. Weighted bodyweight ↔ external load: Calcoli columns L (bodyweight) and AX (added weight), texts and notes.
+6. For an unsupported substitution between weighted bodyweight and external load, check Calcoli L and AX, total load, history, progression, texts and notes. Do not apply this to integrated variants.
 7. Add an exercise: reuse a free slot (in Tirata, "Rematore supportato", Calcoli row 10, off in every week) and rename it. New cards, new sessions or a different cycle length are not recommended: they need new Calcoli rows, new cards in the logs and new checks. Suggest that only if there is no alternative, and explain the work.
 8. Change the goal: keep the engine and rewrite the data. The parts to change are:
    - the exercises in the slots;
@@ -383,7 +255,7 @@ ENGINE LIMITS
 - 4 base sessions plus optional Spalle, 24 weeks, fixed slots: 9 in Tirata and Spinta, 6 in Gambe A and Gambe B, 3 in Spalle. Some slots have special logic. Check role, load units, dependencies, variants and back-offs before replacing an exercise.
 - The agenda advances when the 4 base sessions are closed, not by calendar. With 3 training days a week, a program week averages about 9–10 days; check that this fits the user's goal. A session with every set at 0 counts as closed, but the bodyweight, recovery and sleep reminder depends on the leg sessions: test before suggesting it.
 - At most 4 sets per exercise (Serie 1–4 columns). Reps are whole numbers from 0 to 50, RIR whole numbers from 0 to 10. The 1RM estimate uses sets with RIR 0–3 and reps + RIR up to 10.
-- Progression: RIR-guided double progression with the smallest increment. It does not handle fixed 1RM percentages, velocity, time under tension or timed circuits; approximate them with rep ranges and RIR.
+- Progression: RIR-guided double progression with the smallest increment. It does not natively support progression by fixed 1RM percentages, velocity, time under tension or timed circuits; use another structure when those are essential.
 - Back-off rows take their load from the same week's main lift, at 80–95% of its total: row 9 from 7, 26 from 22, 728 from 727, and likewise in later weeks. Keep them paired.
 - Slots with their own logic: 11–12 (cable variant), 16–17 (Bulgarian / Back squat), 21 and 36 (extra calf set), 23 and 727–729 (military press and Spalle), 24 and 799 (dips / flyes), 25 (incline bench), 29–30 and 823–825 (core), 7, 9 and 24 (added weight). For very different exercises prefer the other slots.
 - The engine uses 4-week blocks (INT((week−1)/4)). A different RIR at the start of a block recalculates loads from estimated 1RM; a RIR change inside a block does not. A different rep range recalculates loads in any week.
@@ -421,7 +293,7 @@ TECHNICAL MAP
   L bodyweight and AX added weight (pull-ups and dips only).
   J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it. Calcoli runs to column DT; CU:DS contains the weekly option matrix (CV:DS for the 24 weekly values), and DT contains helper cells. Verify the actual structure before editing.
 - Personalizza: rows 7–36 starting kg (C), increment (D), note (E), known 1RM (F); rows 37–39 choices; 43–46 available minutes; 48–49 start date and first week; 54–55 back-offs; 58–72 shoulders, variants, Back squat, flyes, accessories.
-- Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). For parameters supported by the change log, earlier weeks keep the old value. Other global inputs can still recalculate them. The hidden Storico tab can hold a manually saved values-only snapshot; it is not an automatic archive. Controllo rows 65–67 flag missing snapshots, detected recalculations, and engine or diary errors. Before changing global settings, retain a named version or private copy. Do not rewrite logged weeks. See STORICO.md in the repository.
+- Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). For parameters supported by the change log, earlier weeks keep the old value. Other global inputs can still recalculate them. The hidden Storico tab can hold a manually saved values-only snapshot; it is not an automatic archive. Controllo rows 65–67 report optional snapshot status, detected recalculations and visible engine or diary-fallback errors; not a guarantee of detecting all errors. Before changing global settings, retain a named version or private copy. Do not rewrite logged weeks. See STORICO.md in the repository.
 - Volumi: each week has a 17-row muscle breakdown. Planned sets use Calcoli W and performed sets use BD, with circuits and variants handled by the actual formulas. Verify both summaries and the legend; Muscoli provides additional details.
 - Exercise names appear in three ways:
   1. as static text in the logs (24 times), Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo and INIZIA QUI;
@@ -475,10 +347,14 @@ DO NOT
 - Re-import an .xlsx as a new sheet.
 - Change texts that formulas compare without updating the comparisons.
 
-PRIORITY: this is a reference for path B, not a second questionnaire. Follow the universal prompt's workflow, explain the model before template-specific questions and skip unnecessary questions if I want to keep it intact. Verify current workbook data, references, formulas and dependencies before editing. Ask about language/units only when relevant; do not automatically translate. For exceptional changes use the Opzioni log when the parameter is supported; manual snapshots are optional, not prerequisites for training. With fixed settings, demonstrate a reproducible defect before proposing structural history changes. Use the universal prompt for proportional testing and guided Quadro onboarding.
+Start now with the first guided step: ask only about my starting point and goal, if unknown. Wait for my reply and guide me through the remaining steps. Do not present the entire questionnaire or build a program before gathering the necessary information.
 ```
 
 </details>
+
+## 📚 Reference documentation
+
+[Quadro user guide](sheets/README.en.md) · [History](STORICO.md#english) · [Architecture](AGENTS.en.md) · [Technical configuration](CONFIGURAZIONE.en.md)
 
 ## Work offline
 
