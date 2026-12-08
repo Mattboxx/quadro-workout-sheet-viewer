@@ -48,3 +48,13 @@ Se una modifica contrasta con universalità, indipendenza, retrocompatibilità o
 10. Esigenze di uno specifico modello.
 
 Non aggiungere complessità per inseguire un voto di audit o risolvere indirettamente un limite della fonte. Quadro e ogni modello collegato devono potersi evolvere indipendentemente.
+
+## 11. Integrità dello storico e flusso di utilizzo previsto
+
+Il modello evoluto prevede configurazione completa prima del ciclo, mantenimento delle configurazioni generali durante le 24 settimane, registrazione progressiva delle prestazioni, calcolo delle prescrizioni future, archiviazione e nuova configurazione al rinnovo. Questo è un vincolo del modello, non di Quadro.
+
+Distinguere gli input reali dell'atleta (da preservare salvo correzioni volontarie), le prescrizioni dinamiche e le configurazioni iniziali. Una variazione globale estranea al normale flusso può ricalcolare il passato senza costituire automaticamente un bug. Non introdurre fotografie automatiche, versionamenti aggiuntivi, database o protezioni complesse per rischi solo teorici.
+
+Prima di intervenire, eseguire test riproducibili registrando prestazioni progressivamente, con le configurazioni iniziali invariate. Dimostrare almeno uno dei seguenti problemi: alterazione involontaria degli input, ricalcolo improprio di elaborazioni precedenti, compromissione delle raccomandazioni future o un effetto materiale sull'affidabilità e sull'esperienza dell'atleta. In assenza di tali evidenze, non apportare modifiche strutturali. La conservazione delle prescrizioni passate è tracciabilità facoltativa se non indispensabile al funzionamento. Per modifiche globali eccezionali usare le procedure documentate e conservare i dati reali.
+
+Se emerge un difetto concreto, scegliere la soluzione minima e richiedere esplicita autorizzazione prima di cambiare l'architettura. Non attribuire a Quadro responsabilità interne del foglio e non penalizzare scenari estranei al flusso previsto. Robustezza non significa sovraingegnerizzazione.
