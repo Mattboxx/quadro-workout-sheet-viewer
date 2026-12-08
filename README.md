@@ -14,7 +14,7 @@ The example is a blank, Italian-language workout template. Its training engine r
 
 ## 🧭 Create your own program / Crea la tua scheda
 
-**[Copy the universal AI prompt — Italiano / English](PROMPT.md)**. Start with one prompt, then choose your path. You do not need to know spreadsheet formulas or advanced training terminology.
+**[Copy the universal AI prompt — Italiano / English](PROMPT.md)**. The assistant guides you interactively, from the first questions to your personalized workbook and first workout. You do not need to know spreadsheet formulas or advanced training terminology.
 
 | Path | Choose this when… |
 | --- | --- |
@@ -27,6 +27,8 @@ The example is a blank, Italian-language workout template. Its training engine r
 **Personalizza quanto vuoi:** puoi anche limitarti a configurare il modello o cambiare un solo esercizio. Non occorre riscrivere il programma. Tutti i percorsi devono produrre un foglio compatibile con Quadro, prendendo il modello come riferimento per l'esperienza mobile: prescrizioni leggibili, campi compilabili, link interni e timer per le durate pertinenti. La struttura sportiva e gli algoritmi restano liberi. / Keep what you want; use the example as a mobile usability reference, not a mandatory schema.
 
 **Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
+
+**Percorso guidato:** l'IA fa poche domande per volta, aspetta le tue risposte, riutilizza le informazioni degli allegati e ti consiglia una scelta se non sai decidere. Quando il programma è pronto, ti mostra un'anteprima mobile e ti chiede di approvarlo; poi crea o adatta il foglio, verifica le funzioni pertinenti e ti accompagna nel collegamento a Quadro. La creazione diretta del file dipende dagli strumenti dell'assistente; in alternativa ricevi istruzioni operative precise. / A guided conversation, not a long questionnaire: answer a few questions at a time, review the plan, build the workbook and connect it to Quadro.
 
 ### 📋 Prompt rapido / Quick-start prompt
 
@@ -45,12 +47,16 @@ Modello pubblico da studiare se scelgo di adattarlo:
 https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
 Posso allegare la mia vecchia scheda, PDF, Word, testo, Excel, Google Fogli,
 foto leggibili o semplicemente elencare gli esercizi che mi piacciono.
+Conducimi passo dopo passo: fai al massimo 2–3 domande collegate per
+turno, aspetta le mie risposte, salta quelle già risolte dagli allegati.
+Se non so scegliere, consigliami tu e spiega brevemente perché.
 Analizza ciò che invio senza inventare dati mancanti. Chiedimi obiettivi
 liberi (anche diversi da forza e massa), esperienza, tempo, attrezzatura,
 preferenze e ciò che voglio conservare. Se lo desidero, adatta il mio
 programma precedente a una progressione settimanale o per seduta,
-senza imporre aumenti sistematici. Proponi un programma su misura, spiega i compromessi
-e chiedi un'unica approvazione prima delle modifiche. Crea o adatta
+senza imporre aumenti sistematici. Mostrami il programma completo e
+un'anteprima di una seduta su smartphone, spiega i compromessi e chiedi
+un'unica approvazione prima di costruire o modificare il foglio. Crea o adatta
 soltanto la mia copia privata, preservando i dati reali, i calcoli e le
 funzioni utili. Posso usare il modello intatto o chiedere poche modifiche:
 conserva il resto, inclusi grafica e algoritmi. Il requisito comune è
@@ -60,8 +66,12 @@ layout verticale, convalide, link interni e timer nativi per le durate
 previste, es. "Pausa 2:30" o "Cardio 12:00". Non imporre RIR, cicli o
 algoritmi. Non richiedere Apps Script né modificare Quadro
 per il mio programma. Collauda su una copia con dati sintetici e
-consegna il foglio e una guida breve. Se non puoi leggere una fonte,
-dillo e chiedimi di allegarla; non inventare risultati o accessi.
+consegna il foglio e guidami nel collegamento Google a Quadro e nella
+prima registrazione. Se devi farmi eseguire un passaggio, dammi una sola
+istruzione concreta alla volta. Se non puoi creare il file o leggere
+una fonte, dichiaralo e guidami a mano; non inventare risultati o accessi.
+Inizia chiedendomi solo da dove voglio partire e il mio obiettivo,
+se non li conosci già. Aspetta la mia risposta.
 ```
 
 ### 📚 Detailed references
