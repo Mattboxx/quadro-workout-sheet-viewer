@@ -26,11 +26,17 @@ The example is a blank, Italian-language workout template. Its training engine r
 
 **Personalizza quanto vuoi:** puoi anche limitarti a configurare il modello o cambiare un solo esercizio. Non occorre riscrivere il programma. Tutti i percorsi devono produrre un foglio compatibile con Quadro, prendendo il modello come riferimento per l'esperienza mobile: prescrizioni leggibili, campi compilabili, link interni e timer per le durate pertinenti. La struttura sportiva e gli algoritmi restano liberi. / Keep what you want; use the example as a mobile usability reference, not a mandatory schema.
 
-**Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
+**Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e segui la guida finale per aggiungere Quadro alla Home del telefono e collegare il foglio privato. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
 
 **Percorsi distinti:** se scegli il modello evoluto, l'IA ti presenta prima le sedute, tutti gli esercizi effettivamente previsti, i blocchi e la progressione adattiva in modo semplice. Poi ti chiede se vuoi mantenere il modello o modificare esercizi, parametri o altro. Se parti da zero o dalla tua vecchia scheda, salta questa presentazione e si concentra sul tuo programma, prendendo spunto dalle formule del modello solo quando utili. / The template introduction is only for the template path; other paths focus on the user's own program.
 
 **Percorso guidato:** l'IA fa poche domande per volta, aspetta le tue risposte, riutilizza le informazioni degli allegati e ti consiglia una scelta se non sai decidere. Quando il programma è pronto, ti mostra un'anteprima mobile e ti chiede di approvarlo; poi crea o adatta il foglio, verifica le funzioni pertinenti e ti accompagna nel collegamento a Quadro. La creazione diretta del file dipende dagli strumenti dell'assistente; in alternativa ricevi istruzioni operative precise. / A guided conversation, not a long questionnaire: answer a few questions at a time, review the plan, build the workbook and connect it to Quadro.
+
+### 📲 Dal foglio al primo allenamento / From workbook to first workout
+
+L'assistente non termina con la consegna del foglio: ti spiega cos'è Quadro e ti accompagna nell'aggiunta alla Home, nel collegamento Google, nella navigazione, nella prima registrazione, nei timer e nel salvataggio, anche offline quando disponibile. Le istruzioni si adattano al telefono e alle funzioni della tua scheda.
+
+[Apri Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) · [Guida all'utilizzo / User guide](sheets/README.md) · [Timer iPhone e schermata Home](#iphone-timer-and-home-screen)
 
 ### 📋 Prompt rapido / Quick-start prompt
 
@@ -74,9 +80,15 @@ layout verticale, convalide, link interni e timer nativi per le durate
 previste, es. "Pausa 2:30" o "Cardio 12:00". Non imporre RIR, cicli o
 algoritmi. Non richiedere Apps Script né modificare Quadro
 per il mio programma. Collauda su una copia con dati sintetici e
-consegna il foglio e guidami nel collegamento Google a Quadro e nella
-prima registrazione. Se devi farmi eseguire un passaggio, dammi una sola
-istruzione concreta alla volta. Se non puoi creare il file o leggere
+consegna il foglio, ma non fermarti al link. Segui la sezione 6 del prompt
+universale: spiegami cos'è Quadro, perché mi serve e come aggiungerlo
+alla Home su iPhone o Android. Guidami nel collegamento del mio Google
+Foglio privato, nella navigazione, nelle impostazioni essenziali, nella
+prima registrazione, nei timer, nel salvataggio e nell'uso offline.
+Il timer di sistema iPhone con Comandi Rapidi è facoltativo. Usa la guida
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/sheets/README.md
+Dammi una sola istruzione concreta alla volta, aspetta la mia risposta e
+verifica con me l'utilizzo effettivo. Se non puoi creare il file o leggere
 una fonte, dichiaralo e guidami a mano; non inventare risultati o accessi.
 Inizia chiedendomi solo da dove voglio partire e il mio obiettivo,
 se non li conosci già. Aspetta la mia risposta.
