@@ -19,10 +19,12 @@ The example is a blank, Italian-language workout template. Its training engine r
 | Path | Choose this when… |
 | --- | --- |
 | 📝 **From scratch · Da zero** | You want a simple or fully custom structure, without a fixed template. |
-| ⚙️ **Advanced template · Modello evoluto** | You want the existing Google Sheets progression and autoregulation engine. Recommended when its structure fits your goals. |
+| ⚙️ **Advanced template · Modello evoluto** | Keep the example unchanged, make a few targeted adjustments, or personalize it extensively while preserving its useful engine. |
 | 🔧 **Existing plan · Scheda esistente** | You want to retain a previous program, even from a document, photo or exercise list, and adapt its progression and layout. |
 
 **Parti da ciò che hai:** allega la tua vecchia scheda (PDF, Word, testo, foglio di calcolo, foto leggibile) o scrivi anche soltanto gli esercizi che preferisci. Scegli liberamente l'obiettivo: forza, ipertrofia, resistenza, condizionamento, mobilità, mantenimento, preparazione sportiva o altro. L'IA può trasformare un programma statico in una progressione settimanale o per seduta, se la desideri. / Start with any readable training plan or exercise list and choose your own goal. Weekly progression is an option, not an obligation.
+
+**Personalizza quanto vuoi:** puoi anche limitarti a configurare il modello o cambiare un solo esercizio. Non occorre riscrivere il programma. Tutti i percorsi devono produrre un foglio compatibile con Quadro, prendendo il modello come riferimento per l'esperienza mobile: prescrizioni leggibili, campi compilabili, link interni e timer per le durate pertinenti. La struttura sportiva e gli algoritmi restano liberi. / Keep what you want; use the example as a mobile usability reference, not a mandatory schema.
 
 **Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
 
@@ -50,8 +52,13 @@ programma precedente a una progressione settimanale o per seduta,
 senza imporre aumenti sistematici. Proponi un programma su misura, spiega i compromessi
 e chiedi un'unica approvazione prima delle modifiche. Crea o adatta
 soltanto la mia copia privata, preservando i dati reali, i calcoli e le
-funzioni utili. Usa Google Fogli nativo, convalide, navigazione mobile
-e timer facoltativi. Non richiedere Apps Script né modificare Quadro
+funzioni utili. Posso usare il modello intatto o chiedere poche modifiche:
+conserva il resto, inclusi grafica e algoritmi. Il requisito comune è
+la compatibilità effettiva con Quadro. Studia il modello come riferimento
+visivo e funzionale, anche per un foglio da zero. Usa Google Fogli nativo,
+layout verticale, convalide, link interni e timer nativi per le durate
+previste, es. "Pausa 2:30" o "Cardio 12:00". Non imporre RIR, cicli o
+algoritmi. Non richiedere Apps Script né modificare Quadro
 per il mio programma. Collauda su una copia con dati sintetici e
 consegna il foglio e una guida breve. Se non puoi leggere una fonte,
 dillo e chiedimi di allegarla; non inventare risultati o accessi.
@@ -85,7 +92,7 @@ Use ordinary worksheet links and explicit dropdown or input validation rules. Fo
 
 ## Workbook authoring prompt
 
-Start with the [universal personalization prompt](PROMPT.md) if you have not designed your program yet. For implementation details, copy one of the following technical blocks into your assistant, fill in the first three lines and attach your plan if you have one. Both prompts use the [blank workout template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) as a layout reference. Each works on its own. Quadro reads ordinary spreadsheet cells, so your program can have different exercises, tab names, languages and cycle lengths. The reference layout is optional; a simple plan does not require RIR, a weekly cycle, adaptive loads or the advanced template's structure.
+Start with the [universal personalization prompt](PROMPT.md) if you have not designed your program yet. For implementation details, copy one of the following technical blocks into your assistant, fill in the first three lines and attach your plan if you have one. Both prompts use the [blank workout template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy) as a layout reference. Each works on its own. Quadro reads ordinary spreadsheet cells, so your program can have different exercises, tab names, languages and cycle lengths. The exact reference layout is optional, but the mobile usability and supported editing, navigation and timer conventions are acceptance criteria for newly authored plans. A simple plan does not require RIR, a weekly cycle, adaptive loads or the advanced template's structure.
 
 <details open>
 <summary>Italiano · Prompt da copiare</summary>
