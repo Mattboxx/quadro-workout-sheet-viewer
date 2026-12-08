@@ -1,5 +1,7 @@
 # Formato del foglio e del programma
 
+> **Archivio storico.** Documento storico del lettore basato su impronta (imprint.js). Conservato come riferimento di implementazione, **non** come formato obbligatorio per Quadro /sheets/. Il lettore attuale usa celle, convalide, protezioni e link del foglio; per costruire nuove schede usa il [README](README.md#workbook-authoring-prompt).
+
 ## Struttura riconosciuta
 
 L’app rileva le righe settimanali in `Calcoli` dalle colonne A, B e C. Una riga collega la settimana locale, la seduta e l’esercizio. La struttura della famiglia attuale include Tirata, Gambe A, Spinta, Gambe B e Spalle facoltativa, più gli eventuali esercizi aggiunti nelle stesse sedute. La tabella può cambiare numero di settimane entro i limiti documentati nel codice.

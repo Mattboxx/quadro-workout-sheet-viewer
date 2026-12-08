@@ -1,5 +1,7 @@
 # Storico delle prescrizioni / Prescription history
 
+[Italiano](#italiano) · [English](#english)
+
 ## Italiano
 
 Il modello di allenamento funziona autonomamente in una normale copia Google Fogli. Non servono Apps Script, trigger, add-on o Quadro. Quadro è un lettore/editor facoltativo. Google Fogli è il motore supportato del modello; l'apertura dei file Excel nel lettore non certifica il ricalcolo del modello in Excel.
@@ -40,6 +42,6 @@ In your own copy, unhide Calcoli and Storico. If no snapshot exists, copy Calcol
 
 ### Limits
 
-Logged inputs persist until edited. Formula outputs can recalculate when dependencies change. The change log covers only its supported parameters. The snapshot is manual, not immutable or automatic, and cannot reconstruct earlier prescriptions. Error checks flag visible engine errors and some explicit diary fallbacks, not every possible masked failure. Do not add circular formulas or scripts to work around these limits. A hypothetical recalculation after an exceptional global change is not automatically a bug. Demonstrate a concrete defect in sequential-use tests with fixed initial settings before proposing structural changes; see [constraint 11](AGENTS.md). A snapshot is optional traceability, not a condition for training. No extra maintenance step is needed to start training.
+Logged inputs persist until edited. Formula outputs can recalculate when dependencies change. The change log covers only its supported parameters. The snapshot is manual, not immutable or automatic, and cannot reconstruct earlier prescriptions. Error checks flag visible engine errors and some explicit diary fallbacks, not every possible masked failure. Do not add circular formulas or scripts to work around these limits. A hypothetical recalculation after an exceptional global change is not automatically a bug. Demonstrate a concrete defect in sequential-use tests with fixed initial settings before proposing structural changes; see [constraint 11](AGENTS.en.md#11-history-integrity-and-intended-workflow). A snapshot is optional traceability, not a condition for training. No extra maintenance step is needed to start training.
 
 [Google Sheets version history](https://support.google.com/docs/answer/190843) · [Paste values only](https://support.google.com/docs/answer/12236443)

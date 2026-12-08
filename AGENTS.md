@@ -1,5 +1,7 @@
 # Quadro — vincoli architetturali permanenti
 
+**Italiano (versione canonica)** · [English translation](AGENTS.en.md)
+
 Queste regole si applicano a tutte le modifiche, analisi, audit e proposte di sviluppo di Quadro. Un singolo modello di allenamento, anche molto evoluto, è un caso d'uso e non la specifica obbligatoria dell'applicazione.
 
 ## Principi
