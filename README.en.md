@@ -91,7 +91,7 @@ Wait for my reply.
 
 ### 📚 Technical references
 
-[Authoring](#workbook-authoring-prompt) · [Advanced template](#adapt-the-example-template) · [History](STORICO.md#english) · [Architecture (Italian)](AGENTS.md)
+[Authoring](#workbook-authoring-prompt) · [Advanced template](#adapt-the-example-template) · [History](STORICO.md#english) · [Architecture](AGENTS.en.md)
 
 ## Open a workbook
 
@@ -237,7 +237,7 @@ Week 1 reduces many three-set exercises to two for calibration. Read planned and
 After each session, the workbook reads actual load, reps per set and final RIR.
 
 - **Add reps:** keep the same load until all sets reach the top of the range with the required margin.
-- **Microincrease:** add one equipment increment at the top of the range with margin; possibly two increments after two consecutive performances with ample margin.
+- **Microincrease:** add one equipment increment at the top of the range with margin; possibly two increments only after comparable performances with ample margin and the increment limits satisfied.
 - **Large increment:** if one step exceeds 10% of total load and the increase is not sustainable, extend the target within the margin configured in Opzioni (default +2 reps); then suggest microloads or another implement.
 - **Hold:** when RIR is below target or weekly recovery is poor (1–2/5).
 - **Reduce:** after a negative session (poor technique, reps below minimum or RIR well below target), use a graded correction on total load according to Opzioni (default 5% prudent, 15% maximum), rounded to the equipment increment. If the increment requires an excessive reduction, calibrate instead. Two comparable negative performances suggest reviewing volume.
@@ -316,7 +316,7 @@ PHASE 1 · EXPLAIN THE CURRENT MODEL
 Explain it simply, with one table per session, covering the exercises, the cycle blocks and how loads and deloads are decided (see CURRENT MODEL). If you can read my copy, first check that it matches the description and report differences, such as Back squat, Croci (flyes), incline bench or exercises already changed.
 
 PHASE 2 · ASK WHAT I WANT TO CHANGE
-Ask a few questions at a time. First ask whether I want to keep the template's goal or change it. If I change it, ask about goal, level, days, time and equipment, then propose the structure yourself. Either way, ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), and my muscle priorities. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
+Ask a few questions at a time. First ask whether I want to keep the template's goal or change it. If I change it, ask about goal, level, days, time and equipment, then propose the structure yourself. Only if I want program changes, ask which exercises to remove, add or replace and why (equipment, discomfort, preferences), and my muscle priorities. Do not suggest changes I did not ask for unless there is a safety or consistency problem; explain it if so.
 
 PHASE 3 · PROPOSE THE PLAN
 For each change, state:
@@ -352,7 +352,7 @@ CURRENT MODEL (Italian names as they appear in the workbook)
   Strength blocks drop main lifts to 4–6 or 6–8; hypertrophy blocks raise them to 8–12 and accessories to 10–15 or 12–20.
 - Calculate actual program volume from Volumi and Muscoli for the selected variants; distinguish direct, indirect, planned and performed sets. The indirect-set coefficient in Opzioni is an accounting convention, not a physiological measurement.
 - Loads: double progression using the equipment's smallest increment.
-  Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 after two sessions in a row with a wide margin.
+  Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 only after two comparable performances with a wide margin and the increment limits satisfied.
   If one increment exceeds 10% of total load and the increase is not sustainable, extend the target within the configured Opzioni margin (default +2 reps), then suggest microloads or other equipment.
   Hold with a lower RIR than planned or weekly recovery of 1–2/5.
   After a negative performance the engine may reduce load using a graded correction on total load according to Opzioni (default 5% prudent, 15% maximum), rounded to the increment. If the increment requires an excessive correction, it suggests calibration. Two comparable negative performances suggest reviewing volume.
@@ -494,7 +494,7 @@ Quadro is a static site hosted on GitHub Pages from the root of `main`. No build
 python -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open [the local viewer](http://127.0.0.1:8769/sheets/). Local files and public links work without Google credentials. For connected Google Sheets, see [Google Cloud and deployment configuration](CONFIGURAZIONE.md). The published OAuth client remains subject to its Google access settings. For a fork, configure your own Google Cloud project.
+Open [the local viewer](http://127.0.0.1:8769/sheets/). Local files and public links work without Google credentials. For connected Google Sheets, see [Google Cloud and deployment configuration](CONFIGURAZIONE.en.md). The published OAuth client remains subject to its Google access settings. For a fork, configure your own Google Cloud project.
 
 - `sheets/` contains the viewer, workbook parser, and Google Sheets adapter.
 - `google.js` handles Google authorization and API requests. `sw.js` caches the app shell for offline use.
