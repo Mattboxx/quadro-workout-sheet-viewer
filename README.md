@@ -249,13 +249,13 @@ Dopo ogni seduta la scheda guarda kg usati, ripetizioni di ogni serie e RIR dell
 
 - **Aggiungi ripetizioni:** stessi kg, finché tutte le serie arrivano in cima al range con il margine previsto.
 - **Microincrementa:** in cima al range con margine, i kg salgono di un passo minimo. Se succede due volte di fila con ampio margine, possono salire di due passi.
-- **Passo troppo grande:** se un passo vale più del 10% del carico, chiede ripetizioni oltre il range, fino a 20. Poi suggerisce un passo più piccolo o un altro attrezzo.
+- **Passo troppo grande:** se il passo supera il 10% del carico totale e l'aumento non è sostenibile, il motore può estendere il target entro il margine configurato in Opzioni (di norma +2 ripetizioni); poi suggerisce microcarichi o altro attrezzo.
 - **Mantieni:** RIR più basso del previsto, oppure recupero settimanale scarso (1–2 su 5).
-- **Riduci:** seduta negativa, cioè tecnica non pulita, ripetizioni sotto il minimo o RIR molto sotto il previsto. I kg scendono di un passo; con due sedute negative di fila suggerisce di rivedere il volume.
+- **Riduci:** seduta negativa, cioè tecnica non pulita, ripetizioni sotto il minimo o RIR molto sotto il previsto. La correzione è graduata sul carico totale, secondo Opzioni (prudente 5%, massima 15% di default), arrotondata al passo; se il passo obbliga a una correzione eccessiva propone una calibrazione. Due negative confrontabili suggeriscono di rivedere il volume.
 - **Stallo:** tre sedute confrontabili senza miglioramenti, con recupero buono.
-- **Cambio di blocco:** i nuovi kg si ricavano dall'1RM stimato, kg × (1 + (ripetizioni + RIR) / 30), entro −20% e +7,5% dell'ultimo carico.
+- **Cambio di blocco:** i nuovi kg si ricavano dall'1RM stimato, kg totali × (1 + (ripetizioni dell'ultima serie + RIR finale) / 30), quando valido; con una ripetizione usa i kg totali. Il carico di transizione è limitato a −20% / +7,5% del totale precedente.
 - **Zavorre:** per trazioni e dips il calcolo usa peso corporeo più zavorra; il peso viene da Monitoraggio.
-- **Scarico:** metà serie, RIR 4, circa il 12% di kg in meno e pause più brevi di 30 secondi. Scatta da solo dalla settimana 3, quando in ciascuna delle due settimane precedenti ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. In Recupero puoi scegliere «Scarica» o «Non scaricare».
+- **Scarico:** metà serie arrotondata in alto, RIR 4, circa il 12% di kg in meno e pause più brevi di 30 secondi entro il minimo. Scatta da solo dalla settimana 3, quando in ciascuna delle due settimane precedenti ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. In Recupero puoi scegliere «Scarica» o «Non scaricare».
 - **Pause adattive:** 30 secondi in più dopo una seduta negativa, con recupero scarso o se le ripetizioni calano più del 20% tra la prima e la seconda serie.
 - **Casi particolari:** una seduta «Sotto tono» non cambia il riferimento. «Rientro» alleggerisce le sedute dopo una pausa. «Stop mentale» e «Causa incerta» restano nel diario senza abbassare i carichi. Con dolore articolare la guida si sospende.
 
@@ -364,13 +364,13 @@ MODELLO ATTUALE
 - Calcola i volumi effettivi del programma da Volumi e Muscoli per le varianti selezionate, distinguendo dirette, indirette, previste ed effettive. Il peso delle indirette in Opzioni è una convenzione di conteggio, non una misura fisiologica.
 - Carichi: doppia progressione con il passo minimo dell'attrezzo.
   Stessi kg finché tutte le serie arrivano in cima al range con il RIR previsto; poi +1 passo, o +2 se due sedute di fila hanno avuto ampio margine.
-  Se il passo supera il 10% del carico: ripetizioni oltre il range fino a 20, poi un passo più piccolo o un altro attrezzo.
+  Se il passo supera il 10% del carico totale e l'aumento non è sostenibile, il motore estende il target entro il margine configurato in Opzioni (default +2 ripetizioni), poi suggerisce microcarichi o altro attrezzo.
   Mantiene con RIR più basso del previsto o con recupero settimanale 1–2/5.
-  Riduce di un passo dopo una seduta negativa (tecnica non pulita, ripetizioni sotto il minimo, RIR molto sotto il previsto); dopo due negative di fila suggerisce di rivedere il volume.
+  Dopo una seduta negativa può ridurre il carico: la correzione locale è graduata sul totale, secondo Opzioni (default 5% prudente, 15% massimo), arrotondata al passo. Se il passo impone una correzione superiore al limite, suggerisce di calibrare. Due negative confrontabili suggeriscono di rivedere il volume.
   Segnala lo stallo dopo tre sedute confrontabili senza progressi.
-  Al cambio di blocco ricava i kg dall'1RM stimato, kg totali × (1 + (rip + RIR) / 30), entro −20% e +7,5% dell'ultimo carico.
+  Al cambio di blocco ricava i kg dall'1RM stimato, kg totali × (1 + (ripetizioni dell'ultima serie + RIR finale) / 30), quando valido; con una ripetizione usa il totale. La transizione è limitata a −20% / +7,5% del totale precedente.
   Per trazioni e dips il totale è peso corporeo (da Monitoraggio) + zavorra.
-- Scarico: metà serie, RIR 4, circa −12% di kg, pause −30 s. Automatico dalla settimana 3 se, in ciascuna delle 2 settimane precedenti, ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. L'utente può scegliere «Scarica» o «Non scaricare» in Recupero.
+- Scarico: metà serie arrotondata in alto, RIR 4, circa −12% di kg, pause −30 s entro il minimo. Automatico dalla settimana 3 se, in ciascuna delle 2 settimane precedenti, ci sono almeno 2 cali, recupero o sonno ≤ 2/5 e almeno 4 prestazioni valide su 2 o più sedute. L'utente può scegliere «Scarica» o «Non scaricare» in Recupero.
 - Pause adattive: +30 s dopo una seduta negativa, con recupero scarso, o se le ripetizioni calano più del 20% tra la serie 1 e la 2.
 - Altri stati: «Sotto tono» non cambia il riferimento; «Rientro» alleggerisce dopo una pausa; «Stop mentale» e «Causa incerta» non abbassano i carichi; con dolore articolare la guida si sospende. Polpacci +1 serie dopo 2 settimane con buon recupero (se attivato in Personalizza B39).
 
@@ -477,7 +477,7 @@ COSE DA NON FARE
 - Reimportare un .xlsx come nuovo foglio.
 - Cambiare testi confrontati dalle formule senza aggiornare i confronti.
 
-PRECEDENZA: questo è un riferimento per il percorso B, non un secondo questionario. Applica il flusso del prompt universale, spiega il modello prima delle domande specifiche e salta le domande superflue se voglio mantenerlo intatto. Verifica i dati e i riferimenti nel foglio corrente, le formule e le dipendenze prima di intervenire. Per variazioni di lingua o unità chiedi soltanto se pertinenti; non tradurre automaticamente. Il registro Opzioni e la fotografia manuale sono facoltativi per cambi globali eccezionali, non prerequisiti dell'allenamento. Con configurazioni fisse, dimostra un difetto riproducibile prima di proporre modifiche strutturali allo storico. Usa il prompt universale per il collaudo proporzionato e la guida finale a Quadro.
+PRECEDENZA: questo è un riferimento per il percorso B, non un secondo questionario. Applica il flusso del prompt universale, spiega il modello prima delle domande specifiche e salta le domande superflue se voglio mantenerlo intatto. Verifica i dati e i riferimenti nel foglio corrente, le formule e le dipendenze prima di intervenire. Per variazioni di lingua o unità chiedi soltanto se pertinenti; non tradurre automaticamente. Per cambi eccezionali usa il registro Opzioni quando il parametro è supportato; la fotografia manuale è facoltativa, non un prerequisito dell'allenamento. Con configurazioni fisse, dimostra un difetto riproducibile prima di proporre modifiche strutturali allo storico. Usa il prompt universale per il collaudo proporzionato e la guida finale a Quadro.
 ```
 
 </details>
