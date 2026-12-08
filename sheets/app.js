@@ -17,6 +17,31 @@
   const returnConfirmation = /^Conferma Rientro(?:\s*(?:→|➡️?))?$/u;
   const draftKey = 'quadro:google:draft';
   const pendingPrefix = 'quadro:google:pending:';
+  const historyPendingKey = target => 'quadro:history:pending:' + target.id;
+  const pendingHistory = target => {
+    try { return localStorage.getItem(historyPendingKey(target)) === '1'; } catch { return false; }
+  };
+  let historyRetrying = false;
+  async function archiveHistory(target, capture) {
+    try { localStorage.setItem(historyPendingKey(target),'1'); } catch {}
+    try {
+      const result = await capture();
+      if (result?.enabled) try { localStorage.removeItem(historyPendingKey(target)); } catch {}
+      return result;
+    } catch {
+      if (source?.id === target.id) status(t('Dati salvati. Storico automatico non aggiornato: controlla lo storico in Google Fogli.'),true);
+      return null;
+    }
+  }
+  async function retryHistory(target, force = false) {
+    if (!window.QuadroHistory?.enabled(target) || !google.valid() || pending.size || saving || historyRetrying || (!force && !pendingHistory(target))) return;
+    historyRetrying = true;
+    try {
+      const run = () => archiveHistory(target, () => google.captureHistory(target));
+      if (navigator.locks?.request) await navigator.locks.request(pendingScope(target),run);
+      else await run();
+    } finally { historyRetrying = false; }
+  }
   const renewLead = 2 * 60 * 1000;
   const timerReturnKey = 'quadro:timer:return';
   let book, source, bookBytes, bookId, active, focused, edited, editExpected;
@@ -1097,10 +1122,7 @@
       status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));
       persist();
       // Acknowledge the workout first; archive failures must never recreate a saved draft.
-      if (saved?.captureHistory) {
-        try { await saved.captureHistory(); }
-        catch { status(t('Dati salvati. Storico automatico non aggiornato: controlla lo storico in Google Fogli.'),true); }
-      }
+      if (saved?.captureHistory) await archiveHistory(target,saved.captureHistory);
     };
     try {
       if (navigator.locks?.request) await navigator.locks.request(pendingScope(target),flush);
@@ -1529,6 +1551,7 @@
   async function openGoogleFile(target) {
     const result = await google.loadFile(target);
     load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
+    await retryHistory(source,true);
     refreshVisible();
   }
   function chooseFromDrive() {
@@ -1561,6 +1584,7 @@
       const result = await google.loadFile(source);
       load(result.bytes, result.source, { name:active.name, rule },
         { anchor:gridAnchor(), focused, history:linkHistory });
+      await retryHistory(source,true);
       await refreshVisible();
     },true);
   }
@@ -1625,9 +1649,10 @@
       t('Valore da salvare: {value}.',{value:choice === '' ? t('svuota la cella') : String(choice)}) :
       t('Bozza recuperata. Verifica il valore e tocca Conferma.'));
   }
-  function activateGoogleView() {
+  async function activateGoogleView() {
     if (!googleConnected) return;
     if ((!source.gids || !source.bounds) && !$('edit-dialog').open) return refreshGoogle();
+    await retryHistory(source);
     return refreshVisible();
   }
   async function exportCopy() {
