@@ -14,7 +14,7 @@ The example is a blank, Italian-language workout template. Its training engine r
 
 ## 🧭 Create your own program / Crea la tua scheda
 
-**[Copy the universal AI prompt — Italiano / English](PROMPT.md#-prompt-universale-da-copiare)**. Start with one prompt, then choose your path. You do not need to know spreadsheet formulas or advanced training terminology.
+**[Copy the universal AI prompt — Italiano / English](PROMPT.md)**. Start with one prompt, then choose your path. You do not need to know spreadsheet formulas or advanced training terminology.
 
 | Path | Choose this when… |
 | --- | --- |
@@ -23,6 +23,32 @@ The example is a blank, Italian-language workout template. Its training engine r
 | 🔧 **Existing workbook · Scheda esistente** | You want to retain your own program and improve its layout, formulas or training design. |
 
 **Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
+
+### 📋 Prompt rapido / Quick-start prompt
+
+Copia questo blocco nella tua IA preferita. Per una guida completa anche senza accesso al repository, usa il [prompt universale integrale](PROMPT.md).
+
+```text
+Aiutami a progettare la mia scheda personale per allenarmi con Quadro:
+https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
+Fammi scegliere tra una scheda da zero, l'adattamento del modello evoluto
+o il miglioramento di un mio foglio esistente. Consiglia il modello
+evoluto se mi servono i suoi algoritmi; non imporlo se preferisco una
+struttura semplice o diversa.
+Leggi e applica il prompt universale nella mia lingua:
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md
+Modello pubblico da studiare se scelgo di adattarlo:
+https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/edit
+Chiedimi obiettivi, esperienza, tempo, attrezzatura, preferenze e ciò che
+voglio conservare. Proponi un programma su misura, spiega i compromessi
+e chiedi un'unica approvazione prima delle modifiche. Crea o adatta
+soltanto la mia copia privata, preservando i dati reali, i calcoli e le
+funzioni utili. Usa Google Fogli nativo, convalide, navigazione mobile
+e timer facoltativi. Non richiedere Apps Script né modificare Quadro
+per il mio programma. Collauda su una copia con dati sintetici e
+consegna il foglio e una guida breve. Se non puoi leggere una fonte,
+dillo e chiedimi di allegarla; non inventare risultati o accessi.
+```
 
 ### 📚 Detailed references
 
@@ -252,7 +278,7 @@ Per restare coerente con le evidenze: sostituisci con lo stesso schema motorio e
 
 ### 6. Cambiare obiettivo
 
-La scheda non è legata ai miei obiettivi. Il motore tratta ogni riga di Calcoli allo stesso modo: legge serie, range di ripetizioni, RIR, pausa e passo minimo, settimana per settimana. Se cambi questi numeri e gli esercizi, ottieni un programma diverso che usa le stesse formule già collaudate: carichi guida, progressione, scarico, rientro, volumi e tempi.
+La scheda non è legata a un unico obiettivo. Molte righe di Calcoli condividono la logica di progressione, ma alcune hanno dipendenze specifiche: verifica prima famiglia, varianti, collegamenti e unità di carico. Se cambi questi numeri e gli esercizi, ottieni un programma diverso che usa le stesse formule già collaudate: carichi guida, progressione, scarico, rientro, volumi e tempi.
 
 | Obiettivo | Come si ottiene con il motore |
 | --- | --- |
@@ -333,7 +359,7 @@ MODELLO ATTUALE
   isolamento (iso, calf): 10–15 o 12–20 rip, RIR 3/2/1/2, pausa 1:30–2:00;
   addome (core, leva, corpo libero): 4–15 rip.
   Nei blocchi di forza i fondamentali scendono a 4–6 o 6–8; in quelli di ipertrofia salgono a 8–12 e gli accessori a 10–15 o 12–20.
-- Serie dirette pianificate in una settimana tipo: petto 7–8, dorsali 7–8, quadricipiti 8, femorali 9, glutei 3 (+6 indirette), polpacci 6, deltoidi laterali 4, posteriori 2–3, bicipiti 2 (+7–8 indirette), tricipiti 2 (+10–11 indirette), addome 4, adduttori 2, abduttori 2. Volumi conta le indirette come mezza serie.
+- Calcola i volumi effettivi del programma da Volumi e Muscoli per le varianti selezionate, distinguendo dirette, indirette, previste ed effettive. Il peso delle indirette in Opzioni è una convenzione di conteggio, non una misura fisiologica.
 - Carichi: doppia progressione con il passo minimo dell'attrezzo.
   Stessi kg finché tutte le serie arrivano in cima al range con il RIR previsto; poi +1 passo, o +2 se due sedute di fila hanno avuto ampio margine.
   Se il passo supera il 10% del carico: ripetizioni oltre il range fino a 20, poi un passo più piccolo o un altro attrezzo.
@@ -405,7 +431,7 @@ MAPPA TECNICA
   J e K leggono passo minimo e carico iniziale da Personalizza: controlla quale riga legge ogni esercizio, perché alcune righe la condividono (le back-off usano quella del fondamentale) e alcune etichette di Personalizza non coincidono con il nome. Tutte le altre colonne di Calcoli sono il motore: non toccarle. Calcoli arriva fino alla colonna DT; le colonne CU:DT contengono il valore di ogni opzione del motore settimana per settimana.
 - Personalizza: righe 7–36 kg di partenza (C), passo minimo (D), nota (E), 1RM noto (F); righe 37–39 scelte; 43–46 minuti disponibili; 48–49 data e prima settimana; 54–55 back-off; 58–72 Spalle, varianti, Back squat, croci, accessori.
 - Opzioni: righe 7–22 parametri del motore, con il valore iniziale in B. Prima di iniziare il ciclo puoi cambiarli in B. A ciclo avviato lascia B com'è e registra la modifica in A43:C54 («Modifiche a ciclo avviato»: opzione, settimana da cui vale, numerata come nei diari, e nuovo valore). Per i parametri gestiti dal registro, le settimane precedenti restano calcolate con il valore di prima. Gli altri dati globali possono ancora ricalcolarle. La linguetta nascosta Storico può conservare una fotografia a soli valori, salvata manualmente: non è un archivio automatico. Controllo, righe 65–67, segnala fotografie mancanti, ricalcoli rilevati ed errori del motore o dei diari. Prima di cambiare un'impostazione globale, conserva una versione nominata o copia privata. Non riscrivere settimane già registrate. Vedi STORICO.md nel repository.
-- Volumi: ogni settimana ha un blocco di 17 righe, una per gruppo muscolare. «Dirette» e «Indirette» sommano la colonna W di Calcoli (serie previste) di righe precise. Muscoli mostra il dettaglio di erettori, flessori del gomito ed extra.
+- Volumi: ogni settimana ha un blocco di 17 righe per gruppo muscolare. Le serie previste leggono W e le effettive BD di Calcoli, con gli eventuali circuiti e le varianti secondo le formule correnti. Verifica entrambi i riepiloghi e la legenda; Muscoli mostra dettagli aggiuntivi.
 - Nomi degli esercizi. Compaiono in tre modi:
   1. come testo fisso nei diari (24 volte), in Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo e INIZIA QUI;
   2. dentro alcune formule: titoli delle carte composti come ="Alzate laterali · "&variante, e Massimali, che confronta l'esercizio scelto nel menu B47 con i nomi dei fondamentali (per esempio "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
@@ -457,7 +483,7 @@ Original template, read-only: https://docs.google.com/spreadsheets/d/1tpDgrYlmZj
 To make your own copy in your Google Drive: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy
 Quadro, to use the copy from a phone: https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 
-You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian; its algorithms are elaborate and its formulas already tested, and I want to use them as a base. I may change only a few exercises or the goal of the whole program. Either way, keep the engine and change only the data that drives it (exercises, sets, reps, RIR, rest, smallest increments), without breaking the calculations, and keep it consistent with the scientific evidence for my goal. Also translate my copy into English (see TRANSLATING THE WORKBOOK). Reply in English. Work in four phases and stop at the end of each one for my answer.
+You are an experienced strength coach and a Google Sheets expert. I have a personal copy of Quadro's example workout template (https://github.com/Mattboxx/quadro-workout-sheet-viewer). The template is in Italian; its algorithms are elaborate and its formulas already tested, and I want to use them as a base. I may change only a few exercises or the goal of the whole program. Either way, keep the engine and change only the data that drives it (exercises, sets, reps, RIR, rest, smallest increments), without breaking the calculations, and keep it consistent with the scientific evidence for my goal. Reply in my preferred language; translate my workbook only if I explicitly request it (see TRANSLATING THE WORKBOOK). Work in four phases, asking only missing questions and one design approval before editing. Continue approved reversible work without repetitive permission requests. Stop for concrete data risks or unapproved structural changes.
 
 BEFORE YOU START
 If I do not have a copy yet, tell me to open the copy link, sign in to Google and choose "Make a copy": the copy is saved to my Drive and is the one we will work on. Then tell me I can use it directly in Google Sheets or optionally open it in Quadro with "Open spreadsheet → Connect Google Sheets". Never edit the original template. If you can open web addresses, you can also study the original template by downloading it read-only as .xlsx: https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/export?format=xlsx
@@ -476,7 +502,7 @@ For each change, state:
 - how hard it is in the workbook (easy, medium, hard) and which cells it touches.
 Add the translation plan: what you will translate, what must stay in Italian and why, and how you will check it.
 If the goal changes, first present the complete new program: one table per session with the exercise for each slot, its role and, for each block, sets, reps, RIR and rest; then weekly sets per muscle. Explain why it suits the goal and where the engine can only approximate it (see ENGINE LIMITS).
-If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Do not invent sources: cite only studies or guidelines you are sure exist, otherwise say so. Wait for my approval.
+If a request is hard to implement, offer the simplest alternative that achieves the same goal. Separate what has strong evidence from what is a practical choice. Verify sources when accessible; prioritize relevant systematic reviews, meta-analyses and guidelines. Distinguish evidence, operating conventions and preferences. Do not invent references. Wait for my approval.
 
 PHASE 4 · APPLY AND VERIFY
 - If you can edit the sheet, work only on my copy. Read the cells before and after each change and check that no formula returns an error.
@@ -500,7 +526,7 @@ CURRENT MODEL (Italian names as they appear in the workbook)
   isolation (iso, calf): 10–15 or 12–20 reps, RIR 3/2/1/2, rest 1:30–2:00;
   core (core, leva, corpo libero): 4–15 reps.
   Strength blocks drop main lifts to 4–6 or 6–8; hypertrophy blocks raise them to 8–12 and accessories to 10–15 or 12–20.
-- Direct sets planned in a typical week: chest 7–8, lats 7–8, quads 8, hamstrings 9, calves 6, side delts 4, rear delts 2–3, biceps 2 (+7–8 indirect), triceps 2 (+10–11 indirect), abs 4, adductors 2, abductors 2. Read current Volumi results, including the glute totals. The indirect-set coefficient is a configurable accounting convention, not a physiological measurement.
+- Calculate actual program volume from Volumi and Muscoli for the selected variants; distinguish direct, indirect, planned and performed sets. The indirect-set coefficient in Opzioni is an accounting convention, not a physiological measurement.
 - Loads: double progression using the equipment's smallest increment.
   Same load until every set reaches the top of the range at the planned RIR; then +1 increment, or +2 after two sessions in a row with a wide margin.
   If one increment exceeds 10% of the load: reps beyond the range up to 20, then a smaller increment or other equipment.
@@ -572,7 +598,7 @@ TECHNICAL MAP
   J and K read the increment and starting load from Personalizza: check which row each exercise reads, because some rows share it (back-offs use their main lift's row) and some Personalizza labels differ from the exercise name. Every other Calcoli column is the engine: do not touch it. Calcoli runs to column DT; columns CU:DT hold the value of each engine option week by week.
 - Personalizza: rows 7–36 starting kg (C), increment (D), note (E), known 1RM (F); rows 37–39 choices; 43–46 available minutes; 48–49 start date and first week; 54–55 back-offs; 58–72 shoulders, variants, Back squat, flyes, accessories.
 - Opzioni: rows 7–22 are engine parameters, with the starting value in column B. Before the cycle starts you may change them in B. Once it has started, leave B alone and log the change in A43:C54 ("Modifiche a ciclo avviato": option, first week it applies, numbered as in the logs, and new value). For parameters supported by the change log, earlier weeks keep the old value. Other global inputs can still recalculate them. The hidden Storico tab can hold a manually saved values-only snapshot; it is not an automatic archive. Controllo rows 65–67 flag missing snapshots, detected recalculations, and engine or diary errors. Before changing global settings, retain a named version or private copy. Do not rewrite logged weeks. See STORICO.md in the repository.
-- Volumi: each week has a block of 17 rows, one per muscle group. "Dirette" and "Indirette" add up Calcoli column W (planned sets) for specific rows. Muscoli shows the detail for spinal erectors, elbow flexors and extras.
+- Volumi: each week has a 17-row muscle breakdown. Planned sets use Calcoli W and performed sets use BD, with circuits and variants handled by the actual formulas. Verify both summaries and the legend; Muscoli provides additional details.
 - Exercise names appear in three ways:
   1. as static text in the logs (24 times), Calcoli C, Personalizza B, Volumi, Rinnovo, Controllo and INIZIA QUI;
   2. inside some formulas: card titles built as ="Alzate laterali · "&variant, and Massimali, which compares the exercise picked in menu B47 with main-lift names (e.g. "Trazioni zavorrate", "Dips zavorrate", "Bulgarian squat multipower");
@@ -628,7 +654,7 @@ DO NOT
 
 </details>
 
-## Work offline
+## 📶 Work offline
 
 Open the workbook once online in the browser or installed web app you plan to use. The sheet menu shows **Available offline** when that installation has the app and a local copy. You can reopen the last workbook, navigate it, and edit it without a connection.
 
