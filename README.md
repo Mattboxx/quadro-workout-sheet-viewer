@@ -19,7 +19,7 @@ The example is a blank, Italian-language workout template. Its training engine r
 | Path | Choose this when… |
 | --- | --- |
 | 📝 **From scratch · Da zero** | You want a simple or fully custom structure, without a fixed template. |
-| ⚙️ **Advanced template · Modello evoluto** | Keep the example unchanged, make a few targeted adjustments, or personalize it extensively while preserving its useful engine. |
+| ⚙️ **Advanced template · Modello evoluto** | Recommended when a strength or hypertrophy program with adaptive progression fits your needs. Learn how it works, then keep it unchanged or personalize it. |
 | 🔧 **Existing plan · Scheda esistente** | You want to retain a previous program, even from a document, photo or exercise list, and adapt its progression and layout. |
 
 **Parti da ciò che hai:** allega la tua vecchia scheda (PDF, Word, testo, foglio di calcolo, foto leggibile) o scrivi anche soltanto gli esercizi che preferisci. Scegli liberamente l'obiettivo: forza, ipertrofia, resistenza, condizionamento, mobilità, mantenimento, preparazione sportiva o altro. L'IA può trasformare un programma statico in una progressione settimanale o per seduta, se la desideri. / Start with any readable training plan or exercise list and choose your own goal. Weekly progression is an option, not an obligation.
@@ -27,6 +27,8 @@ The example is a blank, Italian-language workout template. Its training engine r
 **Personalizza quanto vuoi:** puoi anche limitarti a configurare il modello o cambiare un solo esercizio. Non occorre riscrivere il programma. Tutti i percorsi devono produrre un foglio compatibile con Quadro, prendendo il modello come riferimento per l'esperienza mobile: prescrizioni leggibili, campi compilabili, link interni e timer per le durate pertinenti. La struttura sportiva e gli algoritmi restano liberi. / Keep what you want; use the example as a mobile usability reference, not a mandatory schema.
 
 **Come funziona:** copia il prompt, descrivi le tue esigenze, scegli il percorso, approva il programma e apri il foglio privato in Quadro con **Apri foglio → Collega Google Fogli**. Il modello pubblico non viene modificato. Non servono script o nuove configurazioni tecniche.
+
+**Percorsi distinti:** se scegli il modello evoluto, l'IA ti presenta prima le sedute, tutti gli esercizi effettivamente previsti, i blocchi e la progressione adattiva in modo semplice. Poi ti chiede se vuoi mantenere il modello o modificare esercizi, parametri o altro. Se parti da zero o dalla tua vecchia scheda, salta questa presentazione e si concentra sul tuo programma, prendendo spunto dalle formule del modello solo quando utili. / The template introduction is only for the template path; other paths focus on the user's own program.
 
 **Percorso guidato:** l'IA fa poche domande per volta, aspetta le tue risposte, riutilizza le informazioni degli allegati e ti consiglia una scelta se non sai decidere. Quando il programma è pronto, ti mostra un'anteprima mobile e ti chiede di approvarlo; poi crea o adatta il foglio, verifica le funzioni pertinenti e ti accompagna nel collegamento a Quadro. La creazione diretta del file dipende dagli strumenti dell'assistente; in alternativa ricevi istruzioni operative precise. / A guided conversation, not a long questionnaire: answer a few questions at a time, review the plan, build the workbook and connect it to Quadro.
 
@@ -39,8 +41,14 @@ Aiutami a progettare la mia scheda personale per allenarmi con Quadro:
 https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/
 Fammi scegliere tra una scheda da zero, l'adattamento del modello evoluto
 o il miglioramento di un mio foglio esistente. Consiglia il modello
-evoluto se mi servono i suoi algoritmi; non imporlo se preferisco una
-struttura semplice o diversa.
+evoluto per forza, ipertrofia o entrambe, se i suoi algoritmi adattivi
+e la struttura sono adatti alle mie esigenze. Non imporlo per altri
+obiettivi o se preferisco un programma diverso. Se scelgo il modello,
+prima spiegami in parole semplici le sedute, tutti gli esercizi,
+la programmazione e come funziona la progressione avanzata. Poi chiedimi
+se voglio mantenerlo intatto, cambiare pochi dettagli o adattarlo molto.
+Se scelgo da zero o la mia vecchia scheda, salta le domande specifiche
+sul modello; prendi spunto dalle sue formule solo se pertinenti.
 Leggi e applica il prompt universale nella mia lingua:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/PROMPT.md
 Modello pubblico da studiare se scelgo di adattarlo:
