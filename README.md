@@ -329,7 +329,7 @@ FASE 1 · SPIEGAMI COM'È FATTA
 Spiegami in modo semplice, con una tabella per seduta, gli esercizi, i blocchi del ciclo e come la scheda decide carichi e scarichi (vedi MODELLO ATTUALE). Se puoi leggere la mia copia, controlla prima che corrisponda alla descrizione e segnalami le differenze, per esempio Back squat, Croci, panca inclinata o esercizi già cambiati.
 
 FASE 2 · CHIEDIMI COSA VOGLIO CAMBIARE
-Fammi poche domande alla volta. Prima chiedimi se voglio tenere l'obiettivo del modello o cambiarlo. Se lo cambio, chiedi obiettivo, livello, giorni, tempo e attrezzatura, e poi proponi tu la struttura. In ogni caso chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), e le priorità muscolari. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
+Fammi poche domande alla volta. Prima chiedimi se voglio tenere l'obiettivo del modello o cambiarlo. Se lo cambio, chiedi obiettivo, livello, giorni, tempo e attrezzatura, e poi proponi tu la struttura. Solo se voglio modificare il programma, chiedi quali esercizi togliere, aggiungere o sostituire e perché (attrezzatura, fastidi, preferenze), e le priorità muscolari. Non proporre modifiche che non ho chiesto, salvo problemi di sicurezza o di coerenza: in quel caso spiegameli.
 
 FASE 3 · PROPONI IL PIANO
 Per ogni modifica indica:
@@ -363,7 +363,7 @@ MODELLO ATTUALE
   Nei blocchi di forza i fondamentali scendono a 4–6 o 6–8; in quelli di ipertrofia salgono a 8–12 e gli accessori a 10–15 o 12–20.
 - Calcola i volumi effettivi del programma da Volumi e Muscoli per le varianti selezionate, distinguendo dirette, indirette, previste ed effettive. Il peso delle indirette in Opzioni è una convenzione di conteggio, non una misura fisiologica.
 - Carichi: doppia progressione con il passo minimo dell'attrezzo.
-  Stessi kg finché tutte le serie arrivano in cima al range con il RIR previsto; poi +1 passo, o +2 se due sedute di fila hanno avuto ampio margine.
+  Stessi kg finché tutte le serie arrivano in cima al range con il RIR previsto; poi +1 passo, o +2 solo se due prestazioni confrontabili hanno avuto ampio margine e rispettano i limiti di incremento.
   Se il passo supera il 10% del carico totale e l'aumento non è sostenibile, il motore estende il target entro il margine configurato in Opzioni (default +2 ripetizioni), poi suggerisce microcarichi o altro attrezzo.
   Mantiene con RIR più basso del previsto o con recupero settimanale 1–2/5.
   Dopo una seduta negativa può ridurre il carico: la correzione locale è graduata sul totale, secondo Opzioni (default 5% prudente, 15% massimo), arrotondata al passo. Se il passo impone una correzione superiore al limite, suggerisce di calibrare. Due negative confrontabili suggeriscono di rivedere il volume.
@@ -498,7 +498,7 @@ Quadro è un sito statico GitHub Pages dalla radice di main. Non richiede build 
 python -m http.server 8769 --bind 127.0.0.1
 ```
 
-Apri [il lettore locale](http://127.0.0.1:8769/sheets/). File locali e link pubblici funzionano senza credenziali Google. Per Google collegato consulta [configurazione Google Cloud e deploy](CONFIGURAZIONE.md) (inglese). Il client OAuth pubblicato è soggetto alle impostazioni di accesso Google; per un fork configura il tuo progetto.
+Apri [il lettore locale](http://127.0.0.1:8769/sheets/). File locali e link pubblici funzionano senza credenziali Google. Per Google collegato consulta [configurazione Google Cloud e deploy](CONFIGURAZIONE.md). Il client OAuth pubblicato è soggetto alle impostazioni di accesso Google; per un fork configura il tuo progetto.
 
 - `sheets/` contiene lettore, parser e adattatore Google Fogli.
 - `google.js` gestisce autorizzazione e richieste API; `sw.js` conserva l'app per l'uso offline.
