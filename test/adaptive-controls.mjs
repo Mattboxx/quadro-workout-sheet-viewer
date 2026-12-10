@@ -22,8 +22,13 @@ const cases=[
 ];
 for(const [text,expected] of cases) assert.equal(helpers.dashboardActionState(text),expected);
 const cell={row:1,link:{internal:{sheet:'Any',name:'B15'}}};
-assert.equal(helpers.linkContent(cell,cases[1][0])[1].children[0].icon,'play');
-assert.equal(helpers.linkContent(cell,cases[2][0])[1].children[0].icon,'chevron-right');
+for (const [label] of cases) {
+  const rendered=helpers.linkContent(cell,label);
+  assert.equal(rendered.length,1);
+  assert.equal(rendered[0].attrs.class,'dashboard-link-copy');
+  assert.equal(rendered[0].children.length,label.split('\n').filter(Boolean).length);
+  assert.equal(rendered[0].children[0].children[0],label.split('\n')[0]);
+}
 assert.equal(helpers.linkContent(cell,cases[1][0])[0].children[1].children[0],'▶ PROSSIMA SEDUTA');
 assert.ok(helpers.linkClass(cell,cases[1][0]).endsWith('action-primary'));
 assert.equal(helpers.linkClass({...cell,row:9},cases[1][0]),'cell-content hit is-link');
@@ -53,4 +58,23 @@ const ios=renderTimer({row:3,value:'Pausa 2:30'});
 ios.attrs.click();
 assert.equal(ios.attrs.href,'shortcuts://test');
 assert.equal(remembered,true);
+// Verify actual link controls still call their original handlers.
+let destination=null, warning=null;
+const renderLink=new Function('node','valueOf','pendingEntry','active','book','returnConfirmation',
+  'go','status','source','linkClass','linkContent','t',extract('innerCell','presentCell')+'\nreturn innerCell;')(
+  node,c=>c.value,()=>null,{name:'Test'},{display:(c,v)=>v},/^Conferma Rientro$/,
+  target=>destination=target,message=>warning=message,{kind:'google'},
+  helpers.linkClass,helpers.linkContent,t);
+const target={sheet:'Other',name:'A17'};
+const internal=renderLink({col:1,row:1,value:'Apri\nDa fare',link:{internal:target}});
+assert.equal(internal.tag,'button');
+internal.attrs.click();
+assert.equal(destination,target);
+const external=renderLink({col:1,row:1,value:'Manuale',link:{url:'https://example.com/manual'}});
+assert.equal(external.tag,'a');
+assert.equal(external.attrs.href,'https://example.com/manual');
+assert.equal(external.attrs.rel,'noopener noreferrer');
+const missing=renderLink({col:1,row:1,value:'Scheda',link:{missing:true}});
+missing.attrs.click();
+assert.ok(warning.includes('Destinazione non disponibile'));
 console.log('Adaptive control checks passed.');

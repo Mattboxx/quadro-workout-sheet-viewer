@@ -561,13 +561,11 @@
     if (!dashboardRows || !cell.link || typeof text !== 'string') return text || t('Apri collegamento');
     const parts = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     if (!parts.length) return t('Apri collegamento');
-    const state=dashboardActionState(text);
+    // The card itself signals interactivity. Do not append an arrow or label.
     return [
       node('span', { class:'dashboard-link-copy' },
         node('span', { class:'dashboard-title' }, parts[0]),
-        ...parts.slice(1).map(line => node('span', { class:'dashboard-detail' }, line))),
-      node('span', { class:'dashboard-arrow', 'aria-hidden':'true' },
-        icon(state==='primary'?'play':'chevron-right'))
+        ...parts.slice(1).map(line => node('span', { class:'dashboard-detail' }, line)))
     ];
   }
   function presentationContent(cell, text) {
@@ -616,10 +614,10 @@
         if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
       }
       if (cell.link.internal) return node('button', { type: 'button', class: linkClass(cell,text), click: () => go(cell.link.internal) }, linkContent(cell,text));
-      if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
+      if (cell.link.missing) return node('button', { type:'button', class:linkClass(cell,text),
         click:() => status(source.kind === 'link' ?
           t('Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.') :
-          t('Destinazione non disponibile. Aggiorna il foglio e riprova.'), true) }, text || t('Apri collegamento'));
+          t('Destinazione non disponibile. Aggiorna il foglio e riprova.'), true) }, linkContent(cell,text));
       return node('a', { class: linkClass(cell,text), href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, linkContent(cell,text));
     }
     if (mutable(cell)) return node('button', {
@@ -805,7 +803,7 @@
       if (isLink) links++;
       const text = String(rendered?.formatted ?? (rendered ? book.display(rendered,valueOf(rendered)) : '') ?? '');
       const font = Math.min(24,Math.max(13,(cell.style.points || 11)*4/3));
-      const perLine = Math.max(12,Math.floor((width-(isLink?94:44))/(font*.56)));
+      const perLine = Math.max(12,Math.floor((width-(isLink?60:44))/(font*.56)));
       const lines = text.split(/\r?\n/).filter(Boolean).reduce((sum,line) => sum + Math.max(1,Math.ceil(line.length/perLine)),0);
       entries.push({row,empty:false,link:isLink,merge,minimum:Math.max(isLink?76:38,Math.ceil(lines*font*1.17+20)),weight:isLink?3:1});
     }
