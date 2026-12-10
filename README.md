@@ -18,7 +18,7 @@ Il modello di esempio è vuoto, in italiano, con un motore di allenamento evolut
 
 **[Copia il prompt universale (italiano)](#prompt-universale)**. L'IA ti guida con poche domande per volta, dalla scelta del programma fino al primo allenamento.
 
-**[Specifica per agenti AI — costruire schede ottimizzate per Quadro](QUADRO-AUTHORING.md)**: contratto della vista adattiva, esempi esatti di HOME e card esercizio, input, convalide, link, timer e collaudo. Leggerla prima di costruire o modificare qualsiasi scheda.
+**[Guida per agenti AI — costruire un foglio da zero per Quadro](QUADRO-AUTHORING.md)**. Include lo schema della Demo Lite, le regole della vista adattiva, esempi di celle per HOME, sedute e input, più un collaudo mobile. Falla leggere all'AI prima della progettazione.
 
 | Percorso | Quando sceglierlo |
 | --- | --- |
@@ -70,6 +70,7 @@ https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
 Specifica operativa obbligatoria di costruzione della scheda e della vista adattiva (leggi integralmente prima di progettare o scrivere, per tutti i percorsi A/B/C):
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/QUADRO-AUTHORING.md
 Applica le regole di riconoscimento e la checklist di questa guida senza imporre gli esempi di programmazione. Se non puoi leggerla, dichiaralo e non certificare la vista adattiva.
+Se crei da zero, costruisci prima una HOME e una seduta pilota con un titolo, una prescrizione, coppie etichetta/input e un collegamento di andata e ritorno. Segui “Da zero alla prima anteprima” e il confronto con la Demo Lite nella specifica. Verifica la resa della seduta pilota in Quadro prima di estendere lo stesso schema.
 
 REGOLA PRIORITARIA — GOOGLE FOGLI NATIVO PRIMA DI QUALSIASI ESPORTAZIONE
 Per qualsiasi Google Foglio, in particolare il modello evoluto, usa innanzitutto le API Google Drive/Sheets tramite gli strumenti o le integrazioni effettivamente disponibili nell'IA. Verifica le capacità reali prima di chiedermi file: ricerca o apertura del link, metadati, valori, formule, convalide, copia nativa e scrittura. Se le integrazioni sono disponibili ma non collegate, guidami nel collegamento con i permessi minimi necessari; se sono già collegate, usale senza chiedermi di ripetere il collegamento. Se serve, chiedi soltanto il link alla copia privata o il normale accesso autorizzato. Non richiedere password, token o pubblicazione del foglio.
@@ -310,7 +311,7 @@ MAPPA TECNICA
   Per rinominare: mostra i fogli nascosti, poi Modifica → Trova e sostituisci su tutti i fogli, con maiuscole e minuscole e con «Cerca anche all'interno delle formule». Sostituisci il nome completo, mai una parola sola. Controlla il numero di sostituzioni. Poi aggiorna a mano le voci dei menu che contengono il nome, perché Trova e sostituisci non modifica le convalide. Infine rileggi le note che parlano del vecchio esercizio.
 - Testi che le formule confrontano: voci dei menu e stati, per esempio Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto, le voci di Nota / stato. Non cambiarli. Se è indispensabile, cerca il testo in tutte le formule, nella formattazione condizionale e nelle convalide e aggiorna tutto insieme.
 - Formule: il file usa le impostazioni italiane. Nella barra della formula le funzioni sono in italiano e il separatore è «;». Via API scrivi i nomi inglesi con «;». In TESTO() i formati usano il punto decimale, per esempio "0.0#". Un nome di variabile di LET non può coincidere con il nome italiano di una funzione.
-- Quadro: conserva le convalide degli input; la regola automatica supporta anche altri casi documentati nel prompt di costruzione. Sul telefono si vedono le prime 4 colonne. I collegamenti interni hanno la forma #gid=<id>&range=A1; una copia del file conserva gli id. Per le scorciatoie facoltative e la traduzione consulta le regole più sotto.
+- Quadro: conserva le convalide degli input. Per la vista adattiva usa al massimo quattro colonne visibili fino all'ultima rilevante e verifica la struttura della singola linguetta. Per i link interni Google usa #gid=<id>&range=A1 e rileggi gli ID e le destinazioni nella copia effettiva. Per scorciatoie e traduzione consulta le regole più sotto.
 
 REGOLE SCIENTIFICHE
 - Sostituisci con lo stesso schema motorio (spinta o tirata orizzontale o verticale, squat o affondo, hip hinge, isolamento dello stesso distretto) e gli stessi muscoli principali. Considera stabilità, profilo di resistenza e rischio tecnico.

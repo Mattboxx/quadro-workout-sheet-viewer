@@ -1,8 +1,16 @@
 # Costruire schede per Quadro — specifica operativa per agenti AI
 
-**Versione:** 10 dicembre 2026 · [architettura](AGENTS.md) · [prompt universale](README.md#prompt-universale) · [user guide](sheets/README.md)
+**Riferimento del lettore** `4df2eed` · [Architettura](AGENTS.md) · [Prompt universale](README.md#prompt-universale) · [Guida del lettore](sheets/README.md)
 
 > **Istruzione per l'agente:** leggi integralmente questo documento prima di progettare o modificare una scheda destinata a Quadro. È il contratto di authoring mobile, non un modello obbligatorio di allenamento. Consulta il codice corrente se una regola è cambiata. Non dichiarare compatibilità verificata se non hai eseguito le prove.
+
+## Da zero alla prima anteprima
+
+1. **Disegna la navigazione.** Elenca le linguette visibili e le destinazioni necessarie durante l'allenamento. Per ogni link annota foglio e cella. In una scheda con più sedute crea una HOME breve e una linguetta per seduta o percorso di consultazione. Usa una linguetta tecnica separata per eventuali calcoli.
+2. **Costruisci prima una sola seduta completa.** In A:D inserisci un eventuale separatore di sessione, un link di ritorno e un esercizio. Sotto il titolo a larghezza intera metti la prescrizione, poi le coppie etichetta → dato in A/B e C/D. Fai funzionare questa sequenza in Quadro e poi ripetila per gli altri esercizi. Aggiungi soltanto gli input richiesti dal programma.
+3. **Dichiara i ruoli delle celle.** Mantieni distinti titoli, prescrizioni, output, navigazione e input. Per ogni input definisci indirizzo, tipo, unità, valori ammessi e possibilità di svuotarlo. Usa convalide vere e font base coerenti. Inizia con i colori della tabella di stile oppure usa una palette equivalente con contrasto leggibile.
+4. **Collega la HOME dopo aver creato le linguette.** Recupera i gid reali per Google o usa gli indirizzi interni di Excel. Verifica prima un link e il suo ritorno, poi gli altri. Se il programma è statico, bastano destinazioni fisse e testi brevi. Usa stati dinamici soltanto quando il foglio dispone delle formule necessarie.
+5. **Collauda il file effettivo.** Apri la scheda nella fonte e in Quadro, modalità Adattiva, senza coordinate. Prova navigazione, campi vuoti/compilati, tastiera e timer. Ripeti nella Griglia classica e nel formato di apertura promesso. Consegna il file o link con una breve guida e gli esiti osservati.
 
 ## 1. Obiettivo e perimetro
 
@@ -20,16 +28,16 @@ Quadro è un lettore/editor mobile di Google Fogli ed Excel specializzato nell'u
 
 | Aspetto | Regola del lettore attuale |
 |---|---|
-| Attivazione | Impostazioni → Visualizzazione → Adattiva, coordinate disattivate, larghezza area di contenuto ≤ 610 px, massimo 4 colonne **visibili rilevanti**. |
+| Attivazione | Impostazioni → Visualizzazione → Adattiva, coordinate disattivate, larghezza area di contenuto ≤ 610 px, massimo 4 colonne **visibili** fino all'ultima rilevante. Il controllo si applica alla singola linguetta. Una formula o un dato lontano può allargare la griglia anche con colonne intermedie vuote. |
 | Larghezza intera | Una sola cella significativa nella prima colonna visibile. Su più colonne: unione orizzontale a tutta larghezza, oppure nessuna unione e le altre celle senza contenuti, convalide o riempimenti differenti. |
-| Dashboard | Almeno 2 link rilevati, almeno 2 righe visibili, nessun grafico, nessuna unione verticale, nessun input; ogni riga non vuota deve rispettare la larghezza intera. |
+| Dashboard | Almeno 2 link rilevati, almeno 2 righe disponibili, assenza di grafici, unioni verticali e input. Ogni riga non vuota deve rispettare la larghezza intera. Il primo testo prende il ruolo di titolo e i testi dopo l'ultimo link diventano riepiloghi. Le righe vuote intermedie sono spaziatori. |
 | Blocco esercizio | Non dashboard, almeno 2 colonne. Titolo a larghezza intera, grassetto, font ≥ 13 pt, senza link/convalida/input; subito dopo almeno una riga di descrizione a larghezza intera che non sia un altro titolo/link/input; poi almeno una riga con input, non a larghezza intera. |
 | Input impaginati a coppie | Riga senza unioni, coppie adiacenti etichetta testuale statica → input, dalla prima colonna visibile, nessuna cella significativa extra o buco tra coppie. Una coppia sola occupa la larghezza rimanente. |
 | Riquadri prescrizione | Nelle righe di descrizione, testo diviso da a capo oppure punto medio con spazi (` · `), da 2 a 8 parti non vuote, ciascuna ≤ 55 caratteri. Altrimenti testo ordinario. |
 | Progresso | In una dashboard, sequenza di 1–48 simboli ●/○ seguita da a capo e testo esplicativo. Nella card esercizio, Quadro conta gli input non vuoti (0 valido; inattivi esclusi). Questo conteggio non stabilisce il completamento sportivo. |
-| Fallback | Griglia classica / coordinate attive / schermo largo / struttura non riconosciuta: celle originali. Una scheda resta utilizzabile anche senza card. |
+| Fallback | La Griglia classica, le coordinate attive, un'area più larga o troppe colonne escludono l'adattamento. Nella vista adattiva una linguetta senza dashboard né card usa la griglia con i controlli adattivi dove applicabili. |
 
-Per «cella significativa» si intendono anche formule (anche se restituiscono vuoto), link, campi modificabili e convalide; non riempire righe vuote di formule o input fittizi. Le regole di geometria usano la struttura importata: una formattazione condizionale non può sostituire un titolo nativamente in grassetto a 14–16 pt. Per la massima affidabilità preferisci unioni orizzontali esplicite nelle sole righe di titolo/prescrizione. Non unire etichette con input.
+Per la geometria contano anche formule (comprese quelle che restituiscono vuoto), link, input e celle con convalida. La presenza di un dato in una colonna lontana può estendere la griglia anche se si trova in una riga nascosta. Mantieni i calcoli di servizio su una linguetta a parte. Evita segnaposto nelle colonne vuote e usa unioni orizzontali esplicite per titoli, prescrizioni e link di navigazione a tutta larghezza. Lascia separate le etichette e gli input. Imposta il grassetto e la dimensione nel formato base dei titoli perché il riconoscimento geometrico usa la struttura importata.
 
 **Attenzione:** la soglia di 4 colonne non è un limite alla programmazione; è la condizione per questa particolare resa mobile. Più colonne o layout complessi sono supportati dalla griglia. Non esiste una lunghezza massima del programma derivante dalla vista adattiva. Per un'esperienza elegante, limita la dashboard a ciò che serve ora: se contiene molti link scorrerà.
 
@@ -62,7 +70,7 @@ Esempio puramente illustrativo di 3 sedute. A:D rappresenta un'unione orizzontal
 
 Non aggiungere frecce, emoji, simboli di azione, «Clicca qui», «Apri» ripetuti o sottolineature pesanti. Quadro rende il link riconoscibile con il proprio stile. Il nome della seduta è il titolo del pulsante; lo stato sta sulla seconda riga. I testi originali restano leggibili anche nella griglia.
 
-Stati visuali riconosciuti (non obbligatori, su righe successive alla prima): `Completata`, `Completato`, `Seduta completata`, `Completed`, `Done`; `Prossima seduta`, `Prossimo allenamento`, `Next session`, `Next workout`, `In corso`, `In progress`; `Da fare`, `To do`, `Pending`. Qualunque altro testo resta neutro. Il colore del foglio è autorevole: impostare colori condizionali coerenti con lo stato; Quadro non deduce né cambia la programmazione.
+Stati visuali riconosciuti (facoltativi, su una riga successiva alla prima) corrispondono a una frase intera. Usa `Completata`, `Completato`, `Completate`, `Seduta completata`, `Completed` o `Done` per un completamento. Usa `Prossima seduta`, `Prossimo allenamento`, `Next session`, `Next workout`, `In corso` o `In progress` per l'azione principale. Usa `Da fare`, `To do` o `Pending` per le altre azioni. Una frase come `Non completata` resta neutra. Il primo stato riconosciuto è quello presentato. Testi e riempimenti arrivano dal foglio, quindi abbina la formattazione condizionale allo stato effettivo. Lo stile di azione di Quadro aggiunge gerarchia e usa tinte predefinite quando la fonte è priva di riempimento.
 
 ### Formule di esempio (Google Fogli)
 
@@ -81,7 +89,7 @@ Per le sedute su più settimane, il link della HOME deve raggiungere l'intestazi
 
 ### Intestazioni di sessione (facoltative)
 
-Per ottenere il separatore moderno, usa una singola cella di lettura a larghezza intera, grassetto ≥ 13 pt, senza link o convalida, distinta dalle card esercizio. Scrivi `Settimana 01 / 12` seguito da un a capo e dal nome della seduta (`Tirata`, per esempio). Sono supportati anche `SETT.`, `Week`, il separatore ` · ` e l'omissione del totale. Nessun nome di seduta o durata è obbligatorio. Quadro rende il periodo in piccolo e il titolo in grande su una card bianca; la griglia classica conserva il testo originale. Mantieni i link della HOME puntati alla stessa cella. Se non corrisponde alla convenzione, il titolo conserva la resa normale.
+Per ottenere il separatore usa una cella di lettura a larghezza intera, grassetto ≥ 13 pt, priva di link o convalida e distinta dalle card esercizio. Scrivi `Settimana 01 / 12` seguito da un a capo e da un nome di seduta su una sola riga. Funzionano anche `SETT.`, `SETT`, `Week`, il punto medio `·` e l'omissione del totale. Per esempio `Week 3 · Upper A`. `Settimana 3` senza titolo rimane testo normale. Quadro presenta il periodo in un'etichetta compatta e il nome in grande, sullo sfondo della fonte. Il bianco è il ripiego per i separatori senza riempimento. La destinazione dei link rimane la cella originale. Per tenere distinto il separatore dal blocco successivo, puoi inserire un link di ritorno sotto il separatore e poi il titolo del primo esercizio.
 
 Una sequenza di righe continue, senza spazi tra titolo, descrizione e input. Le righe di esempio sottostanti sono indirizzi di una fixture, non indirizzi obbligatori.
 
@@ -101,9 +109,25 @@ Una sequenza di righe continue, senza spazi tra titolo, descrizione e input. Le 
 - Le celle in corsivo nella tabella sono davvero vuote: non scrivere «vuoto», trattini, segnaposto o formule che restituiscono vuoto. Quadro mostra il segnaposto automaticamente.
 - Convalida separatamente B5, D5, B6, D6, B9, D9, B10, D10; mantieni A/C etichette statiche senza convalida. Se serve un quinto campo, aggiungi A/B sulla riga successiva lasciando C/D realmente vuote. Quadro lo dispone a tutta larghezza.
 - Un titolo formula (es. indicatore di completamento) funziona se il suo stile base resta 15 pt grassetto e non contiene un link. La prescrizione può essere una formula, ma mantieni il font base a 11–12 pt per non farla interpretare come titolo.
-- Non mettere stato, note, separatori o link fra titolo e prescrizione o fra prescrizione e prima riga input. Aggiungi eventuali note non obbligatorie dopo l'ultimo input, solo quando servono. Per input note usa una coppia etichetta/input con convalida compatibile.
+- Tieni insieme titolo, prescrizioni e input, senza righe vuote o link nel mezzo. Un eventuale stato sintetico può far parte del titolo (per esempio un prefisso calcolato `✓`). Una seconda descrizione a tutta larghezza che rispetta la stessa struttura viene interpretata come un altro riepilogo. Metti eventuali note libere dopo gli input, oppure usa una coppia etichetta/input per una nota compilabile.
 - Il progresso della card indica quanti campi sono stati compilati; non usarlo come prova di allenamento completato. Se il programma prevede carichi per ogni serie, usa coppie separate (es. `Serie 1 kg` / `Serie 1 rip`). Per superset o rest-pause rappresenta tutti i dati prescritti dal coach con più righe o card, non appiattire la tecnica a un numero fisso di serie.
 - Per un programma con input variabili, non inserire convalide su celle permanentemente inutilizzate. Per attivazione dinamica consulta §6. Se le righe hanno etichette formule, unioni o campi extra, Quadro conserva la griglia di quelle righe: non elimina i dati.
+
+### Come è costruita la Demo Lite
+
+Esempi ricavati da una lettura nativa della HOME e dei primi blocchi delle quattro sedute della demo. Gli indirizzi identificano la demo e servono a mostrare le relazioni, quindi genera quelli reali del nuovo file. Riprendi la struttura grafica e scegli programma, durata e dati con l'utente.
+
+| Posizione nella demo | Struttura da riprodurre |
+| --- | --- |
+| HOME A1–A3 | Titolo `FORZA / MASSA`, periodo `Settimana 01 / 12` e progresso `●○○○` con spiegazione alla riga successiva nella stessa cella. |
+| HOME A4, A6, A8 e A10 | Quattro link con nome sulla prima riga e stato esplicito sulla seconda. Le righe senza contenuto fra i link danno respiro. I link leggono dal motore la riga da aprire. Nella prima settimana puntano ad A7 delle rispettive sedute. |
+| HOME A11 | Riepilogo del percorso su due righe. Quadro mette in risalto la prima. |
+| Sedute A7–A8 | Separatore con periodo e nome su due righe, seguito da un link di ritorno a HOME. |
+| `01 Tirata` A9–D12 | Titolo esercizio a 15 pt grassetto. Prescrizione in A10 a 12 pt con serie, target RIR, zavorra e `Pausa 3:00`. Sotto, `Zavorra (kg)` / `RIR finale` e `Serie 1` / `Serie 2` sono etichette in A e C, con input in B e D. |
+| `01 Tirata` A18–D18 | Per la singola serie del back-off rimangono soltanto A18 etichetta e B18 input. C18:D18 sono vuote, così l'unica coppia può occupare tutta la larghezza. |
+| `MOTORE` | Linguetta nascosta con riferimenti e calcoli. Le pagine da aprire in allenamento possono restare a quattro colonne. |
+
+La demo combina parole di stato, contrasto e colori della fonte. HOME usa verde chiaro per la seduta completata, blu con testo bianco per la prossima e bianco per quelle da fare. Nei diari si vedono titoli navy o verde chiaro, prescrizioni azzurre e input con fondo ambra. Quadro può quindi aggiungere il bordo di compilazione lasciando uguale il fondo dell'input. La regola che cambia stato ai titoli e ai collegamenti rimane una formula della scheda.
 
 ## 6. Input, tipi, convalide e protezioni
 
@@ -122,6 +146,8 @@ Usa etichette semplici a sinistra; Quadro usa anche intestazioni statiche in gra
 
 Non impostare convalide su titoli, prescrizioni, output, formule, celle unite o collegamenti. Proteggi effettivamente i calcoli e lascia eccezioni ai soli input; un avviso di protezione non impedisce la scrittura. Formule, celle di espansione, link, celle protette e inattive non sono modificabili in Quadro. Le protezioni Google dipendono dai permessi dell'account.
 
+In Adattiva il bordo di un input modificabile è ambra quando il valore è vuoto e verde quando è presente. `0` e `FALSE` sono valori presenti. Anche le stringhe di soli spazi sono considerate vuote per la resa. Il bordo segue il valore attuale, comprese le modifiche locali in attesa di invio. Usa gli indicatori di salvataggio di Quadro per verificare la sincronizzazione e le formule del foglio per stabilire se una seduta è completa. Lascia gli input iniziali effettivamente vuoti, con formato e convalida già presenti. Un fondo ambra può essere uguale per tutti gli input attivi.
+
 **Serie dinamiche:** mantieni le convalide dei campi che possono riattivarsi, applica una formattazione condizionale di grigio chiaro neutro differente dal riempimento di base (es. #E6E6E6; RGB min ≥215, max ≤249, differenza max-min ≤15), e fai escludere quelle serie dal motore. Un grigio statico non basta. Verifica disattivazione, riattivazione, completamento e conservazione dei dati. Non usare la stessa tinta neutra condizionale per un input che deve rimanere attivo.
 
 ## 7. Collegamenti e timer
@@ -130,12 +156,15 @@ Non impostare convalide su titoli, prescrizioni, output, formule, celle unite o 
 
 **Excel:** collegamento interno nativo a `'Nome seduta'!A5` (oppure `#'Nome seduta'!A5` in HYPERLINK, da verificare nel file effettivo). Non usare gid Google come ID Excel. Mantieni un link per cella, niente forme disegnate, pulsanti macro o hyperlink parziali in rich text come requisito. I link esterni supportati sono http, https, mailto e tel. Non inserire link a fogli nascosti se non si vuole esporre quella destinazione.
 
+Usa collegamenti interni per rimanere in Quadro. Indietro ripristina la posizione da cui si è aperto il link. La casetta va alla linguetta scelta nelle impostazioni. Quadro anima il passaggio interno con una dissolvenza e un piccolo movimento di 240 ms, anche dal menu delle linguette. L'impostazione di sistema per ridurre il movimento disattiva la transizione. Queste interazioni sono già nel lettore. Per ottenere pulsanti e transizioni basta scrivere collegamenti reali alle celle.
+
 **Timer:** una durata precisa nel testo visibile di una cella di lettura non modificabile:
 
 - `Pausa 3:00` (minuti:secondi, 180 s)
 - `Recupero 90 sec` (90 s)
 - `Rest 2:30` (150 s)
 - `Cardio 12:00` (720 s)
+- `Cyclette a fine seduta 12:00` (720 s)
 
 Non usare solo `3:00`, un orario numerico, `Pausa 2:00–3:00`, o più timer nella stessa cella. Durate riconosciute da 1 s a 6 ore. Per più pause nello stesso esercizio usare distinte celle di lettura; se sono righe descrizione consecutive, mantieni 11–12 pt. Il timer non registra automaticamente un valore di recupero svolto nel foglio.
 
@@ -147,7 +176,21 @@ Palette consigliata (non obbligatoria, esempio aggiornato della Demo Lite): fond
 - Titolo HOME 22–26 pt, link 16–18 pt, titoli esercizio 14–16 pt grassetto, prescrizioni 11–12 pt, etichette 10–12 pt, input 14–16 pt. Quadro adatta font e larghezze.
 - Altezze indicative in Sheets: HOME titolo 64–72 px; card di navigazione 72–100 px; titolo esercizio 40–48 px; prescrizione 52–72 px; input 44–52 px. Quadro misura il DOM e distribuisce le righe: **non garantisce le stesse altezze o il fit esatto**. Su schermi piccoli il contenuto deve poter scorrere.
 - Nessun bordo pesante, icona decorativa, istruzione ripetuta o campo inutile. Usa lo spazio bianco con misura; un breve titolo e una descrizione chiara sono più efficaci di un paragrafo.
-- Non replicare nel foglio le ombre, i pulsanti o il contorno che Quadro già genera. Il lettore disegna le superfici arrotondate sui controlli effettivi, separandole dalle celle della tabella; il menu del lettore ha una palette neutra indipendente dalla fonte. Il foglio deve restare leggibile anche senza Quadro.
+- Colora il riempimento della cella che contiene il testo o il valore. Quadro trasferisce il riempimento sulla superficie arrotondata dei link, dei campi, dei titoli e dei riepiloghi riconosciuti. Attorno a queste superfici usa il proprio sfondo. Il menu, la pillola del periodo e il pulsante timer hanno uno stile del lettore. Un bordo, un oggetto disegnato o l'altezza esatta della cella Excel possono quindi avere una resa diversa.
+- Scegli insieme riempimento e colore del testo, specialmente per titoli scuri e collegamenti. In Google collegato il lettore legge i formati effettivi delle celle in vista, comprese le variazioni condizionali. Con un file o un link aperto come copia usa gli stili importati e le regole condizionali che riesce a valutare. Collauda su entrambe le modalità se le prometti all'utente.
+- Lascia ombre, raggi, feedback al tocco e contorno di compilazione al lettore. Usa testo o segnaposto del controllo oltre ai colori per rendere distinguibili gli stati. Il foglio deve restare leggibile anche nella fonte e in Griglia classica.
+
+### Quando la resa è diversa dall'anteprima
+
+| Cosa vedi in Quadro | Cosa verificare nella fonte o nelle impostazioni |
+| --- | --- |
+| La HOME si apre come griglia | Controlla modalità, coordinate e quante colonne sono visibili. Cerca un grafico, una convalida su una cella di sola lettura, un'unione verticale o una riga con un secondo contenuto. Verifica che ci siano due collegamenti riconosciuti. Puoi mettere il grafico su una linguetta a parte e aprirlo dalla HOME. |
+| Il separatore della settimana resta una riga normale | Controlla grassetto e font base, larghezza intera, sintassi del periodo e nome di seduta. Lascia il link di ritorno in una cella distinta. |
+| L'esercizio resta in griglia | Controlla la sequenza titolo → descrizione → input. Una descrizione in grassetto a 13 pt o più può diventare un nuovo titolo. Una riga vuota può interrompere la sequenza. |
+| Le etichette non vanno sopra gli input | Controlla unioni, etichette generate da formule, celle extra e coppie incomplete. In una riga A/B a tutta larghezza lascia C:D vuote e senza convalida. |
+| Un input sembra scomparso o resta di sola lettura | Verifica nel foglio convalida, tipo di dato, permessi, formula, link e formattazione condizionale di inattività. Se usi Google collegato, rileggi dopo la sincronizzazione. |
+| Il timer non compare | Usa una durata singola con etichetta e unità in una cella di lettura. Esempio verificabile `Pausa 2:30`. |
+| I dati utili richiedono scorrimento orizzontale | Porta i controlli essenziali nelle prime colonne o usa più righe. Per una tabella comparativa ampia mantieni la griglia, con intestazioni brevi e un link dalla pagina di navigazione. |
 
 ## 9. Motore della programmazione e integrità dello storico
 
@@ -189,8 +232,10 @@ Calendario comprimibile (facoltativo, solo se ripreso dal modello evoluto): `Alt
 - [ ] Titoli, descrizioni e input rispettano le condizioni delle card; nessuna unione dei campi.
 - [ ] Le convalide esistono solo sugli input, anche se vuoti; liste e tastierini appropriati.
 - [ ] Vuoto e zero distinti; interi e decimali ammessi/rifiutati come previsto; formule e protezioni intatte.
+- [ ] In Adattiva il bordo passa da ambra a verde dopo aver inserito un valore, e torna ambra dopo Svuota. Il riempimento effettivo rimane leggibile. Una cella di formula o avviso con lo stesso colore degli input resta di lettura.
 - [ ] Serie inattive non compilabili; riattivazione testata se presente.
 - [ ] Durate riconosciute; timer avviabile e navigazione corretta.
+- [ ] Con link interno verifica l'arrivo sulla cella prevista, anche nella stessa linguetta. Indietro ripristina il punto di partenza e Home torna a quella impostata. La transizione non altera scorrimento o destinazione e rispetta la riduzione del movimento.
 - [ ] Programmazione statica o progressione verificata con casi sintetici attesi; ultimo risultato valido, seduta saltata e cambio fase se pertinenti.
 - [ ] 320/390/430 px: niente sovrapposizioni, controlli raggiungibili, testo leggibile; griglia classica utilizzabile.
 - [ ] Google: salvataggio e rilettura; Excel/link: esportazione e riapertura; offline solo se richiesto.
@@ -203,7 +248,7 @@ Il codice è fonte di verità per la compatibilità. In caso di discordanza legg
 
 | File | Funzioni da consultare |
 |---|---|
-| [sheets/app.js](sheets/app.js) | `draw`, `availableRows`, `presentationGeometry`, `adaptiveDashboard`, `adaptiveSections`, `fieldPairs`, `dashboardActionState`, `presentationContent`, `numberInputMode`, `innerCell` |
+| [sheets/app.js](sheets/app.js) | `draw`, `lastRelevantCol`, `presentationGeometry`, `adaptiveDashboard`, `adaptiveSections`, `fieldPairs`, `adaptiveSessionHeaders`, `dashboardActionState`, `presentationContent`, `numberInputMode`, `styleCell`, `go`, `backToLink`, `returnHome` |
 | [sheets/workbook.js](sheets/workbook.js) | `editable`, `inputLabel`, `inactiveFill`, `formulaLink`, `resolveLink`, `options`, `present` |
 | [sheets/google-live.js](sheets/google-live.js) | `editorRule`, `checkCell`, `loadFile` |
 | [sheets/timer.js](sheets/timer.js) | `durationIn` |
