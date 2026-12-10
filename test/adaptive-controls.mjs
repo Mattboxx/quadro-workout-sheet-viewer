@@ -22,8 +22,13 @@ const cases=[
 ];
 for(const [text,expected] of cases) assert.equal(helpers.dashboardActionState(text),expected);
 const cell={row:1,link:{internal:{sheet:'Any',name:'B15'}}};
-assert.equal(helpers.linkContent(cell,cases[1][0])[1].children[0].icon,'play');
-assert.equal(helpers.linkContent(cell,cases[2][0])[1].children[0].icon,'chevron-right');
+for (const [label] of cases) {
+  const rendered=helpers.linkContent(cell,label);
+  assert.equal(rendered.length,1);
+  assert.equal(rendered[0].attrs.class,'dashboard-link-copy');
+  assert.equal(rendered[0].children.length,label.split('\n').filter(Boolean).length);
+  assert.equal(rendered[0].children[0].children[0],label.split('\n')[0]);
+}
 assert.equal(helpers.linkContent(cell,cases[1][0])[0].children[1].children[0],'▶ PROSSIMA SEDUTA');
 assert.ok(helpers.linkClass(cell,cases[1][0]).endsWith('action-primary'));
 assert.equal(helpers.linkClass({...cell,row:9},cases[1][0]),'cell-content hit is-link');
