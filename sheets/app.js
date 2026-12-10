@@ -1209,7 +1209,10 @@
     if (options.navigate) {
       pageTransition?.cancel();
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        pageTransition = $('content').animate({ opacity:[.72,1] }, { duration:170, easing:'ease-out' });
+        pageTransition = $('content').animate([
+          { opacity:.35, transform:'translateY(6px)' },
+          { opacity:1, transform:'translateY(0)' }
+        ], { duration:240, easing:'ease-out' });
       }
     }
     updateScrollTopButton();
