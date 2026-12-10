@@ -552,7 +552,7 @@
     ];
   }
   function presentationContent(cell, text) {
-    if (typeof text !== 'string') return text || '\u00a0';
+    if (typeof text !== 'string') return text == null ? '\u00a0' : String(text);
     if (dashboardRows) {
       // A sequence of filled/empty dots is a generic, source-authored progress legend.
       const progress = /^([●○]+)\s*\r?\n([\s\S]+)$/.exec(text);
@@ -736,10 +736,10 @@
   // Geometry-only recognition. No exercise names, week numbers or required template.
   // A horizontal merge or an otherwise empty, uniformly formatted row is eligible.
   function presentationGeometry() {
-    const horizontal = new Map(), blocked = new Set(), first = columns[0], last = columns.at(-1);
+    const horizontal = new Map(), vertical = [], first = columns[0], last = columns.at(-1);
     for (const area of active.merges) {
       if (area.top !== area.bottom) {
-        for (let r=area.top;r<=area.bottom;r++) blocked.add(r);
+        vertical.push(area);
       } else {
         const existing = horizontal.get(area.top) || [];
         existing.push(area); horizontal.set(area.top,existing);
@@ -753,7 +753,7 @@
       const cell = cells.length === 1 && cells[0].col === first ? cells[0] : null;
       const spans = horizontal.get(row) || [];
       const merge = spans.find(area => area.left === first && area.right >= last);
-      const full = !!cell && !blocked.has(row) && (columns.length === 1 || !!merge ||
+      const full = !!cell && !vertical.some(area => area.top <= row && row <= area.bottom) && (columns.length === 1 || !!merge ||
         !spans.length && all.every(other => other === cell ||
           (!meaningful(other) && !other.rule && (!other.style.fill || other.style.fill === cell.style.fill))));
       const inputs = cells.filter(c => !c.formula && !c.link && (c.rule || mutable(c)));
@@ -781,7 +781,7 @@
     }
     if (links < 2) return null;
     const firstLink = entries.findIndex(item => item.link);
-    const lastLink = entries.findLastIndex(item => item.link);
+    const lastLink = entries.length - 1 - [...entries].reverse().findIndex(item => item.link);
     const firstText = entries.findIndex(item => !item.empty);
     const pane = $('content');
     const css = getComputedStyle(pane);
