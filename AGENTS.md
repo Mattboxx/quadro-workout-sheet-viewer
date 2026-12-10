@@ -4,6 +4,10 @@
 
 Queste regole si applicano a tutte le modifiche, analisi, audit e proposte di sviluppo di Quadro. Un singolo modello di allenamento, anche molto evoluto, è un caso d'uso e non la specifica obbligatoria dell'applicazione.
 
+## Costruzione delle schede per agenti AI
+
+Se il compito consiste nel creare, adattare o verificare una scheda Google Fogli/Excel per Quadro, leggi prima [QUADRO-AUTHORING.md](QUADRO-AUTHORING.md): è la specifica operativa canonica, con condizioni di riconoscimento della vista adattiva, esempi a livello di cella, convalide, navigazione e checklist di collaudo. Non confondere gli esempi con vincoli di programmazione. Il codice del lettore resta la fonte di verità tecnica; aggiorna la guida quando cambia il contratto di authoring.
+
 ## Principi
 
 - **Universalità:** Quadro deve leggere e permettere di utilizzare schede semplici e avanzate, senza presupporre settimane, sedute, esercizi, serie, blocchi, RIR, RPE, scarichi o periodizzazione.
