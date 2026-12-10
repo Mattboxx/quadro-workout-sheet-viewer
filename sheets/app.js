@@ -570,11 +570,9 @@
       }
     }
     if (sectionRows.get(cell.row)?.role === 'summary') {
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      if (lines.length > 1) return [
-        node('span', { class:'section-summary-main' }, lines[0]),
-        ...lines.slice(1).map(line => node('span', { class:'section-summary-detail' }, line))
-      ];
+      // Only explicit source separators become individual prescription tiles.
+      const parts = text.split(/\r?\n|\s+·\s+/).map(part => part.trim()).filter(Boolean);
+      if (parts.length > 1 && parts.length <= 8 && parts.every(part => part.length <= 55)) return node('span',{class:'prescription-tiles'},parts.map(part => node('span',{class:'prescription-tile'},part)));
     }
     return text || '\u00a0';
   }
@@ -757,7 +755,7 @@
         !spans.length && all.every(other => other === cell ||
           (!meaningful(other) && !other.rule && (!other.style.fill || other.style.fill === cell.style.fill))));
       const inputs = cells.filter(c => !c.formula && !c.link && (c.rule || mutable(c)));
-      const info = {cells,cell,full,merge,inputs};
+      const info = {cells,cell,full,merge,inputs,hasMerge:spans.length>0 || vertical.some(area => area.top <= row && row <= area.bottom)};
       cache.set(row,info); return info;
     };
   }
@@ -799,6 +797,51 @@
   // Recognize a visual section only when a full-width title is followed by
   // a full-width description and genuine input rows. Keep original addresses,
   // edit rules and arbitrary row counts. Ordinary tables keep their layout.
+  // Pair adjacent static labels with their source input cells. If even one
+  // populated cell cannot be paired, keep that row in the original grid.
+  function fieldPairs(info) {
+    if (info.hasMerge || columns.length < 2) return null;
+    const byCol = new Map(info.cells.map(cell => [cell.col,cell]));
+    const editable = new Set(info.inputs.map(cell => cell.col));
+    const pairs = [];
+    for (let i=0;i<columns.length;) {
+      const label = byCol.get(columns[i]);
+      if (!label) {
+        if (columns.slice(i).some(col => byCol.has(col))) return null;
+        break;
+      }
+      const input = byCol.get(columns[i+1]);
+      if (!input || !editable.has(input.col) || editable.has(label.col) ||
+          label.rule || label.link || label.linkFormula || label.formula ||
+          typeof label.value !== 'string' || !label.value.trim()) return null;
+      pairs.push({label:label.col,input:input.col,span:2});
+      i += 2;
+    }
+    if (!pairs.length || pairs.length*2 !== info.cells.length) return null;
+    const last = pairs[pairs.length-1];
+    last.span += columns.length-pairs.length*2;
+    return pairs;
+  }
+  function sectionInputProgress(section) {
+    let count=0, filled=0;
+    for (const address of section.inputs || []) {
+      const cell = presentCell(active.cells.get(address));
+      if (!cell || cell.inactive) continue;
+      count++;
+      const value = valueOf(cell);
+      if (value !== '' && value !== null && value !== undefined &&
+          !(typeof value === 'string' && !value.trim())) filled++;
+    }
+    return {count,filled};
+  }
+  function sectionProgress(section) {
+    const {count,filled} = sectionInputProgress(section);
+    if (!count) return null;
+    return node('span',{class:'section-registration'},
+      node('span',{class:'section-registration-track','aria-hidden':'true'},
+        node('span',{class:'section-registration-fill',style:'width:'+Math.round(filled/count*100)+'%'})),
+      node('span',{class:'section-registration-count'}, t('{done}/{total} campi compilati',{done:filled,total:count})));
+  }
   function adaptiveSections(geometry) {
     const result = new Map();
     if (!presentationGrid || dashboardRows || columns.length < 2) return result;
@@ -815,9 +858,10 @@
       if (j===i+1 || j===rows.length || !fields(geometry(rows[j]))) continue;
       const firstField=j;
       while (j<rows.length && fields(geometry(rows[j]))) j++;
-      result.set(rows[i],{role:'heading',full:true,merge:start.merge});
+      const inputs = rows.slice(firstField,j).flatMap(row => geometry(row).inputs.map(cell => cell.name || W.colName(cell.col)+row));
+      result.set(rows[i],{role:'heading',full:true,merge:start.merge,inputs});
       for (let k=i+1;k<firstField;k++) result.set(rows[k],{role:'summary',full:true,merge:geometry(rows[k]).merge});
-      for (let k=firstField;k<j;k++) result.set(rows[k],{role:'fields',end:k===j-1});
+      for (let k=firstField;k<j;k++) result.set(rows[k],{role:'fields',end:k===j-1,pairs:fieldPairs(geometry(rows[k]))});
       i=j-1;
     }
     return result;
@@ -828,6 +872,19 @@
       const entry = dashboardRows?.get(row) || sectionRows.get(row);
       return entry?.full && !entry.merge ? [{left:columns[0],right:columns.at(-1),top:row,bottom:row}] : [];
     });
+  }
+  function renderFieldPairs(row,section,r) {
+    for (const pair of section.pairs) {
+      const labelKey=W.colName(pair.label)+r, inputKey=W.colName(pair.input)+r;
+      const label=presentCell(active.cells.get(labelKey)), input=presentCell(active.cells.get(inputKey));
+      const labelEl=node('div',{class:'cell field-label','data-cell':labelKey},innerCell(label));
+      const inputEl=node('div',{class:'cell field-input','data-cell':inputKey},innerCell(input),timerButton(input));
+      styleCell(labelEl,label); styleCell(inputEl,input);
+      if (focused?.name===labelKey) labelEl.classList.add('target');
+      if (focused?.name===inputKey) inputEl.classList.add('target');
+      if (input?.inactive) inputEl.classList.add('field-disabled');
+      row.append(node('td',{class:'field-pair',colspan:pair.span},node('div',{class:'field-stack'},labelEl,inputEl)));
+    }
   }
   function drawGrid(y, x) {
     const pageRows = rows.slice(y.start, y.end);
@@ -874,6 +931,12 @@
         row.classList.add('section-'+section.role);
         if (section.end) row.classList.add('section-end');
       }
+      if (section?.pairs?.length && !before && !after && cols.length===columns.length && !showCoordinates) {
+        row.classList.add('section-paired');
+        renderFieldPairs(row,section,r);
+        fragment.append(row);
+        continue;
+      }
       const spans = merges.filter(m => r >= m.top && r <= m.bottom);
       for (const c of cols) {
         const merging = spans.find(m => c >= m.left && c <= m.right);
@@ -889,6 +952,10 @@
         }
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
         styleCell(td, cell);
+        if (section?.role === 'heading' && cell && c === columns[0]) {
+          const progress=sectionProgress(section);
+          if (progress) td.append(progress);
+        }
         if (section?.role === 'fields' && cell && !mutable(cell) && !cell.formula && !cell.link && typeof valueOf(cell) === 'string') td.classList.add('section-label');
         row.append(td);
       }
@@ -955,6 +1022,8 @@
   }
   function rowHeight(row) {
     if (dashboardRows?.has(row)) return Math.max(dashboardRows.get(row).height,measured.get(row)||0);
+    if (sectionRows.get(row)?.pairs?.length && !measured.has(row)) return 96;
+    if (sectionRows.get(row)?.role === 'heading' && !measured.has(row)) return 90;
     const points = Number(active.rowNodes.get(row)?.getAttribute('ht')) || 0;
     return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3))) +
       active.charts.filter(chart => chart.row === row).length * 220;
