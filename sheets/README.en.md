@@ -8,7 +8,7 @@
 
 No particular workbook is required. Build a plan from scratch, adapt the advanced template, or retain your existing workbook.
 
-**[Copy the universal prompt](../README.en.md#universal-prompt)**. For built-in progression and autoregulation, consider the [advanced template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). It is optional and works in an ordinary Google Sheets copy.
+**[Copy the universal prompt](../README.en.md#universal-prompt)**. Have your agent read the [Quadro workbook authoring specification](../QUADRO-AUTHORING.md) for exact adaptive layout rules, examples and acceptance checks. For built-in progression and autoregulation, consider the [advanced template](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). It is optional and works in an ordinary Google Sheets copy.
 
 For the AI to create or adapt your workbook directly, connect Google Drive and Google Sheets to the assistant if those integrations are available, and check its editing capabilities. This connection is separate from connecting Google inside Quadro.
 
