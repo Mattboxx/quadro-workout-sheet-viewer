@@ -79,6 +79,10 @@ Per le sedute su più settimane, il link della HOME deve raggiungere l'intestazi
 
 ## 5. SEDUTA: costruire una vera card esercizio
 
+### Intestazioni di sessione (facoltative)
+
+Per ottenere il separatore moderno, usa una singola cella di lettura a larghezza intera, grassetto ≥ 13 pt, senza link o convalida, distinta dalle card esercizio. Scrivi `Settimana 01 / 12` seguito da un a capo e dal nome della seduta (`Tirata`, per esempio). Sono supportati anche `SETT.`, `Week`, il separatore ` · ` e l'omissione del totale. Nessun nome di seduta o durata è obbligatorio. Quadro rende il periodo in piccolo e il titolo in grande su una card bianca; la griglia classica conserva il testo originale. Mantieni i link della HOME puntati alla stessa cella. Se non corrisponde alla convenzione, il titolo conserva la resa normale.
+
 Una sequenza di righe continue, senza spazi tra titolo, descrizione e input. Le righe di esempio sottostanti sono indirizzi di una fixture, non indirizzi obbligatori.
 
 | Riga | A | B | C | D |
