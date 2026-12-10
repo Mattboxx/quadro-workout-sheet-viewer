@@ -98,4 +98,33 @@ assert.ok(!inputCell.classes.has('is-empty-input'));
 const plainCell=fakeElement('plain');
 applyStyle(plainCell,{name:'A1',style:{fill:'#fff'},value:'Heading'});
 assert.ok(!plainCell.classes.has('adaptive-link-cell')&&!plainCell.classes.has('adaptive-input-cell'));
-console.log('Adaptive control checks passed.');
+// Session headings recognize explicit period/title patterns without changing cells.
+const sessionHelpers=new Function('presentationGrid','dashboardRows','sectionRows','rows','presentCell','mutable','book','valueOf','node',
+  extract('parseSessionHeading','adaptiveSpans')+'\nreturn {parseSessionHeading,adaptiveSessionHeaders,renderSessionHeader};');
+const sessionCell=(value,extra={})=>({value,style:{points:18,bold:true},...extra});
+const sessionCells=[
+  sessionCell('SETTIMANA 01 / 12 · TIRATA'),
+  sessionCell('Settimana 02 / 12\nGambe A'),
+  sessionCell('Week 7\nUpper'),
+  sessionCell('Settimana 4'),
+  sessionCell('Settimana 03 / 12\nSpinta',{rule:{}}),
+  sessionCell('Week 9\nPush',{link:{}}),
+  sessionCell('Settimana 5\nSquat',{style:{points:12,bold:true}}),
+  sessionCell('SETT. 11 / 20 · Full body')
+];
+const sessionIndices=sessionCells.map((_,i)=>i+1);
+const sessionAPI=(enabled=true,dashboard=null,sections=new Map())=>sessionHelpers(
+  enabled,dashboard,sections,sessionIndices,c=>c,()=>false,{display:(c,v)=>v},c=>c.value,node);
+const sessionGeometry=r=>({full:true,cell:sessionCells[r-1],inputs:[],merge:{top:r,bottom:r,left:1,right:4}});
+const sessionResult=sessionAPI().adaptiveSessionHeaders(sessionGeometry);
+assert.equal(sessionResult.size,4);
+assert.equal(sessionResult.get(1).title,'TIRATA');
+assert.equal(sessionResult.get(2).title,'Gambe A');
+assert.equal(sessionResult.get(3).period,'Week 7');
+assert.equal(sessionResult.get(8).period,'Settimana 11 / 20');
+assert.equal(sessionAPI(false).adaptiveSessionHeaders(sessionGeometry).size,0);
+assert.equal(sessionAPI(true,new Map()).adaptiveSessionHeaders(sessionGeometry).size,0);
+assert.ok(!sessionAPI(true,null,new Map([[2,{}]])).adaptiveSessionHeaders(sessionGeometry).has(2));
+assert.ok(!sessionAPI().adaptiveSessionHeaders(r=>({...sessionGeometry(r),full:r!==1})).has(1));
+assert.equal(sessionAPI().renderSessionHeader(sessionResult.get(2)).children[1].children[0],'Gambe A');
+console.log('Adaptive control and session heading checks passed.');
