@@ -877,7 +877,7 @@
     for (const pair of section.pairs) {
       const labelKey=W.colName(pair.label)+r, inputKey=W.colName(pair.input)+r;
       const label=presentCell(active.cells.get(labelKey)), input=presentCell(active.cells.get(inputKey));
-      const labelEl=node('div',{class:'cell field-label','data-cell':labelKey},innerCell(label));
+      const labelEl=node('div',{class:'cell field-label','data-cell':labelKey},innerCell(label),timerButton(label));
       const inputEl=node('div',{class:'cell field-input','data-cell':inputKey},innerCell(input),timerButton(input));
       styleCell(labelEl,label); styleCell(inputEl,input);
       if (focused?.name===labelKey) labelEl.classList.add('target');
