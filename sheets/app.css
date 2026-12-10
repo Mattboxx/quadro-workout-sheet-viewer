@@ -334,11 +334,13 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
   font-variant-numeric: tabular-nums;
 }
 .presentation-grid .cell.is-editable .empty-value { color: inherit; opacity: .48; font-weight: 500; }
+.presentation-grid .cell.is-editable.source-dark > .hit { background: #00000012; border-color: #ffffff38; }
 .presentation-grid .cell.is-editable > .hit:active {
   transform: scale(.985);
   background-color: #ffffff9e;
   box-shadow: inset 0 0 0 1px currentColor;
 }
+.presentation-grid .cell.is-editable.source-dark > .hit:active { background: #00000024; }
 .presentation-grid .cell.is-editing > .hit {
   outline: 2px solid currentColor;
   outline-offset: -2px;
@@ -403,8 +405,8 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
 }
 .dashboard-layout .dashboard-arrow .ui-icon { width: 18px; height: 18px; stroke-width: 1.8; }
 .dashboard-layout .dashboard-link .cell > .hit.action-primary {
-  background: var(--fill,#087e78);
-  color: var(--cell-color,#fff);
+  background: var(--fill,#e4f3ef);
+  color: var(--cell-color,#184f43);
   border-color: #142e3926;
   box-shadow: 0 2px 3px #142e391a,0 6px 14px #142e3917;
 }
