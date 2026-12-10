@@ -18,6 +18,8 @@ Il modello di esempio è vuoto, in italiano, con un motore di allenamento evolut
 
 **[Copia il prompt universale (italiano)](#prompt-universale)**. L'IA ti guida con poche domande per volta, dalla scelta del programma fino al primo allenamento.
 
+**[Specifica per agenti AI — costruire schede ottimizzate per Quadro](QUADRO-AUTHORING.md)**: contratto della vista adattiva, esempi esatti di HOME e card esercizio, input, convalide, link, timer e collaudo. Leggerla prima di costruire o modificare qualsiasi scheda.
+
 | Percorso | Quando sceglierlo |
 | --- | --- |
 | 📝 Da zero | Vuoi qualsiasi struttura, anche molto semplice. |
@@ -65,6 +67,9 @@ Repository e documentazione (questo è l'unico prompt da copiare):
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.md
 Vincoli architetturali:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.md
+Specifica operativa obbligatoria di costruzione della scheda e della vista adattiva (leggi integralmente prima di progettare o scrivere, per tutti i percorsi A/B/C):
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/QUADRO-AUTHORING.md
+Applica le regole di riconoscimento e la checklist di questa guida senza imporre gli esempi di programmazione. Se non puoi leggerla, dichiaralo e non certificare la vista adattiva.
 
 REGOLA PRIORITARIA — GOOGLE FOGLI NATIVO PRIMA DI QUALSIASI ESPORTAZIONE
 Per qualsiasi Google Foglio, in particolare il modello evoluto, usa innanzitutto le API Google Drive/Sheets tramite gli strumenti o le integrazioni effettivamente disponibili nell'IA. Verifica le capacità reali prima di chiedermi file: ricerca o apertura del link, metadati, valori, formule, convalide, copia nativa e scrittura. Se le integrazioni sono disponibili ma non collegate, guidami nel collegamento con i permessi minimi necessari; se sono già collegate, usale senza chiedermi di ripetere il collegamento. Se serve, chiedi soltanto il link alla copia privata o il normale accesso autorizzato. Non richiedere password, token o pubblicazione del foglio.
@@ -177,7 +182,7 @@ Su iPhone, se desidero il timer di sistema, spiegami la procedura facoltativa: I
 Spiega che le modifiche confermate vengono inviate a Google dopo una breve pausa; Salva modifiche le invia subito. Fammi verificare la conferma di Google prima di cambiare dispositivo, cancellare dati del browser o rimuovere una vecchia installazione. Se sono offline, apri il foglio una prima volta online nello stesso browser/web app e verifica Disponibile offline. Le modifiche sul dispositivo sono bozze da inviare: la sincronizzazione riprende quando torna la rete e Quadro è aperto; se necessario usa Ricollega Google. Se appare Da rivedere, guidami a confrontare il valore remoto con la bozza. I calcoli del foglio si aggiornano alla sincronizzazione, non garantire nuove prescrizioni in tempo reale senza rete.
 Concludi solo quando mi hai accompagnato nei passaggi pertinenti o ho scelto esplicitamente di rimandarli. Chiedimi di confermare che riesco ad aprire la scheda, navigare, compilare e salvare e, quando previsto, usare il timer. Lasciami un riepilogo breve con il link al mio foglio privato, il link a Quadro e la guida. Distingui sempre ciò che ho confermato da ciò che non abbiamo provato. Se non posso completare ora, indicami il prossimo passo preciso, senza dichiarare il collaudo eseguito.
 
-7. REGOLE TECNICHE DI COSTRUZIONE — tutti i percorsi, solo le funzioni pertinenti. Queste sono istruzioni interne per te, non ulteriori domande all'utente.
+7. REGOLE TECNICHE DI COSTRUZIONE — tutti i percorsi, solo le funzioni pertinenti. Queste sono istruzioni interne per te, non ulteriori domande all'utente. Applica anche la specifica QUADRO-AUTHORING.md, in particolare le condizioni di dashboard e card esercizio, che integrano le regole generali qui sotto.
 1. Progetta partendo da ciò che farò fra due serie. Dalla pagina iniziale devo raggiungere la seduta e il primo campo da compilare con pochi tocchi. Tieni vicine le sedute abituali e quella facoltativa. Mostra cosa fare adesso, cosa registrare e quale passo viene dopo. Se ci sono settimane, collega la prima ancora aperta e rendi lo storico raggiungibile. Distingui prossima, completata e futura con testo e colore. Usa la sequenza delle sedute anche quando cambiano i giorni. La pagina iniziale deve poter essere scelta dall’utente nelle impostazioni di Quadro.
 
 2. Usa una griglia verticale. Metti i dati essenziali nelle prime 2–4 colonne visibili. Per ogni esercizio disponi titolo, prescrizione leggibile, campi effettivi e indicazione successiva. Esempio di card, dove le parentesi quadre indicano celle di input realmente vuote:
