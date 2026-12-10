@@ -47,6 +47,7 @@
     "Si apre al primo accesso della giornata.": "Opens the first time you use Quadro each day.",
     "Coordinate della griglia": "Grid coordinates",
     "Visualizzazione": "Display",
+    "{done}/{total} campi compilati": "{done}/{total} fields filled",
     "Adattiva": "Adaptive",
     "Griglia classica": "Classic grid",
     "Adatta i fogli di navigazione e i campi compilabili al telefono. Le celle e le formule non cambiano.": "Adapts navigation sheets and input fields to the phone. Cells and formulas remain unchanged.",
