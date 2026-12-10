@@ -43,7 +43,7 @@
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
-  let presentationGrid = false, dashboardRows = null, sectionRows = new Map();
+  let presentationGrid = false, dashboardRows = null, sectionRows = new Map(), sessionRows = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '', scrollSaveTimer = 0;
 
   function node(tag, attrs, ...content) {
@@ -902,10 +902,37 @@
     }
     return result;
   }
+  // Optional explicit heading convention; no fixed week count or session names.
+  function parseSessionHeading(text) {
+    if (typeof text !== 'string') return null;
+    const match = /^(sett(?:imana|\.)?|week)\s+(\d+)(?:\s*\/\s*(\d+))?\s*(?:\r?\n|\s*·\s*)\s*([^\r\n]+)$/iu.exec(text.trim());
+    if (!match || !match[4].trim()) return null;
+    const week = match[1][0].toLowerCase() === 'w' ? 'Week' : 'Settimana';
+    return {period:week+' '+match[2]+(match[3]?' / '+match[3]:''),title:match[4].trim()};
+  }
+  function adaptiveSessionHeaders(geometry) {
+    const result = new Map();
+    if (!presentationGrid || dashboardRows) return result;
+    for (const row of rows) {
+      const info = geometry(row), c = info.cell;
+      if (!info.full || !c?.style.bold || c.style.points < 13 || c.rule ||
+          c.link || c.linkFormula || info.inputs.length || sectionRows.has(row)) continue;
+      const rendered = presentCell(c);
+      if (!rendered || rendered.link || mutable(rendered)) continue;
+      const parts = parseSessionHeading(rendered.formatted ?? book.display(rendered,valueOf(rendered)));
+      if (parts) result.set(row,{...parts,full:true,merge:info.merge});
+    }
+    return result;
+  }
+  function renderSessionHeader(heading) {
+    return node('div',{class:'session-banner'},
+      node('span',{class:'session-period'},heading.period),
+      node('span',{class:'session-title',role:'heading','aria-level':'2'},heading.title));
+  }
   function adaptiveSpans(pageRows) {
     if (columns.length < 2) return [];
     return pageRows.flatMap(row => {
-      const entry = dashboardRows?.get(row) || sectionRows.get(row);
+      const entry = dashboardRows?.get(row) || sessionRows.get(row) || sectionRows.get(row);
       return entry?.full && !entry.merge ? [{left:columns[0],right:columns.at(-1),top:row,bottom:row}] : [];
     });
   }
@@ -962,6 +989,8 @@
         const layout = dashboardRows.get(r);
         if (layout) { row.style.height = layout.height + 'px'; row.style.setProperty('--adaptive-row-height',layout.height+'px'); row.classList.add('dashboard-'+layout.role); }
       }
+      const session = sessionRows.get(r);
+      if (session) row.classList.add('session-header');
       const section = sectionRows.get(r);
       if (section) {
         row.classList.add('section-'+section.role);
@@ -980,7 +1009,8 @@
         const key = W.colName(merging?.left || c) + (merging?.top || r);
         const cell = presentCell(active.cells.get(key));
         const td = node('td', { class: 'cell', 'data-cell': key, colspan: merging?.xs.length, rowspan: merging?.ys.length },
-          innerCell(cell), timerButton(cell));
+          session && c === columns[0] ? renderSessionHeader(session) : innerCell(cell), timerButton(cell));
+        if (session && c === columns[0]) td.classList.add('session-header-cell');
         if (!before && c === cols[0] && (!merging || merging.xs.length === 1)) td.classList.add('first-column');
         if (merging && merging.xs.length > 1) {
           td.classList.add('merged');
@@ -1068,6 +1098,7 @@
   }
   function rowHeight(row) {
     if (dashboardRows?.has(row)) return Math.max(dashboardRows.get(row).height,measured.get(row)||0);
+    if (sessionRows.has(row)) return measured.get(row) || 116;
     if (sectionRows.get(row)?.pairs?.length && !measured.has(row)) return 96;
     if (sectionRows.get(row)?.role === 'heading' && !measured.has(row)) return 90;
     const points = Number(active.rowNodes.get(row)?.getAttribute('ht')) || 0;
@@ -1143,13 +1174,14 @@
     const firstLimit = Math.min(136, Math.floor(width * .34));
     const usableWidth = width - indexWidth();
     const leadLimit = Math.min(108, Math.max(50, Math.floor((usableWidth - firstLimit) / Math.max(1, leading - 1))));
-    const wasDashboard = !!dashboardRows, hadSections = !!sectionRows.size;
+    const wasDashboard = !!dashboardRows, hadSections = !!sectionRows.size, hadSessions = !!sessionRows.size;
     presentationGrid = presentationMode === 'auto' && small && !showCoordinates && columns.length <= 4;
     const geometry = presentationGrid ? presentationGeometry() : null;
     dashboardRows = geometry ? adaptiveDashboard(usableWidth,geometry) : null;
     sectionRows = geometry ? adaptiveSections(geometry) : new Map();
+    sessionRows = geometry ? adaptiveSessionHeaders(geometry) : new Map();
     $('content').classList.toggle('adaptive-canvas',presentationGrid);
-    if (wasDashboard !== !!dashboardRows || dashboardRows || hadSections !== !!sectionRows.size) measured = new Map();
+    if (wasDashboard !== !!dashboardRows || dashboardRows || hadSections !== !!sectionRows.size || hadSessions !== !!sessionRows.size) measured = new Map();
     rowTape = makeTape(rows, rowHeight);
     const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
