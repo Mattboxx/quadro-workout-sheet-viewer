@@ -293,3 +293,39 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
   .floating-button, .close, .button, .tabs button, .sheet-list button, .source-option, .floating-button .ui-icon, .close .ui-icon,
   .button .ui-icon, .source-option .ui-icon, .hit.select::after, .view-switch, .switch-track::before { transition: none; }
 }
+
+/* Adaptive presentation: no change to cell values, formulas or navigation. */
+.presentation-grid .cell.is-editable > .hit {
+  width: calc(100% - 6px);
+  margin: 3px;
+  min-height: 44px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #00000026;
+  background-color: #ffffff30;
+  font-variant-numeric: tabular-nums;
+}
+.presentation-grid .cell.is-editing { outline-offset: -3px; }
+.dashboard-layout .cell {
+  border: 3px solid #fff;
+  border-radius: 13px;
+  background-clip: padding-box;
+}
+.dashboard-layout .cell-content { padding: .5rem .85rem; }
+.dashboard-layout .dashboard-spacer .cell {
+  border: 0;
+  background: transparent;
+}
+.dashboard-layout .dashboard-spacer .cell-content { min-height: 0; padding: 0; line-height: 0; font-size: 0; }
+.dashboard-layout .cell .hit.is-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 44px;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.dashboard-layout .dashboard-title { font-weight: 750; line-height: 1.15; }
+.dashboard-layout .dashboard-detail { font-size: .68em; font-weight: 650; line-height: 1.25; }
+.dashboard-layout .cell .hit.is-link:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
