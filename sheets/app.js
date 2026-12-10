@@ -43,6 +43,7 @@
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
+  let pageTransition;
   let presentationGrid = false, dashboardRows = null, sectionRows = new Map(), sessionRows = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '', scrollSaveTimer = 0;
 
@@ -426,7 +427,7 @@
     }
     saveScrollPosition();
     active = target; focused = null; measured = new Map();
-    if (!fromLink) { draw({ verticalAnchor:savedScrollPosition() }); persist(); refreshVisible(); }
+    if (!fromLink) { draw({ verticalAnchor:savedScrollPosition(), navigate:true }); persist(); refreshVisible(); }
     return true;
   }
   function go(target) {
@@ -435,21 +436,21 @@
     if (target.sheet && target.sheet !== active.name && !switchSheet(target.sheet, true)) return false;
     linkHistory.push(previous);
     focused = target;
-    draw({ target }); persist(); refreshVisible();
+    draw({ target, navigate:true }); persist(); refreshVisible();
     return true;
   }
   function backToLink() {
     const from = linkHistory.pop();
     if (!from || !switchSheet(from.name, true)) return;
     focused = from.focused;
-    draw({ anchor:from.anchor }); persist(); refreshVisible();
+    draw({ anchor:from.anchor, navigate:true }); persist(); refreshVisible();
   }
   function returnHome(name, day) {
     const target = source;
     if (!book.sheets.some(tab => !tab.hidden && tab.name === name)) return false;
     linkHistory = [];
     switchSheet(name,true);
-    draw();
+    draw({ navigate:true });
     persist();
     markHomeDay(target,name,day);
     refreshVisible();
@@ -1205,6 +1206,12 @@
       scroll = [0, offsetAt(rowTape, nearestRow < 0 ? rows.length - 1 : nearestRow, vertical.dy)];
     }
     paint(scroll, true);
+    if (options.navigate) {
+      pageTransition?.cancel();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pageTransition = $('content').animate({ opacity:[.72,1] }, { duration:170, easing:'ease-out' });
+      }
+    }
     updateScrollTopButton();
     $('download').disabled = !book;
     $('download').title = changeCount() ? t('{count} modifiche nella copia',{count:changeCount()}) : t('Scarica la cartella di lavoro');
