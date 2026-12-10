@@ -539,16 +539,35 @@
       return cell.style.numeric?.maximumFractionDigits === 0 && !cell.style.percent ? 'numeric' : 'decimal';
     }
   }
+  // Visual semantics only: explicit status in source text never changes a link or formula.
+  function dashboardActionState(text) {
+    if (typeof text !== 'string') return 'neutral';
+    const details = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(1);
+    for (const detail of details) {
+      const normalized = detail.replace(/^[✓✔✅▶►▸→➡\uFE0F\s]+/u,'').replace(/[.!\s✓✔✅▶►▸→➡\uFE0F]+$/u,'').trim().toLowerCase();
+      if (/^(completat[aoe]|seduta completata|completed|done)$/.test(normalized)) return 'complete';
+      if (/^(prossima seduta|prossimo allenamento|next session|next workout|in corso|in progress)$/.test(normalized)) return 'primary';
+      if (/^(da fare|to do|pending)$/.test(normalized)) return 'secondary';
+    }
+    return 'neutral';
+  }
+  function linkClass(cell,text) {
+    const state = dashboardRows?.get(cell.row)?.role === 'link' && cell.link && !cell.link.missing
+      ? ' action-' + dashboardActionState(text) : '';
+    return 'cell-content hit is-link' + state;
+  }
   function linkContent(cell, text) {
     // All copy comes from the source sheet; visual affordances do not change links.
     if (!dashboardRows || !cell.link || typeof text !== 'string') return text || t('Apri collegamento');
     const parts = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     if (!parts.length) return t('Apri collegamento');
+    const state=dashboardActionState(text);
     return [
       node('span', { class:'dashboard-link-copy' },
         node('span', { class:'dashboard-title' }, parts[0]),
         ...parts.slice(1).map(line => node('span', { class:'dashboard-detail' }, line))),
-      node('span', { class:'dashboard-arrow', 'aria-hidden':'true' }, icon('chevron-right'))
+      node('span', { class:'dashboard-arrow', 'aria-hidden':'true' },
+        icon(state==='primary'?'play':'chevron-right'))
     ];
   }
   function presentationContent(cell, text) {
@@ -596,18 +615,24 @@
         if (mode && valueOf(mode) === 'Rientro') return node('span', { class:'cell-content' }, t('Rientro registrato'));
         if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
       }
-      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, linkContent(cell,text));
+      if (cell.link.internal) return node('button', { type: 'button', class: linkClass(cell,text), click: () => go(cell.link.internal) }, linkContent(cell,text));
       if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
         click:() => status(source.kind === 'link' ?
           t('Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.') :
           t('Destinazione non disponibile. Aggiorna il foglio e riprova.'), true) }, text || t('Apri collegamento'));
-      return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, linkContent(cell,text));
+      return node('a', { class: linkClass(cell,text), href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, linkContent(cell,text));
     }
     if (mutable(cell)) return node('button', {
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
       'aria-label': t('Modifica {field}',{field:showCoordinates ? cell.name : locationHint(cell) || t('valore')}) + (text ? ', ' + text : ''),
       click: event => edit(cell,event.detail === 0)
-    }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? selectCaption(cell) || t('Scegli') : '—'));
+    }, presentationGrid && sectionRows.get(cell.row)?.pairs?.length
+      ? [
+        node('span',{class:'control-value'},text !== '' && text != null ? String(text) :
+          node('span',{class:'empty-value'},cell.rule?.type === 'list' ? selectCaption(cell) || t('Scegli') : '—')),
+        cell.rule?.type !== 'list' ? node('span',{class:'control-edit-mark','aria-hidden':'true'},icon('edit')) : null
+      ]
+      : text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? selectCaption(cell) || t('Scegli') : '—'));
     return node('span', { class: 'cell-content', title: cell.formula ? t('Formula protetta') : cell.inactive ? t('Campo disattivato nel foglio') : null }, presentationContent(cell,text));
   }
   function presentCell(original) {
@@ -626,12 +651,14 @@
     const seconds = timer.durationIn(cell.formatted ?? valueOf(cell));
     if (!seconds) return null;
     const duration = timer.format(seconds);
+    const refined = presentationGrid && sectionRows.get(cell.row)?.role === 'summary';
+    const timerContent = kind => refined ? [icon(kind),node('span',{class:'timer-action-label'},t('Avvia timer')),node('span',{class:'timer-action-duration'},duration),icon('play','timer-action-play')] : [icon(kind),duration];
     if (timer.mode() === 'iphone') {
       return node('a', { class:'quick-timer', href:timer.clockURL(seconds), 'aria-label':t('Avvia timer iPhone da {duration}',{duration}),
-        click:() => rememberTimerReturn() },icon('clock'),duration);
+        click:() => rememberTimerReturn() },timerContent('clock'));
     }
     return node('button', { class:'quick-timer', type:'button', 'aria-label':t('Avvia timer da {duration}',{duration}),
-      click:() => timer.start(seconds) }, icon('timer'), duration);
+      click:() => timer.start(seconds) }, timerContent('timer'));
   }
   function rememberTimerReturn(testMode = '') {
     const address = timer.returnPage();
@@ -682,6 +709,11 @@
     if (cell.style.vertical) el.style.verticalAlign = cell.style.vertical;
     const canEdit = mutable(cell);
     el.classList.toggle('is-editable', canEdit);
+    if (presentationGrid) el.classList.toggle('source-dark',W.dark(cell.style.fill));
+    if (presentationGrid && canEdit) {
+      const val=valueOf(cell);
+      el.classList.toggle('is-empty-input',val == null || typeof val === 'string' && !val.trim());
+    }
     el.classList.toggle('is-formula', cell.formula && !cell.link);
     el.classList.toggle('is-number', typeof valueOf(cell) === 'number');
     el.classList.toggle('is-editing', isEditedCell(cell.name));
@@ -924,7 +956,7 @@
         before ? ghostColumn('td') : null);
       if (dashboardRows) {
         const layout = dashboardRows.get(r);
-        if (layout) { row.style.height = layout.height + 'px'; row.classList.add('dashboard-'+layout.role); }
+        if (layout) { row.style.height = layout.height + 'px'; row.style.setProperty('--adaptive-row-height',layout.height+'px'); row.classList.add('dashboard-'+layout.role); }
       }
       const section = sectionRows.get(r);
       if (section) {

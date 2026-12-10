@@ -109,6 +109,7 @@
     "Campo disattivato nel foglio": "Cell disabled in the source spreadsheet",
     "Avvia timer iPhone da {duration}": "Start iPhone timer for {duration}",
     "Avvia timer da {duration}": "Start timer for {duration}",
+    "Avvia timer": "Start timer",
     "Timer iPhone annullato.": "iPhone timer cancelled.",
     "Orologio non ha avviato il timer. Puoi continuare con il timer di Quadro.": "Clock did not start the timer. You can use the Quadro timer.",
     "Nessuna cella da mostrare.": "No cells to show.",

@@ -1,0 +1,56 @@
+// Run with: node test/adaptive-controls.mjs
+// Isolated checks of presentation helpers; no network or spreadsheet writes.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const code = readFileSync(new URL('../sheets/app.js',import.meta.url),'utf8');
+new Function(code);
+const extract=(start,end)=>{
+  const a=code.indexOf('  function '+start+'('), b=code.indexOf('  function '+end+'(',a);
+  assert.ok(a>=0&&b>a); return code.slice(a,b);
+};
+const node=(tag,attrs,...children)=>({tag,attrs,children:children.flat(Infinity).filter(x=>x!=null)});
+const icon=name=>({icon:name}), t=x=>x;
+const helpers=new Function('dashboardRows','node','icon','t',
+  extract('dashboardActionState','presentationContent')+'\nreturn {dashboardActionState,linkClass,linkContent};')(
+  new Map([[1,{role:'link'}]]),node,icon,t);
+const cases=[
+  ['TIRATA\n✓ COMPLETATA','complete'],['GAMBE A\n▶ PROSSIMA SEDUTA','primary'],
+  ['SPINTA\nDA FARE  →','secondary'],['Workout\nNext session','primary'],
+  ['Workout\nNot completed','neutral'],['Workout\nNon completata','neutral'],
+  ['PROSSIMA SEDUTA','neutral'],['Workout\nCustom notes','neutral'],
+  ['Workout\nDone','complete'],['Workout\nTo do','secondary']
+];
+for(const [text,expected] of cases) assert.equal(helpers.dashboardActionState(text),expected);
+const cell={row:1,link:{internal:{sheet:'Any',name:'B15'}}};
+assert.equal(helpers.linkContent(cell,cases[1][0])[1].children[0].icon,'play');
+assert.equal(helpers.linkContent(cell,cases[2][0])[1].children[0].icon,'chevron-right');
+assert.equal(helpers.linkContent(cell,cases[1][0])[0].children[1].children[0],'▶ PROSSIMA SEDUTA');
+assert.ok(helpers.linkClass(cell,cases[1][0]).endsWith('action-primary'));
+assert.equal(helpers.linkClass({...cell,row:9},cases[1][0]),'cell-content hit is-link');
+assert.ok(!helpers.linkClass({...cell,link:{missing:true}},cases[1][0]).includes('action-primary'));
+const inner=new Function('node','icon','valueOf','pendingEntry','active','book','mutable',
+  'presentationGrid','sectionRows','locationHint','t','selectCaption','showCoordinates','edit',
+  'linkClass','linkContent','presentationContent',extract('innerCell','presentCell')+'\nreturn innerCell;')(
+  node,icon,c=>c.value,()=>null,{name:'Test'},{display:(c,v)=>v},()=>true,true,
+  new Map([[2,{pairs:[{}]}]]),()=>'Kg',t,()=>'Option',false,()=>{},
+  helpers.linkClass,helpers.linkContent,(c,v)=>v);
+const field=(value,type)=>inner({col:2,row:2,name:'B2',value,rule:{type}});
+assert.equal(field(0,'decimal').children[0].children[0],'0');
+assert.equal(field('','decimal').children[0].children[0].children[0],'—');
+assert.equal(field(0,'decimal').children[1].children[0].icon,'edit');
+assert.equal(field('','list').children.length,1);
+let seconds=0, remembered=false;
+const timer={durationIn:()=>150,format:()=>'2:30',mode:()=>'quadro',start:s=>seconds=s,clockURL:()=>'shortcuts://test'};
+const renderTimer=new Function('node','icon','mutable','timer','presentationGrid','sectionRows','valueOf','t','rememberTimerReturn',
+  extract('timerButton','rememberTimerReturn')+'\nreturn timerButton;')(
+  node,icon,()=>false,timer,true,new Map([[3,{role:'summary'}]]),c=>c.value,t,()=>remembered=true);
+const action=renderTimer({row:3,value:'Pausa 2:30'});
+action.attrs.click();
+assert.equal(seconds,150);
+assert.ok(action.children.some(x=>x?.children?.[0]==='Avvia timer'));
+timer.mode=()=>'iphone';
+const ios=renderTimer({row:3,value:'Pausa 2:30'});
+ios.attrs.click();
+assert.equal(ios.attrs.href,'shortcuts://test');
+assert.equal(remembered,true);
+console.log('Adaptive control checks passed.');
