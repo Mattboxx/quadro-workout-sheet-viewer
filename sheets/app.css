@@ -659,3 +659,53 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
   #menu-dialog .sheet-list { max-height: calc(100dvh - 9rem); }
   #menu-dialog .menu-tools { margin-top: 0; padding-top: 0; border-top: 0; }
 }
+
+/* Session separator: only explicitly recognized, full-width read-only headings.
+   The source's cell address remains unchanged for internal navigation. */
+.presentation-grid .session-header-cell {
+  background: transparent;
+  border: 0;
+  padding: 14px var(--sheet-gutter) 5px;
+  overflow: visible;
+}
+.presentation-grid .session-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 15px 17px;
+  border: 1px solid #dce5ed;
+  border-radius: var(--card-radius);
+  background: #fff;
+  color: #172b38;
+  box-shadow: var(--control-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+.presentation-grid .session-period {
+  display: inline-block;
+  max-width: 100%;
+  color: #154e81;
+  background: #e5effa;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 690;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+.presentation-grid .session-title {
+  max-width: 100%;
+  font-size: clamp(24px, 7vw, 30px);
+  line-height: 1.13;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width:350px) {
+  .presentation-grid .session-banner { padding: 13px 14px; }
+}
