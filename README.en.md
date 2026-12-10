@@ -18,7 +18,7 @@ The example is a blank Italian-language workout template with an advanced traini
 
 **[Copy the universal prompt (English)](#universal-prompt)**. The AI guides you a few questions at a time, from program choice to your first workout.
 
-**[AI agent workbook authoring specification](QUADRO-AUTHORING.md)** (canonical Italian, readable/ translatable by agents): exact adaptive layout rules, cell-level home and exercise examples, validations, links, timers and testing.
+**[AI workbook authoring guide](QUADRO-AUTHORING.md)** (canonical Italian). It explains how to build a workbook from scratch, with a walkthrough of Demo Lite, exact adaptive layout rules, cell-level examples and a mobile checklist.
 
 | Path | When to choose it |
 | --- | --- |
@@ -69,6 +69,7 @@ Architecture constraints:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.en.md
 Mandatory operational workbook authoring and adaptive-layout specification (read in full before designing or writing, for all A/B/C paths; translate from Italian if needed):
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/QUADRO-AUTHORING.md
+When building from scratch, follow “Da zero alla prima anteprima” and the Demo Lite walkthrough in the specification. Build a home tab and one pilot session with a title, prescription, label/input pairs and a working round trip between tabs. Verify that session in Quadro before repeating the pattern.
 Follow its recognition rules and acceptance checklist without imposing the example programs. If you cannot read it, disclose this and do not certify adaptive-view compatibility.
 
 PRIORITY RULE — NATIVE GOOGLE SHEETS BEFORE ANY EXPORT
@@ -308,7 +309,7 @@ TECHNICAL MAP
   To rename: show hidden sheets, then use Edit → Find and replace on all sheets, matching case and with "Also search within formulas". Replace the full name, never a single word. Check the replacement count. Then update by hand the menu items that contain the name, because Find and replace does not change data validation. Finally reread notes that mention the old exercise.
 - Texts compared by formulas: menu items and states, such as Dips, Croci, Bulgarian, Back squat, In Spinta, 5ª seduta, Saltata, Sotto tono, Rientro, Circuito, Solo cavo, Rotella, Crunch peso, Sbarra, Scarica, Non scaricare, Fatto and the Nota / stato items. Do not change them. If unavoidable, search all formulas, conditional formatting and validations and update them together.
 - Formulas: the file uses Italian locale settings. The formula bar shows Italian function names and «;» as separator. Through the API write English names with «;». TEXT() formats use a decimal point, e.g. "0.0#". A LET variable name must not match an Italian function name.
-- Quadro: preserve input validations; Automatic editing also supports other cases documented in the authoring prompt. Phones show the first 4 columns. Internal links look like #gid=<id>&range=A1; a copy of the file keeps the IDs.
+- Quadro: preserve input validations. Adaptive layout requires at most four visible columns through the last relevant one. Check each tab. Use #gid=<id>&range=A1 for internal Google Sheets links and verify IDs and targets in the actual copy.
 
 SCIENTIFIC RULES
 - Swap within the same movement pattern (horizontal or vertical push or pull, squat or lunge, hip hinge, isolation of the same area) and the same prime movers. Weigh stability, resistance profile and technical risk.
