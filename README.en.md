@@ -18,6 +18,8 @@ The example is a blank Italian-language workout template with an advanced traini
 
 **[Copy the universal prompt (English)](#universal-prompt)**. The AI guides you a few questions at a time, from program choice to your first workout.
 
+**[AI agent workbook authoring specification](QUADRO-AUTHORING.md)** (canonical Italian, readable/ translatable by agents): exact adaptive layout rules, cell-level home and exercise examples, validations, links, timers and testing.
+
 | Path | When to choose it |
 | --- | --- |
 | 📝 From scratch | You want any structure, including a very simple one. |
@@ -65,6 +67,9 @@ Repository and documentation (this is the only prompt to copy):
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/README.en.md
 Architecture constraints:
 https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/AGENTS.en.md
+Mandatory operational workbook authoring and adaptive-layout specification (read in full before designing or writing, for all A/B/C paths; translate from Italian if needed):
+https://github.com/Mattboxx/quadro-workout-sheet-viewer/blob/main/QUADRO-AUTHORING.md
+Follow its recognition rules and acceptance checklist without imposing the example programs. If you cannot read it, disclose this and do not certify adaptive-view compatibility.
 
 PRIORITY RULE — NATIVE GOOGLE SHEETS BEFORE ANY EXPORT
 For any Google spreadsheet, especially the advanced template, first use Google Drive/Sheets APIs through the tools or integrations actually available to the assistant. Check real capabilities before requesting files: finding or opening the link, metadata, values, formulas, validations, native copying and writing. If integrations are available but not connected, guide me through connecting with the minimum necessary permissions; if already connected, use them without asking me to reconnect. If needed, ask only for the private copy's link or normal authorized access. Never request passwords, tokens or public sharing.
