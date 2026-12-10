@@ -8,7 +8,7 @@
 
 Non serve usare una scheda particolare: puoi creare un programma da zero, adattare il modello evoluto oppure mantenere il tuo foglio attuale.
 
-**[Copia il prompt universale](../README.md#prompt-universale)**. Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
+**[Copia il prompt universale](../README.md#prompt-universale)**. Per progettare la struttura esatta di una scheda, fai leggere all'agente la [specifica di authoring per Quadro](../QUADRO-AUTHORING.md). Se desideri progressione e autoregolazione già integrate, valuta il [modello evoluto](https://docs.google.com/spreadsheets/d/1tpDgrYlmZjKw92zd1i32mW9BK0G1Tq6tmGJ9VYme3HI/copy). Il modello è facoltativo e funziona in una normale copia Google Fogli.
 
 Per far creare o adattare direttamente il foglio all'IA, collega Google Drive e Google Fogli all'assistente, se dispone delle relative integrazioni, e verifica che supporti la modifica. Questo accesso è separato dal collegamento a Quadro.
 
@@ -21,6 +21,8 @@ Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout
 Quadro segue la lingua del dispositivo se è italiano o inglese. Per scegliere una lingua manualmente, apri **Impostazioni → Lingua** e tocca **Applica**. I dati e i nomi delle schede restano nella lingua del foglio originale.
 
 ## Vista adattiva
+Per le condizioni tecniche esatte, gli esempi di struttura delle celle e il collaudo, consulta [QUADRO-AUTHORING.md](../QUADRO-AUTHORING.md).
+
 La visualizzazione **Adattiva** (predefinita) su schermi piccoli valorizza i campi modificabili e riconosce le pagine brevi di navigazione: righe a larghezza intera, almeno due collegamenti e nessun campo da compilare. Distribuisce le righe nello spazio disponibile senza nascondere informazioni; due righe di testo in un link diventano titolo e sottotitolo. Funziona con qualsiasi cartella, senza nomi obbligatori, durate o schemi di programmazione prestabiliti. La **Griglia classica**, disponibile in Impostazioni → Visualizzazione, e le coordinate mantengono la vista tradizionale. Nessuna formula o convalida viene modificata. La vista adattiva distingue anche i blocchi di una scheda con titolo a riga intera, descrizione e campi compilabili: conserva i colori, i valori, i timer e le coordinate originali, aggiungendo card, spaziature, gerarchia tipografica e input più leggibili. Quando una riga contiene coppie complete etichetta/input, le etichette vengono visualizzate sopra i controlli; ogni input mantiene il proprio indirizzo. I riepiloghi esplicitamente separati da punti medi o a capo diventano riquadri di prescrizione, e il conteggio dei campi compilati non modifica né sostituisce le regole di completamento del foglio. I controlli adattivi condividono dimensioni, raggi, ombre e stati di pressione/focus. Nei menu a card, gli stati espliciti del testo sorgente (ad esempio Completata o Prossima seduta) ricevono una gerarchia visiva; non vengono dedotti progressi né cambiati i collegamenti. I collegamenti della vista adattiva sono riconoscibili tramite una sottolineatura sottile, la superficie del controllo e il feedback alla pressione, senza frecce o didascalie aggiuntive; i testi del foglio restano invariati. Le pagine non riconosciute conservano la griglia.
 
 ## 📲 Aggiungi Quadro alla Home
