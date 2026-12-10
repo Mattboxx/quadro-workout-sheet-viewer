@@ -9,6 +9,9 @@
   const $ = id => document.getElementById(id);
   const coordinatesKey = 'quadro:view:coordinates';
   let showCoordinates = false;
+  const presentationKey = 'quadro:view:presentation';
+  let presentationMode = 'auto';
+  try { if (localStorage.getItem(presentationKey) === 'grid') presentationMode = 'grid'; } catch {}
   try { showCoordinates = localStorage.getItem(coordinatesKey) === 'shown'; } catch {}
   const indexWidth = () => showCoordinates ? 35 : 0;
   const headerHeight = () => showCoordinates ? 29 : 0;
@@ -40,6 +43,7 @@
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
+  let presentationGrid = false, dashboardRows = null;
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '', scrollSaveTimer = 0;
 
   function node(tag, attrs, ...content) {
@@ -535,6 +539,15 @@
       return cell.style.numeric?.maximumFractionDigits === 0 && !cell.style.percent ? 'numeric' : 'decimal';
     }
   }
+  function linkContent(cell, text) {
+    // The title and subtitle are spreadsheet text, not training-specific metadata.
+    if (!dashboardRows || !cell.link || typeof text !== 'string') return text || t('Apri collegamento');
+    const parts = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    return parts.length === 2 ? [
+      node('span', { class:'dashboard-title' }, parts[0]),
+      node('span', { class:'dashboard-detail' }, parts[1])
+    ] : text || t('Apri collegamento');
+  }
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
     const value = valueOf(cell);
@@ -555,12 +568,12 @@
         if (mode && valueOf(mode) === 'Rientro') return node('span', { class:'cell-content' }, t('Rientro registrato'));
         if (mode && mutable(mode)) return node('button', { type:'button', class:'cell-content hit is-link', click:() => edit(mode) }, t('Conferma Rientro'));
       }
-      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, text || t('Apri collegamento'));
+      if (cell.link.internal) return node('button', { type: 'button', class: 'cell-content hit is-link', click: () => go(cell.link.internal) }, linkContent(cell,text));
       if (cell.link.missing) return node('button', { type:'button', class:'cell-content hit is-link',
         click:() => status(source.kind === 'link' ?
           t('Questa copia non contiene la destinazione. Apri lo stesso foglio con Collega Google Fogli.') :
           t('Destinazione non disponibile. Aggiorna il foglio e riprova.'), true) }, text || t('Apri collegamento'));
-      return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, text || t('Apri collegamento'));
+      return node('a', { class: 'cell-content hit is-link', href: cell.link.url, rel: 'noopener noreferrer', target: '_blank' }, linkContent(cell,text));
     }
     if (mutable(cell)) return node('button', {
       type: 'button', class: 'cell-content hit' + (cell.rule?.type === 'list' ? ' select' : ''), 'data-edit-cell': true,
@@ -690,6 +703,40 @@
       return end>first ? [{ left:first,right:end,top:row,bottom:row }] : [];
     });
   }
+  // A dashboard is a short, read-only navigation sheet. Recognize geometry
+  // and links, never exercise names, week numbers, templates or fixed cell addresses.
+  function adaptiveDashboard(width) {
+    if (!presentationGrid || rows.length < 2 || rows.length > 24 ||
+        !columns.length || active.charts.length ||
+        active.merges.some(area => area.top !== area.bottom)) return null;
+    const entries = [];
+    let links = 0;
+    for (const row of rows) {
+      const cells = (active.rows.get(row) || []).filter(cell => meaningful(cell) || cell.rule);
+      if (cells.length > 1 || cells.some(cell => cell.col !== columns[0] || cell.rule || mutable(cell))) return null;
+      const cell = cells[0];
+      if (!cell) { entries.push({row,empty:true,minimum:8,weight:0}); continue; }
+      if (columns.length > 1 && !active.merges.some(area => area.top === row &&
+          area.left === columns[0] && area.right >= columns.at(-1))) return null;
+      const rendered = presentCell(cell);
+      const isLink = !!(rendered?.link || cell.linkFormula);
+      if (isLink) links++;
+      const text = String(rendered?.formatted ?? (rendered ? book.display(rendered,valueOf(rendered)) : '') ?? '');
+      const font = Math.min(24,Math.max(13,(cell.style.points || 11)*4/3));
+      const perLine = Math.max(12,Math.floor((width-36)/(font*.56)));
+      const lines = text.split(/\r?\n/).filter(Boolean).reduce((sum,line) => sum + Math.max(1,Math.ceil(line.length/perLine)),0);
+      entries.push({row,empty:false,minimum:Math.max(isLink?58:36,Math.ceil(lines*font*1.25+16)),weight:isLink?3:1});
+    }
+    if (links < 2) return null;
+    const pane = $('content');
+    const css = getComputedStyle(pane);
+    const top = Math.max($('top-bars').offsetHeight,parseFloat(css.paddingTop)||0);
+    const target = Math.max(0,pane.clientHeight-top-(parseFloat(css.paddingBottom)||0)-72);
+    const base = entries.reduce((sum,item) => sum+item.minimum,0);
+    const weight = entries.reduce((sum,item) => sum+item.weight,0);
+    const extra = Math.max(0,target-base);
+    return new Map(entries.map(item => [item.row,{empty:item.empty,height:Math.round(item.minimum+extra*item.weight/weight)}]));
+  }
   function drawGrid(y, x) {
     const pageRows = rows.slice(y.start, y.end);
     const cols = columns.slice(x.start, x.end);
@@ -698,7 +745,7 @@
     const columnStyle = width => node('col', { style: 'width:' + width + 'px' });
     const ghostColumn = className => node(className, { class: 'column-spacer', 'aria-hidden': 'true' });
     const slots = Number(showCoordinates) + sizes.length + Number(!!before) + Number(!!after);
-    const table = node('table', { 'aria-label': active.name });
+    const table = node('table', { 'aria-label': active.name, class: dashboardRows ? 'presentation-grid dashboard-layout' : presentationGrid ? 'presentation-grid' : null });
     const pane = $('content').clientWidth;
     const gutter = indexWidth();
     table.style.width = Math.max(gutter + colTape.at(-1), pane) + 'px';
@@ -725,6 +772,10 @@
       }
       const row = node('tr', { 'data-row': r }, showCoordinates ? node('th', { scope:'row', class:'row-number' }, String(r)) : null,
         before ? ghostColumn('td') : null);
+      if (dashboardRows) {
+        const layout = dashboardRows.get(r);
+        if (layout) { row.style.height = layout.height + 'px'; if (layout.empty) row.classList.add('dashboard-spacer'); }
+      }
       const spans = merges.filter(m => r >= m.top && r <= m.bottom);
       for (const c of cols) {
         const merging = spans.find(m => c >= m.left && c <= m.right);
@@ -804,6 +855,7 @@
     return tape[index] + Math.max(0, Math.min(delta, tape[index+1]-tape[index]-1));
   }
   function rowHeight(row) {
+    if (dashboardRows?.has(row)) return Math.max(dashboardRows.get(row).height,measured.get(row)||0);
     const points = Number(active.rowNodes.get(row)?.getAttribute('ht')) || 0;
     return measured.get(row) || Math.max(35, Math.min(280, Math.round(points * 4 / 3))) +
       active.charts.filter(chart => chart.row === row).length * 220;
@@ -820,7 +872,8 @@
     const nearY = band(rowTape, top, viewHeight, 180), nearX = band(colTape, left, viewWidth, 120);
     if (!force && mounted && mounted.y.start <= nearY.start && mounted.y.end >= nearY.end
       && mounted.x.start <= nearX.start && mounted.x.end >= nearX.end) return;
-    const y = band(rowTape, top, viewHeight, 510), x = band(colTape, left, viewWidth, 340);
+    const y = dashboardRows ? {start:0,end:rows.length} : band(rowTape, top, viewHeight, 510);
+    const x = band(colTape, left, viewWidth, 340);
     mounted = { y, x };
     const currentRow = indexAt(rowTape, top), anchor = rowTape[currentRow];
     viewport.replaceChildren(drawGrid(y, x));
@@ -876,6 +929,10 @@
     const firstLimit = Math.min(136, Math.floor(width * .34));
     const usableWidth = width - indexWidth();
     const leadLimit = Math.min(108, Math.max(50, Math.floor((usableWidth - firstLimit) / Math.max(1, leading - 1))));
+    const wasDashboard = !!dashboardRows;
+    presentationGrid = presentationMode === 'auto' && small && !showCoordinates && columns.length <= 4;
+    dashboardRows = adaptiveDashboard(usableWidth);
+    if (wasDashboard !== !!dashboardRows || dashboardRows) measured = new Map();
     rowTape = makeTape(rows, rowHeight);
     const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
@@ -1930,6 +1987,7 @@
     $('workbook-input-settings').hidden = !book;
     message($('settings-status'),'');
     $('grid-coordinates').setAttribute('aria-checked',String(showCoordinates));
+    $('presentation-mode').value = presentationMode;
     $('home-sheet').replaceChildren(node('option',{value:''},t('Nessuna')),
       ...visible.map(sheet => node('option',{value:sheet.name},sheet.name)));
     $('home-sheet').value = visible.some(sheet => sheet.name === home) ? home : '';
@@ -1975,6 +2033,8 @@
     if (source && timer?.isIPhone && $('timer-mode').value !== timer.mode() && !timer.setMode($('timer-mode').value)) {
       status(t('Il browser non ha conservato la preferenza del timer.'),true);
     }
+    presentationMode = $('presentation-mode').value === 'grid' ? 'grid' : 'auto';
+    try { localStorage.setItem(presentationKey,presentationMode); } catch {}
     const coordinates = $('grid-coordinates').getAttribute('aria-checked') === 'true';
     if (coordinates !== showCoordinates) {
       showCoordinates = coordinates;
