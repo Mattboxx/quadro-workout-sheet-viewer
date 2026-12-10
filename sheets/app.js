@@ -544,7 +544,7 @@
     if (typeof text !== 'string') return 'neutral';
     const details = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(1);
     for (const detail of details) {
-      const normalized = detail.replace(/^[✓✔✅▶►▸→➡\uFE0F\s]+/u,'').replace(/[.!]$/,'').trim().toLowerCase();
+      const normalized = detail.replace(/^[✓✔✅▶►▸→➡\uFE0F\s]+/u,'').replace(/[.!\s✓✔✅▶►▸→➡\uFE0F]+$/u,'').trim().toLowerCase();
       if (/^(completat[aoe]|seduta completata|completed|done)$/.test(normalized)) return 'complete';
       if (/^(prossima seduta|prossimo allenamento|next session|next workout|in corso|in progress)$/.test(normalized)) return 'primary';
       if (/^(da fare|to do|pending)$/.test(normalized)) return 'secondary';
@@ -709,6 +709,7 @@
     if (cell.style.vertical) el.style.verticalAlign = cell.style.vertical;
     const canEdit = mutable(cell);
     el.classList.toggle('is-editable', canEdit);
+    if (presentationGrid) el.classList.toggle('source-dark',W.dark(cell.style.fill));
     if (presentationGrid && canEdit) {
       const val=valueOf(cell);
       el.classList.toggle('is-empty-input',val == null || typeof val === 'string' && !val.trim());
