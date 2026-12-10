@@ -707,7 +707,13 @@
     if (cell.style.vertical) el.style.verticalAlign = cell.style.vertical;
     const canEdit = mutable(cell);
     el.classList.toggle('is-editable', canEdit);
-    if (presentationGrid) el.classList.toggle('source-dark',W.dark(cell.style.fill));
+    if (presentationGrid) {
+      el.classList.toggle('source-dark',W.dark(cell.style.fill));
+      // Put color on the actual control, not on the rectangular table cell behind it.
+      const link = el.querySelector(':scope > .hit.is-link');
+      if (link && !el.querySelector(':scope > .quick-timer')) el.classList.add('adaptive-link-cell');
+      if (canEdit && el.querySelector(':scope > .hit')) el.classList.add('adaptive-input-cell');
+    }
     if (presentationGrid && canEdit) {
       const val=valueOf(cell);
       el.classList.toggle('is-empty-input',val == null || typeof val === 'string' && !val.trim());
@@ -982,9 +988,19 @@
         }
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
         styleCell(td, cell);
+        // Actual rounded surfaces rather than rounded table cells with thick borders.
+        const dashboard = dashboardRows?.get(r);
+        if (dashboard && !dashboard.empty && !td.classList.contains('adaptive-link-cell')) {
+          td.append(node('div',{class:'adaptive-surface'},...Array.from(td.childNodes)));
+          td.classList.add('adaptive-surface-cell');
+        }
         if (section?.role === 'heading' && cell && c === columns[0]) {
           const progress=sectionProgress(section);
           if (progress) td.append(progress);
+        }
+        if (section?.role === 'heading' || section?.role === 'summary') {
+          td.append(node('div',{class:'adaptive-section-surface'},...Array.from(td.childNodes)));
+          td.classList.add('adaptive-section-cell');
         }
         if (section?.role === 'fields' && cell && !mutable(cell) && !cell.formula && !cell.link && typeof valueOf(cell) === 'string') td.classList.add('section-label');
         row.append(td);
@@ -1132,6 +1148,7 @@
     const geometry = presentationGrid ? presentationGeometry() : null;
     dashboardRows = geometry ? adaptiveDashboard(usableWidth,geometry) : null;
     sectionRows = geometry ? adaptiveSections(geometry) : new Map();
+    $('content').classList.toggle('adaptive-canvas',presentationGrid);
     if (wasDashboard !== !!dashboardRows || dashboardRows || hadSections !== !!sectionRows.size) measured = new Map();
     rowTape = makeTape(rows, rowHeight);
     const natural = columns.map((col, position) => {

@@ -77,4 +77,25 @@ assert.equal(external.attrs.rel,'noopener noreferrer');
 const missing=renderLink({col:1,row:1,value:'Scheda',link:{missing:true}});
 missing.attrs.click();
 assert.ok(warning.includes('Destinazione non disponibile'));
+// The source-colored rectangle must not sit behind a rounded button.
+const applyStyle=new Function('W','mutable','presentationGrid','valueOf','isEditedCell',
+  extract('styleCell','isEditedCell')+'\nreturn styleCell;')({dark:fill=>fill==='#172b38'},c=>!!c.rule,true,c=>c.value,()=>false);
+function fakeElement(kind) {
+  const classes=new Set(), props=new Map();
+  return {classes,props,style:{setProperty:(k,v)=>props.set(k,v)},classList:{
+    toggle:(k,v)=>v?classes.add(k):classes.delete(k),add:k=>classes.add(k)
+  },querySelector:s=>kind==='link'&&s.endsWith('.is-link')||kind==='input'&&s.endsWith('> .hit')?{}:null};
+}
+const linkCell=fakeElement('link');
+applyStyle(linkCell,{name:'A4',style:{fill:'#172b38'},link:{url:'https://example.com'},value:'Test'});
+assert.ok(linkCell.classes.has('adaptive-link-cell'));
+assert.ok(linkCell.classes.has('source-dark'));
+assert.equal(linkCell.props.get('--fill'),'#172b38');
+const inputCell=fakeElement('input');
+applyStyle(inputCell,{name:'B5',style:{fill:'#fff0bf'},rule:{type:'decimal'},value:0});
+assert.ok(inputCell.classes.has('adaptive-input-cell'));
+assert.ok(!inputCell.classes.has('is-empty-input'));
+const plainCell=fakeElement('plain');
+applyStyle(plainCell,{name:'A1',style:{fill:'#fff'},value:'Heading'});
+assert.ok(!plainCell.classes.has('adaptive-link-cell')&&!plainCell.classes.has('adaptive-input-cell'));
 console.log('Adaptive control checks passed.');

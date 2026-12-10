@@ -137,13 +137,13 @@ Non usare solo `3:00`, un orario numerico, `Pausa 2:00–3:00`, o più timer nel
 
 ## 8. Stile professionale, anche in Google Fogli
 
-Palette consigliata (non obbligatoria): fondo petrolio #142E39, testo bianco #FFFFFF; accento #087E78, completata #DDF4EB con testo #18654F; neutro #F0F6F5 con testo #142E39; input #FFF0BF con testo #142E39. Per i campi disattivati dinamicamente usa il grigio specifico di §6, non per decorazione. Preferisci contrasto leggibile; non usare un colore come unico indicatore di stato.
+Palette consigliata (non obbligatoria, esempio aggiornato della Demo Lite): fondo navy #172B38, testo bianco #FFFFFF; azione principale #155E9B con testo bianco; completata #DDF4E6 con testo #176044; da fare #FFFFFF con testo #172B38; prescrizioni #E5EFFA con testo #172B38; input #FFF0BF con testo #172B38. Il blu identifica l’azione, il verde il completamento, l’ambra la registrazione. Evita altri colori decorativi. Per i campi disattivati dinamicamente usa il grigio specifico di §6, non per decorazione. Preferisci contrasto leggibile; non usare un colore come unico indicatore di stato.
 
 - 4 colonne A:D larghe circa 85–100 px ciascuna per un layout mobile; 2 colonne possono essere più larghe. Nascondi le griglie in Sheets. Usa A:D unito solo dove necessario; contenuti brevi, testo a capo, allineamento coerente.
 - Titolo HOME 22–26 pt, link 16–18 pt, titoli esercizio 14–16 pt grassetto, prescrizioni 11–12 pt, etichette 10–12 pt, input 14–16 pt. Quadro adatta font e larghezze.
 - Altezze indicative in Sheets: HOME titolo 64–72 px; card di navigazione 72–100 px; titolo esercizio 40–48 px; prescrizione 52–72 px; input 44–52 px. Quadro misura il DOM e distribuisce le righe: **non garantisce le stesse altezze o il fit esatto**. Su schermi piccoli il contenuto deve poter scorrere.
 - Nessun bordo pesante, icona decorativa, istruzione ripetuta o campo inutile. Usa lo spazio bianco con misura; un breve titolo e una descrizione chiara sono più efficaci di un paragrafo.
-- Non replicare nel foglio le ombre, i pulsanti o il contorno che Quadro già genera. Il foglio deve restare leggibile anche senza Quadro.
+- Non replicare nel foglio le ombre, i pulsanti o il contorno che Quadro già genera. Il lettore disegna le superfici arrotondate sui controlli effettivi, separandole dalle celle della tabella; il menu del lettore ha una palette neutra indipendente dalla fonte. Il foglio deve restare leggibile anche senza Quadro.
 
 ## 9. Motore della programmazione e integrità dello storico
 
