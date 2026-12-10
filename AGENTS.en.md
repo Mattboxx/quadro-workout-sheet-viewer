@@ -4,6 +4,10 @@
 
 These rules apply to every change, analysis, audit and development proposal for Quadro. An individual workout template, however advanced, is a use case and not the application's mandatory specification. Keep this translation aligned with the canonical Italian file.
 
+## Workbook authoring for AI agents
+
+When creating, adapting or checking a Google Sheets/Excel workout plan for Quadro, first read [QUADRO-AUTHORING.md](QUADRO-AUTHORING.md) (canonical Italian specification; agents can translate it). It documents exact adaptive-view recognition conditions, cell-level examples, validation, links and acceptance checks. Examples are not training-program constraints. The reader code is the technical source of truth; update the guide when its authoring contract changes.
+
 ## Principles
 
 - **Universality:** Quadro must read and support simple and advanced workouts without assuming weeks, sessions, exercises, sets, blocks, RIR, RPE, deloads or periodization.
