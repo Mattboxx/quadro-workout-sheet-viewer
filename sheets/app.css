@@ -593,7 +593,8 @@ body:has(#edit-dialog.quick-edit[open]):has(.rest-timer:not([hidden])) .status {
 .section-layout .section-paired .field-input.cell {
   border: 0; border-radius: 12px; min-width: 0;
 }
-.section-layout .section-paired .field-label.cell { background: transparent; }
+.section-layout .section-paired .field-label.cell { background: var(--fill,#fff); border-radius: 6px; }
+.section-layout .section-paired .field-label .quick-timer { max-width: 100%; }
 .section-layout .section-paired .field-label .cell-content {
   font-size: 12px;
   min-height: 0;
