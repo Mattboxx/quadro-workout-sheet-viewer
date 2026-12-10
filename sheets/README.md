@@ -20,6 +20,9 @@ Quadro è pubblicato su [GitHub Pages](https://mattboxx.github.io/quadro-workout
 
 Quadro segue la lingua del dispositivo se è italiano o inglese. Per scegliere una lingua manualmente, apri **Impostazioni → Lingua** e tocca **Applica**. I dati e i nomi delle schede restano nella lingua del foglio originale.
 
+## Vista adattiva
+La visualizzazione **Adattiva** (predefinita) su schermi piccoli valorizza i campi modificabili e riconosce le pagine brevi di navigazione: righe a larghezza intera, almeno due collegamenti e nessun campo da compilare. Distribuisce le righe nello spazio disponibile senza nascondere informazioni; due righe di testo in un link diventano titolo e sottotitolo. Funziona con qualsiasi cartella, senza nomi obbligatori, durate o schemi di programmazione prestabiliti. La **Griglia classica**, disponibile in Impostazioni → Visualizzazione, e le coordinate mantengono la vista tradizionale. Nessuna formula o convalida viene modificata.
+
 ## 📲 Aggiungi Quadro alla Home
 
 Apri [Quadro](https://mattboxx.github.io/quadro-workout-sheet-viewer/sheets/) nel browser che userai in palestra. Su iPhone, in Safari, scegli **Condividi → Aggiungi alla schermata Home**, attivando Apri come app web se presente. Su Android, in Chrome, usa **⋮ → Installa app** oppure **Aggiungi alla schermata Home**, se disponibile. Apri l'icona appena creata e collega il foglio in quell'installazione. Se preferisci puoi continuare nel browser.
