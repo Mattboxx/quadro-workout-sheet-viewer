@@ -803,7 +803,7 @@
       if (isLink) links++;
       const text = String(rendered?.formatted ?? (rendered ? book.display(rendered,valueOf(rendered)) : '') ?? '');
       const font = Math.min(24,Math.max(13,(cell.style.points || 11)*4/3));
-      const perLine = Math.max(12,Math.floor((width-(isLink?94:44))/(font*.56)));
+      const perLine = Math.max(12,Math.floor((width-(isLink?60:44))/(font*.56)));
       const lines = text.split(/\r?\n/).filter(Boolean).reduce((sum,line) => sum + Math.max(1,Math.ceil(line.length/perLine)),0);
       entries.push({row,empty:false,link:isLink,merge,minimum:Math.max(isLink?76:38,Math.ceil(lines*font*1.17+20)),weight:isLink?3:1});
     }
