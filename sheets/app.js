@@ -43,7 +43,7 @@
   const expandedCalendars = new Set();
   const calendarKey = () => homeKey(source) + ':' + active.name;
   let rows = [], columns = [], rowTape = [0], colTape = [0], mounted, measured = new Map();
-  let presentationGrid = false, dashboardRows = null;
+  let presentationGrid = false, dashboardRows = null, sectionRows = new Map();
   let frame = 0, readTimer = 0, toastTimer = 0, readSignature = '', scrollSaveTimer = 0;
 
   function node(tag, attrs, ...content) {
@@ -540,13 +540,43 @@
     }
   }
   function linkContent(cell, text) {
-    // The title and subtitle are spreadsheet text, not training-specific metadata.
+    // All copy comes from the source sheet; visual affordances do not change links.
     if (!dashboardRows || !cell.link || typeof text !== 'string') return text || t('Apri collegamento');
     const parts = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-    return parts.length === 2 ? [
-      node('span', { class:'dashboard-title' }, parts[0]),
-      node('span', { class:'dashboard-detail' }, parts[1])
-    ] : text || t('Apri collegamento');
+    if (!parts.length) return t('Apri collegamento');
+    return [
+      node('span', { class:'dashboard-link-copy' },
+        node('span', { class:'dashboard-title' }, parts[0]),
+        ...parts.slice(1).map(line => node('span', { class:'dashboard-detail' }, line))),
+      node('span', { class:'dashboard-arrow', 'aria-hidden':'true' }, icon('chevron-right'))
+    ];
+  }
+  function presentationContent(cell, text) {
+    if (typeof text !== 'string') return text == null ? '\u00a0' : String(text);
+    if (dashboardRows) {
+      // A sequence of filled/empty dots is a generic, source-authored progress legend.
+      const progress = /^([●○]+)\s*\r?\n([\s\S]+)$/.exec(text);
+      if (progress && progress[1].length <= 48) return [
+        node('span', { class:'dashboard-progress', role:'img', 'aria-label':progress[1] },
+          [...progress[1]].map(mark => node('span', { class:mark === '●' ? 'progress-segment filled' : 'progress-segment', 'aria-hidden':'true' }))),
+        node('span', { class:'dashboard-progress-copy' }, progress[2])
+      ];
+      if (dashboardRows.get(cell.row)?.role === 'footer') {
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if (lines.length > 1) return [
+          node('span', { class:'dashboard-footer-main' }, lines[0]),
+          ...lines.slice(1).map(line => node('span', { class:'dashboard-footer-detail' }, line))
+        ];
+      }
+    }
+    if (sectionRows.get(cell.row)?.role === 'summary') {
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      if (lines.length > 1) return [
+        node('span', { class:'section-summary-main' }, lines[0]),
+        ...lines.slice(1).map(line => node('span', { class:'section-summary-detail' }, line))
+      ];
+    }
+    return text || '\u00a0';
   }
   function innerCell(cell) {
     if (!cell) return node('span', { class: 'cell-content' }, '\u00a0');
@@ -580,7 +610,7 @@
       'aria-label': t('Modifica {field}',{field:showCoordinates ? cell.name : locationHint(cell) || t('valore')}) + (text ? ', ' + text : ''),
       click: event => edit(cell,event.detail === 0)
     }, text || node('span', { class: 'empty-value' }, cell.rule?.type === 'list' ? selectCaption(cell) || t('Scegli') : '—'));
-    return node('span', { class: 'cell-content', title: cell.formula ? t('Formula protetta') : cell.inactive ? t('Campo disattivato nel foglio') : null }, text || '\u00a0');
+    return node('span', { class: 'cell-content', title: cell.formula ? t('Formula protetta') : cell.inactive ? t('Campo disattivato nel foglio') : null }, presentationContent(cell,text));
   }
   function presentCell(original) {
     let cell = book.present(active,original,currentValue);
@@ -703,31 +733,56 @@
       return end>first ? [{ left:first,right:end,top:row,bottom:row }] : [];
     });
   }
-  // A dashboard is a short, read-only navigation sheet. Recognize geometry
-  // and links, never exercise names, week numbers, templates or fixed cell addresses.
-  function adaptiveDashboard(width) {
-    if (!presentationGrid || rows.length < 2 || rows.length > 24 ||
-        !columns.length || active.charts.length ||
+  // Geometry-only recognition. No exercise names, week numbers or required template.
+  // A horizontal merge or an otherwise empty, uniformly formatted row is eligible.
+  function presentationGeometry() {
+    const horizontal = new Map(), vertical = [], first = columns[0], last = columns.at(-1);
+    for (const area of active.merges) {
+      if (area.top !== area.bottom) {
+        vertical.push(area);
+      } else {
+        const existing = horizontal.get(area.top) || [];
+        existing.push(area); horizontal.set(area.top,existing);
+      }
+    }
+    const cache = new Map();
+    return row => {
+      if (cache.has(row)) return cache.get(row);
+      const all = (active.rows.get(row) || []).filter(cell => columns.includes(cell.col));
+      const cells = all.filter(cell => meaningful(cell) || cell.rule);
+      const cell = cells.length === 1 && cells[0].col === first ? cells[0] : null;
+      const spans = horizontal.get(row) || [];
+      const merge = spans.find(area => area.left === first && area.right >= last);
+      const full = !!cell && !vertical.some(area => area.top <= row && row <= area.bottom) && (columns.length === 1 || !!merge ||
+        !spans.length && all.every(other => other === cell ||
+          (!meaningful(other) && !other.rule && (!other.style.fill || other.style.fill === cell.style.fill))));
+      const inputs = cells.filter(c => !c.formula && !c.link && (c.rule || mutable(c)));
+      const info = {cells,cell,full,merge,inputs};
+      cache.set(row,info); return info;
+    };
+  }
+  function adaptiveDashboard(width, geometry) {
+    if (!presentationGrid || rows.length < 2 || !columns.length || active.charts.length ||
         active.merges.some(area => area.top !== area.bottom)) return null;
     const entries = [];
     let links = 0;
     for (const row of rows) {
-      const cells = (active.rows.get(row) || []).filter(cell => meaningful(cell) || cell.rule);
-      if (cells.length > 1 || cells.some(cell => cell.col !== columns[0] || cell.rule || mutable(cell))) return null;
-      const cell = cells[0];
+      const {cells,cell,full,inputs,merge} = geometry(row);
+      if (cells.length > 1 || inputs.length || (cells.length && !full)) return null;
       if (!cell) { entries.push({row,empty:true,minimum:8,weight:0}); continue; }
-      if (columns.length > 1 && !active.merges.some(area => area.top === row &&
-          area.left === columns[0] && area.right >= columns.at(-1))) return null;
       const rendered = presentCell(cell);
       const isLink = !!(rendered?.link || cell.linkFormula);
       if (isLink) links++;
       const text = String(rendered?.formatted ?? (rendered ? book.display(rendered,valueOf(rendered)) : '') ?? '');
       const font = Math.min(24,Math.max(13,(cell.style.points || 11)*4/3));
-      const perLine = Math.max(12,Math.floor((width-36)/(font*.56)));
+      const perLine = Math.max(12,Math.floor((width-(isLink?94:44))/(font*.56)));
       const lines = text.split(/\r?\n/).filter(Boolean).reduce((sum,line) => sum + Math.max(1,Math.ceil(line.length/perLine)),0);
-      entries.push({row,empty:false,minimum:Math.max(isLink?58:36,Math.ceil(lines*font*1.25+16)),weight:isLink?3:1});
+      entries.push({row,empty:false,link:isLink,merge,minimum:Math.max(isLink?76:38,Math.ceil(lines*font*1.17+20)),weight:isLink?3:1});
     }
     if (links < 2) return null;
+    const firstLink = entries.findIndex(item => item.link);
+    const lastLink = entries.length - 1 - [...entries].reverse().findIndex(item => item.link);
+    const firstText = entries.findIndex(item => !item.empty);
     const pane = $('content');
     const css = getComputedStyle(pane);
     const top = Math.max($('top-bars').offsetHeight,parseFloat(css.paddingTop)||0);
@@ -735,7 +790,44 @@
     const base = entries.reduce((sum,item) => sum+item.minimum,0);
     const weight = entries.reduce((sum,item) => sum+item.weight,0);
     const extra = Math.max(0,target-base);
-    return new Map(entries.map(item => [item.row,{empty:item.empty,height:Math.round(item.minimum+extra*item.weight/weight)}]));
+    return new Map(entries.map((item,i) => [item.row,{
+      empty:item.empty,merge:item.merge,full:!item.empty,
+      role:item.empty?'spacer':item.link?'link':i===firstText?'hero':i<firstLink?'intro':i>lastLink?'footer':'text',
+      height:Math.round(item.minimum+extra*item.weight/weight)
+    }]));
+  }
+  // Recognize a visual section only when a full-width title is followed by
+  // a full-width description and genuine input rows. Keep original addresses,
+  // edit rules and arbitrary row counts. Ordinary tables keep their layout.
+  function adaptiveSections(geometry) {
+    const result = new Map();
+    if (!presentationGrid || dashboardRows || columns.length < 2) return result;
+    const title = info => info.full && info.cell?.style.bold && info.cell.style.points >= 13 &&
+      !info.cell.rule && !info.cell.link && !info.cell.linkFormula && !info.inputs.length;
+    const description = info => info.full && !title(info) && !info.inputs.length &&
+      !info.cell?.link && !info.cell?.linkFormula;
+    const fields = info => info.inputs.length > 0 && !info.full;
+    for (let i=0;i<rows.length;i++) {
+      const start = geometry(rows[i]);
+      if (!title(start)) continue;
+      let j=i+1;
+      while (j<rows.length && description(geometry(rows[j]))) j++;
+      if (j===i+1 || j===rows.length || !fields(geometry(rows[j]))) continue;
+      const firstField=j;
+      while (j<rows.length && fields(geometry(rows[j]))) j++;
+      result.set(rows[i],{role:'heading',full:true,merge:start.merge});
+      for (let k=i+1;k<firstField;k++) result.set(rows[k],{role:'summary',full:true,merge:geometry(rows[k]).merge});
+      for (let k=firstField;k<j;k++) result.set(rows[k],{role:'fields',end:k===j-1});
+      i=j-1;
+    }
+    return result;
+  }
+  function adaptiveSpans(pageRows) {
+    if (columns.length < 2) return [];
+    return pageRows.flatMap(row => {
+      const entry = dashboardRows?.get(row) || sectionRows.get(row);
+      return entry?.full && !entry.merge ? [{left:columns[0],right:columns.at(-1),top:row,bottom:row}] : [];
+    });
   }
   function drawGrid(y, x) {
     const pageRows = rows.slice(y.start, y.end);
@@ -745,7 +837,7 @@
     const columnStyle = width => node('col', { style: 'width:' + width + 'px' });
     const ghostColumn = className => node(className, { class: 'column-spacer', 'aria-hidden': 'true' });
     const slots = Number(showCoordinates) + sizes.length + Number(!!before) + Number(!!after);
-    const table = node('table', { 'aria-label': active.name, class: dashboardRows ? 'presentation-grid dashboard-layout' : presentationGrid ? 'presentation-grid' : null });
+    const table = node('table', { 'aria-label': active.name, class: dashboardRows ? 'presentation-grid dashboard-layout' : sectionRows.size ? 'presentation-grid section-layout' : presentationGrid ? 'presentation-grid' : null });
     const pane = $('content').clientWidth;
     const gutter = indexWidth();
     table.style.width = Math.max(gutter + colTape.at(-1), pane) + 'px';
@@ -758,7 +850,8 @@
     const spacer = (id, height) => node('tr', { class: 'spacer', 'aria-hidden': 'true' },
       node('td', { id, colspan: slots, style: 'height:' + height + 'px' }));
     const body = node('tbody', null, spacer('spacer-before', rowTape[y.start]));
-    const merges = active.merges.concat(titleSpans(pageRows)).filter(area => area.bottom >= pageRows[0] && area.top <= pageRows.at(-1) &&
+    const extraSpans = adaptiveSpans(pageRows);
+    const merges = active.merges.concat(titleSpans(pageRows).filter(area => !extraSpans.some(span => span.top === area.top)),extraSpans).filter(area => area.bottom >= pageRows[0] && area.top <= pageRows.at(-1) &&
       area.right >= cols[0] && area.left <= cols.at(-1)).map(area => ({
       ...area, ys: pageRows.filter(r => r >= area.top && r <= area.bottom), xs: cols.filter(c => c >= area.left && c <= area.right)
     })).filter(merge => merge.ys.length && merge.xs.length);
@@ -774,7 +867,12 @@
         before ? ghostColumn('td') : null);
       if (dashboardRows) {
         const layout = dashboardRows.get(r);
-        if (layout) { row.style.height = layout.height + 'px'; if (layout.empty) row.classList.add('dashboard-spacer'); }
+        if (layout) { row.style.height = layout.height + 'px'; row.classList.add('dashboard-'+layout.role); }
+      }
+      const section = sectionRows.get(r);
+      if (section) {
+        row.classList.add('section-'+section.role);
+        if (section.end) row.classList.add('section-end');
       }
       const spans = merges.filter(m => r >= m.top && r <= m.bottom);
       for (const c of cols) {
@@ -791,6 +889,7 @@
         }
         if (focused && (key === focused.name || merging && focused.col >= merging.left && focused.col <= merging.right && focused.row >= merging.top && focused.row <= merging.bottom)) td.classList.add('target');
         styleCell(td, cell);
+        if (section?.role === 'fields' && cell && !mutable(cell) && !cell.formula && !cell.link && typeof valueOf(cell) === 'string') td.classList.add('section-label');
         row.append(td);
       }
       if (after) row.append(ghostColumn('td'));
@@ -872,7 +971,7 @@
     const nearY = band(rowTape, top, viewHeight, 180), nearX = band(colTape, left, viewWidth, 120);
     if (!force && mounted && mounted.y.start <= nearY.start && mounted.y.end >= nearY.end
       && mounted.x.start <= nearX.start && mounted.x.end >= nearX.end) return;
-    const y = dashboardRows ? {start:0,end:rows.length} : band(rowTape, top, viewHeight, 510);
+    const y = dashboardRows && rows.length <= 24 ? {start:0,end:rows.length} : band(rowTape, top, viewHeight, 510);
     const x = band(colTape, left, viewWidth, 340);
     mounted = { y, x };
     const currentRow = indexAt(rowTape, top), anchor = rowTape[currentRow];
@@ -929,15 +1028,18 @@
     const firstLimit = Math.min(136, Math.floor(width * .34));
     const usableWidth = width - indexWidth();
     const leadLimit = Math.min(108, Math.max(50, Math.floor((usableWidth - firstLimit) / Math.max(1, leading - 1))));
-    const wasDashboard = !!dashboardRows;
+    const wasDashboard = !!dashboardRows, hadSections = !!sectionRows.size;
     presentationGrid = presentationMode === 'auto' && small && !showCoordinates && columns.length <= 4;
-    dashboardRows = adaptiveDashboard(usableWidth);
-    if (wasDashboard !== !!dashboardRows || dashboardRows) measured = new Map();
+    const geometry = presentationGrid ? presentationGeometry() : null;
+    dashboardRows = geometry ? adaptiveDashboard(usableWidth,geometry) : null;
+    sectionRows = geometry ? adaptiveSections(geometry) : new Map();
+    if (wasDashboard !== !!dashboardRows || dashboardRows || hadSections !== !!sectionRows.size) measured = new Map();
     rowTape = makeTape(rows, rowHeight);
     const natural = columns.map((col, position) => {
       const native = active.columns.find(x => col >= x.min && col <= x.max)?.width || (col === 1 ? 170 : 121);
       if (!small) return native;
       if (compact?.fractions[position] && (!compact.hide || compact.hide !== focused?.col)) return Math.round(usableWidth * compact.fractions[position]);
+      if (sectionRows.size && columns.length === 4) return Math.round(usableWidth * (position % 2 === 0 ? .29 : .21));
       const max = position === 0 ? firstLimit : position < leading ? leadLimit : 108;
       return position < leading ? max : Math.max(53, Math.min(max, Math.round(native * .88)));
     });
