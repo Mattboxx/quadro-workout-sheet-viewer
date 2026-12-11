@@ -1421,7 +1421,7 @@
         appearance.get(entry.sheet)?.delete(entry.name);
         acknowledgePending(entry);
       }
-      batchPaused = false; batchRetry = 0; googleReadFailed = false;
+      batchPaused = false; batchRetry = 0; googleReadFailed = false; readFailures=0;
       clearTimeout(googleReadRetry);
       const count = entries.length;
       status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));

@@ -18,7 +18,6 @@ jobs:
       - run: node --test test/*.test.js
       - run: node test/adaptive-controls.mjs
       - run: npm install --no-save --package-lock=false playwright@1.58.2
-      - run: npx playwright install --with-deps webkit
       - run: |
           python3 -m http.server 8769 --bind 127.0.0.1 > /tmp/quadro-http.log 2>&1 &
-          QUADRO_LIVE_TEST=1 node test/quadro-mobile.mjs
+          QUADRO_ENGINE=chromium QUADRO_CHANNEL=chrome QUADRO_LIVE_TEST=1 node test/quadro-mobile.mjs
