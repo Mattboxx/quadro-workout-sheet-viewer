@@ -688,6 +688,8 @@ async function offlineGoogleTest() {
 
     await viewer.evaluate(() => { window.googleTest.readNetworkError = true; });
     await viewer.getByRole('button',{name:'Riepilogo aggiornato',exact:true}).click();
+    await viewer.locator('#google-session').getByText('Aggiornamento in corso…',{exact:true}).waitFor();
+    assert.equal(await viewer.locator('#google-retry-read').isVisible(),false);
     await viewer.locator('#google-session').getByText('Sincronizzazione in attesa. Puoi continuare sul dispositivo.',{exact:true}).waitFor();
     await viewer.evaluate(() => { window.googleTest.readNetworkError = false; });
     await viewer.locator('#google-retry-read').click();
@@ -892,6 +894,20 @@ async function scrollPositionTest() {
     await scrollTo(2010);
     await topButton().waitFor();
     const rowA = await visibleRow();
+    const geometry=await viewer.evaluate(()=>{
+      const grid=document.getElementById('content'),bars=[...document.querySelectorAll('#top-bars > div')];
+      const initial=bars.map(b=>b.hidden);
+      const row=[...grid.querySelectorAll('tr[data-row]')].find(r=>r.getBoundingClientRect().top>=100);
+      const measure=()=>[grid.scrollTop,grid.scrollLeft,grid.scrollHeight,getComputedStyle(grid).paddingTop,row.getBoundingClientRect().top];
+      const before=measure(),after=[];
+      try{
+        for(const bar of bars){bar.hidden=false;after.push(measure());bar.hidden=true;after.push(measure());}
+        bars.forEach(b=>b.hidden=false);after.push(measure());
+        return {before,after,pointer:getComputedStyle(document.getElementById('top-bars')).pointerEvents};
+      }finally{bars.forEach((b,j)=>b.hidden=initial[j]);}
+    });
+    for(const state of geometry.after)assert.deepEqual(state,geometry.before,'floating notices must not move any row');
+    assert.equal(geometry.pointer,'none');
     const menuBox = await viewer.locator('#menu').boundingBox();
     const topBox = await topButton().boundingBox();
     assert.ok(menuBox.y - (topBox.y + topBox.height) >= 15);
@@ -926,6 +942,12 @@ async function scrollPositionTest() {
     await topButton().tap();
     assert.equal(await y(),0);
     await topButton().waitFor({state:'hidden'});
+    await scrollTo(1280);
+    await topButton().waitFor();
+    await topButton().evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1})));
+    await viewer.waitForFunction(()=>document.getElementById('content').scrollTop===0);
+    await viewer.waitForTimeout(100);
+    assert.equal(await y(),0);
     await viewer.reload();
     await viewer.getByRole('heading',{name:'Allenamento B',exact:true}).waitFor();
     assert.equal(await y(),0);

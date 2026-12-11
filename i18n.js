@@ -89,6 +89,7 @@
     "Sei offline": "You are offline",
     "Sei offline. Il foglio già aperto resta disponibile.": "You are offline. The current spreadsheet is still available.",
     "Disponibile offline": "Available offline",
+    "Aggiornamento in corso…": "Updating…",
     "Sincronizzazione in attesa. Puoi continuare sul dispositivo.": "Sync is waiting. You can keep editing on this device.",
     "Riprova": "Try again",
     "Riprova invio": "Retry sync",

@@ -23,7 +23,7 @@
   const renewLead = 2 * 60 * 1000;
   const timerReturnKey = 'quadro:timer:return';
   let book, source, bookBytes, bookId, active, focused, edited, editExpected;
-  let googleConnected = false, googleReadFailed = false, googleReadRetry;
+  let googleConnected = false, googleReadFailed = false, googleReadRetry, readFailures = 0;
   let returnEditorFocus = false;
   let googleSessionTimer, reconnecting = false;
   let rule = { mode: 'auto', color: '' };
@@ -278,12 +278,8 @@
       waitingForGoogle && googleConnected ? t('Riprova invio') : t('Salva modifiche');
     $('batch-confirm').disabled = $('batch-save').disabled || !count;
     $('batch-reconnect').hidden = googleConnected || !navigator.onLine;
-    $('google-retry-read').hidden = !googleConnected || !googleReadFailed || !!pending.size || saving || opening;
-    const grid = $('content'), space = $('top-bars').offsetHeight + 'px';
-    if (grid.style.getPropertyValue('--connection-space') !== space) {
-      grid.style.setProperty('--connection-space',space);
-      if (quickEditing()) requestAnimationFrame(revealEditedCell);
-    }
+    $('google-retry-read').hidden = restoring || !active || !googleConnected || !googleReadFailed || readFailures < 2 || !!pending.size || saving || opening;
+    // Floating notices never participate in the workbook geometry.
   }
   function syncGoogleSession(redraw = false) {
     clearTimeout(googleSessionTimer);
@@ -293,16 +289,18 @@
     const changed = googleConnected !== connected;
     googleConnected = connected;
     const banner = $('google-session'), label = $('google-session-label');
-    const syncInterrupted = googleReadFailed || batchRetry > 0;
+    const syncInterrupted = readFailures >= 2 || batchRetry > 0;
     let text = '';
     if (googleSource) {
       if (!navigator.onLine) text = t('Sei offline');
       else if (!connected) text = t('Google scollegato');
       else if (syncInterrupted) text = t('Sincronizzazione in attesa. Puoi continuare sul dispositivo.');
+      else if (googleReadFailed) text = t('Aggiornamento in corso…');
       else if (remaining <= renewLead) text = t('Accesso Google in scadenza');
     }
-    banner.hidden = !text;
-    $('google-reconnect').hidden = !navigator.onLine || connected && (syncInterrupted || remaining > renewLead);
+    banner.hidden = restoring || !active || !text;
+    banner.dataset.state = navigator.onLine && (!connected || syncInterrupted || remaining <= renewLead) ? 'attention' : 'neutral';
+    $('google-reconnect').hidden = banner.hidden || !navigator.onLine || connected && (syncInterrupted || remaining > renewLead);
     if (label.textContent !== text) label.textContent = text;
     updateBatchBar();
     if (remaining > 0) {
@@ -327,7 +325,18 @@
     if (!googleReadFailed || !googleConnected || pending.size || document.hidden) return;
     googleReadRetry = setTimeout(() => {
       if (!document.hidden && !pending.size) activateGoogleView();
-    },12000);
+    },Math.min(12000,1500*2**Math.max(0,readFailures-1)));
+  }
+  async function retryOpeningRead(task) {
+    const started=Date.now();
+    for(let attempt=0;;attempt++){
+      try { return await task(); }
+      catch(error){
+        if(!navigator.onLine || !google.valid() || !temporaryGoogleError(error) || attempt>=2 || Date.now()-started>=12000) throw error;
+        await new Promise(resolve=>setTimeout(resolve,(error.status===429?2000:750)*(attempt+1)));
+        if(!navigator.onLine || !google.valid()) throw error;
+      }
+    }
   }
   function database() {
     if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
@@ -395,6 +404,7 @@
     book = next; active = nextSheet; bookBytes = bytes; source = meta;
     snapshotStored = !!saved?.bytes;
     googleReadFailed = false;
+    readFailures=0;
     clearTimeout(googleReadRetry);
     pending = readPending(meta);
     batchIssues = new Map();
@@ -426,6 +436,7 @@
       status(t('Il collegamento punta a un foglio non disponibile.'), true); return false;
     }
     saveScrollPosition();
+    cancelTopJump();
     active = target; focused = null; measured = new Map();
     if (!fromLink) { draw({ verticalAnchor:savedScrollPosition(), navigate:true }); persist(); refreshVisible(); }
     return true;
@@ -743,7 +754,7 @@
     const grid = $('content'), bounds = grid.getBoundingClientRect(), box = cell.getBoundingClientRect();
     const pinned = cell.parentElement.querySelector('.first-column');
     const left = pinned && pinned !== cell ? pinned.getBoundingClientRect().right : bounds.left + indexWidth();
-    const top = Math.max(bounds.top,$('top-bars').getBoundingClientRect().bottom,viewport?.offsetTop || 0) + headerHeight();
+    const top = Math.max(bounds.top+(parseFloat(getComputedStyle(grid).paddingTop)||0),viewport?.offsetTop || 0) + headerHeight();
     const bottom = Math.min(bounds.bottom,$('edit-dialog').getBoundingClientRect().top);
     if (bottom <= top) return;
     const dx = box.width > bounds.right - left ? 0 : box.left < left ? box.left - left : Math.max(0,box.right - bounds.right);
@@ -820,7 +831,7 @@
     const firstText = entries.findIndex(item => !item.empty);
     const pane = $('content');
     const css = getComputedStyle(pane);
-    const top = Math.max($('top-bars').offsetHeight,parseFloat(css.paddingTop)||0);
+    const top = parseFloat(css.paddingTop)||0;
     const target = Math.max(0,pane.clientHeight-top-(parseFloat(css.paddingBottom)||0)-72);
     const base = entries.reduce((sum,item) => sum+item.minimum,0);
     const weight = entries.reduce((sum,item) => sum+item.weight,0);
@@ -1113,7 +1124,7 @@
       mounted = null; return;
     }
     const [left, top] = scroll || [viewport.scrollLeft, viewport.scrollTop];
-    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight() - $('top-bars').offsetHeight);
+    const viewHeight = Math.max(1, viewport.clientHeight - headerHeight() - (parseFloat(getComputedStyle(viewport).paddingTop)||0));
     const viewWidth = Math.max(1, viewport.clientWidth - indexWidth());
     const nearY = band(rowTape, top, viewHeight, 180), nearX = band(colTape, left, viewWidth, 120);
     if (!force && mounted && mounted.y.start <= nearY.start && mounted.y.end >= nearY.end
@@ -1137,7 +1148,7 @@
       $('spacer-before').style.height = rowTape[y.start] + 'px';
       $('spacer-after').style.height = rowTape.at(-1) - rowTape[y.end] + 58 + 'px';
     }
-    viewport.scrollTo(left, Math.max(0, top + rowTape[currentRow] - anchor));
+    viewport.scrollTo({left,top:Math.max(0,top + rowTape[currentRow] - anchor),behavior:'instant'});
   }
   function updateFileInfo() {
     if (!source) return;
@@ -1252,6 +1263,7 @@
       const { values, appearance: updated } = await google.read(target, sheet.name, visible, visibleCols[0], visibleCols.at(-1));
       if (reading !== start || source !== target || active !== sheet) return;
       googleReadFailed = false;
+      readFailures=0;
       clearTimeout(googleReadRetry);
       syncGoogleSession();
       acceptRemote(sheet.name, [...values].filter(([name]) => sheet.cells.has(name)));
@@ -1267,9 +1279,10 @@
       if (reading === start && source === target && active === sheet) {
         readSignature = '';
         googleReadFailed = temporaryGoogleError(error);
+        readFailures=googleReadFailed?Math.min(readFailures+1,4):0;
         syncGoogleSession(true);
         retryGoogleRead();
-        status(t('Aggiornamento di «{sheet}» non riuscito. Stai vedendo l’ultima copia. {error}',{sheet:sheet.name,error:error.message}), true);
+        if(!googleReadFailed) status(t('Aggiornamento di «{sheet}» non riuscito. Stai vedendo l’ultima copia. {error}',{sheet:sheet.name,error:error.message}), true);
       }
     }
   }
@@ -1408,7 +1421,7 @@
         appearance.get(entry.sheet)?.delete(entry.name);
         acknowledgePending(entry);
       }
-      batchPaused = false; batchRetry = 0; googleReadFailed = false;
+      batchPaused = false; batchRetry = 0; googleReadFailed = false; readFailures=0;
       clearTimeout(googleReadRetry);
       const count = entries.length;
       status(t(count === 1 ? '{count} modifica salvata in Google Fogli.' : '{count} modifiche salvate in Google Fogli.',{count}));
@@ -1772,6 +1785,7 @@
     } catch (error) {
       if (refresh && source?.kind === 'google' && temporaryGoogleError(error)) {
         googleReadFailed = true;
+        readFailures=Math.max(2,readFailures);
         syncGoogleSession();
         retryGoogleRead();
       }
@@ -1839,7 +1853,7 @@
     }
   }
   async function openGoogleFile(target) {
-    const result = await google.loadFile(target);
+    const result = await retryOpeningRead(()=>google.loadFile(target));
     load(result.bytes, result.source, source?.kind === 'google' && source.id === target.id ? { name: active.name, rule } : null);
     refreshVisible();
   }
@@ -1870,7 +1884,7 @@
       return;
     }
     return startOpen(async () => {
-      const result = await google.loadFile(source);
+      const result = await retryOpeningRead(()=>google.loadFile(source));
       load(result.bytes, result.source, { name:active.name, rule },
         { anchor:gridAnchor(), focused, history:linkHistory });
       await refreshVisible();
@@ -2040,13 +2054,43 @@
   }));
   $('link-back').addEventListener('click', backToLink);
   $('go-home').addEventListener('click', () => returnHome(homeName(source),localDay()));
-  $('scroll-top').addEventListener('click', () => {
-    const viewport = $('content');
-    viewport.focus({ preventScroll:true });
-    paint([viewport.scrollLeft, 0],true);
+  let topJumpFrame = 0, finishTopJump = null;
+  function cancelTopJump() {
+    if(topJumpFrame) cancelAnimationFrame(topJumpFrame);
+    topJumpFrame=0;
+    finishTopJump?.();
+    finishTopJump=null;
+  }
+  $('scroll-top').addEventListener('click', event => {
+    if(!active || !mounted) return;
+    cancelTopJump();
+    if(frame) cancelAnimationFrame(frame);
+    frame=0;
+    clearTimeout(readTimer);
+    const viewport=$('content'), sheet=active, left=viewport.scrollLeft;
+    const previousOverflow=viewport.style.overflow;
+    viewport.style.overflow='hidden';
+    void viewport.offsetHeight;
+    finishTopJump=()=>{viewport.style.overflow=previousOverflow;};
+    viewport.scrollTo({left,top:0,behavior:'instant'});
+    if(event.detail===0) viewport.focus({preventScroll:true});
+    paint([left,0],true);
+    viewport.scrollTo({left,top:0,behavior:'instant'});
     updateScrollTopButton();
     saveScrollPosition();
+    topJumpFrame=requestAnimationFrame(()=>{
+      topJumpFrame=0;
+      finishTopJump?.(); finishTopJump=null;
+      if(active!==sheet) return;
+      viewport.scrollTo({left,top:0,behavior:'instant'});
+      paint([left,0]);
+      updateScrollTopButton();
+      saveScrollPosition();
+      refreshVisible(false);
+    });
   });
+  $('content').addEventListener('pointerdown',cancelTopJump,{passive:true});
+  $('content').addEventListener('wheel',cancelTopJump,{passive:true});
   $('google-reconnect').addEventListener('click',reconnectGoogle);
   $('google-retry-read').addEventListener('click',activateGoogleView);
   $('edit-reconnect').addEventListener('click',reconnectGoogle);
@@ -2109,8 +2153,11 @@
     if (!event.isPrimary || event.button !== 0) return;
     const { clientX:x, clientY:y, pointerId } = event;
     const button = !document.querySelector('dialog:modal') && overlayButtonAt(x,y);
-    overlayPress = button ? { button,x,y,pointerId,direct:button.contains(event.target) } : null;
+    overlayPress = button ? { button,x,y,pointerId,moved:false } : null;
   },true);
+  document.addEventListener('pointermove',event => {
+    if(event.pointerId===overlayPress?.pointerId && Math.hypot(event.clientX-overlayPress.x,event.clientY-overlayPress.y)>12) overlayPress.moved=true;
+  },{capture:true,passive:true});
   document.addEventListener('pointercancel',event => {
     if (event.pointerId === overlayPress?.pointerId) overlayPress = null;
   },true);
@@ -2119,8 +2166,8 @@
     overlayPress = null;
     const { clientX:x, clientY:y } = event;
     const distance = press ? Math.hypot(x-press.x,y-press.y) : Infinity;
-    const deliberateTopTap = press?.button.id === 'scroll-top' && press.direct && distance <= 10;
-    if (event.detail && event.target.closest('#scroll-top') && !deliberateTopTap) {
+    const deliberateTopTap = press?.button.id === 'scroll-top' && !press.moved && distance <= 12;
+    if (event.detail && event.target.closest('#scroll-top') && press && !deliberateTopTap) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
@@ -2399,6 +2446,7 @@
     } finally {
       restoring = false;
       updateLoadingView();
+      syncGoogleSession();
     }
     if (googleReturn) {
       const intent = sessionStorage.getItem('quadro-google-refresh');
